@@ -1,0 +1,2707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>物迹</title>
+<style>
+:root {
+  --bg: #f7f8fa;
+  --surface: #fff;
+  --surface-2: #f3f5f7;
+  --text: #20242b;
+  --muted: #7b8491;
+  --line: #e8ebef;
+  --primary: #4263eb;
+  --primary-light: #edf1ff;
+  --green: #16845b;
+  --green-bg: #e8f6ef;
+  --red: #c94b4b;
+  --red-bg: #fff0f0;
+  --cyan: #16899b;
+  --cyan-bg: #e8f7fa;
+  --yellow: #9a7415;
+  --yellow-bg: #fff7df;
+  --radius: 12px;
+  --sidebar-width: 248px;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+.app { display: flex; min-height: 100vh; }
+.sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  overflow-y: auto;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  padding: 22px 14px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 24px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.brand-icon {
+  width: 30px; height: 30px;
+  border-radius: 9px;
+  background: var(--primary);
+  color: white;
+  display: grid; place-items: center;
+}
+.nav-label {
+  color: #9aa1ab;
+  font-size: 11px;
+  letter-spacing: .08em;
+  padding: 17px 10px 7px;
+}
+.nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border: 0;
+  background: transparent;
+  color: #59616d;
+  border-radius: 8px;
+  text-align: left;
+  margin: 2px 0;
+}
+.nav-item:hover { background: var(--surface-2); }
+.nav-item.active {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 600;
+}
+.nav-icon { width: 18px; text-align: center; }
+.nav-count {
+  margin-left: auto;
+  color: #9aa1ab;
+  font-size: 12px;
+}
+.system-nav { margin-top: 2px; }
+.sidebar-bottom {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.main {
+  min-width: 0;
+  flex: 1;
+  padding: 32px 38px 60px;
+}
+.content { max-width: 1440px; margin: 0 auto; }
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 26px;
+}
+.page-title { font-size: 25px; font-weight: 700; margin: 0 0 7px; }
+.page-description { color: var(--muted); margin: 0; }
+.actions { display: flex; gap: 9px; flex-wrap: wrap; }
+.btn {
+  border: 1px solid var(--line);
+  background: white;
+  color: #424a55;
+  border-radius: 8px;
+  padding: 9px 14px;
+  transition: .15s;
+}
+.btn:hover { background: var(--surface-2); }
+.btn.primary {
+  color: white;
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.btn.primary:hover { background: #3454d1; }
+.btn.danger { color: var(--red); }
+.btn.small { padding: 6px 10px; font-size: 12px; }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 25px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 19px;
+}
+.stat-label { color: var(--muted); font-size: 13px; }
+.stat-value { font-size: 27px; font-weight: 650; margin-top: 10px; }
+.stat-card.green .stat-value { color: var(--green); }
+.stat-card.red .stat-value { color: var(--red); }
+.stat-card.cyan .stat-value { color: var(--cyan); }
+.stat-card.yellow .stat-value { color: var(--yellow); }
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+}
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.panel-title { font-size: 15px; font-weight: 650; }
+.panel-body { padding: 18px 20px; }
+.system-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+.system-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  cursor: pointer;
+  transition: .15s;
+}
+.system-card:hover { border-color: #b8c5fa; background: #fafbff; }
+.system-card-name { font-weight: 600; margin-bottom: 8px; }
+.system-card-count { color: var(--muted); font-size: 12px; }
+.recent-list { display: flex; flex-direction: column; }
+.recent-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.recent-row:last-child { border-bottom: 0; }
+.item-avatar {
+  width: 38px; height: 38px;
+  border-radius: 9px;
+  background: var(--surface-2);
+  display: grid; place-items: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.recent-main { min-width: 0; flex: 1; }
+.recent-name { font-weight: 550; }
+.recent-meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.field {
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 10px;
+  outline: none;
+  background: white;
+  color: var(--text);
+  min-width: 0;
+}
+.field:focus, textarea:focus, select:focus {
+  border-color: #9aabf7;
+  box-shadow: 0 0 0 3px rgba(66,99,235,.08);
+}
+.search { width: min(280px, 100%); }
+.toolbar select { max-width: 190px; }
+.toolbar-spacer { flex: 1; }
+.view-toggle { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.view-toggle button {
+  border: 0; padding: 7px 10px; background: white; color: var(--muted);
+}
+.view-toggle button.active { background: var(--primary-light); color: var(--primary); }
+.item-table { width: 100%; border-collapse: collapse; }
+.item-table th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 12px;
+  padding: 12px 16px;
+  background: #fcfcfd;
+}
+.item-table td {
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+  vertical-align: middle;
+}
+.item-table tr.item-row { cursor: pointer; }
+.item-table tr.item-row:hover { background: #fafbfc; }
+.item-name-cell { display: flex; align-items: center; gap: 11px; min-width: 180px; }
+.item-name { font-weight: 550; }
+.muted { color: var(--muted); }
+.status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 5px;
+  padding: 4px 7px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.status-1 { color: var(--green); background: var(--green-bg); }
+.status-2 { color: var(--red); background: var(--red-bg); }
+.status-3 { color: var(--cyan); background: var(--cyan-bg); }
+.status-4 { color: var(--yellow); background: var(--yellow-bg); }
+.tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 5px;
+  padding: 3px 7px;
+  font-size: 11px;
+  margin: 2px 3px 2px 0;
+  background: #f0f2f5;
+  color: #626b77;
+}
+.tag-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 5px;
+}
+.item-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 13px;
+  padding: 16px;
+}
+.item-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  cursor: pointer;
+}
+.item-card:hover { border-color: #b8c5fa; }
+.item-card-top { display: flex; align-items: center; gap: 11px; }
+.item-card .item-avatar { width: 42px; height: 42px; }
+.item-card-name { font-weight: 600; }
+.item-card-meta { color: var(--muted); font-size: 12px; margin-top: 5px; }
+.item-card-tags { margin-top: 14px; }
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 48px 20px;
+}
+.detail-panel { margin-top: 18px; }
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.detail-field-label { color: var(--muted); font-size: 12px; margin-bottom: 5px; }
+.detail-field-value { font-weight: 500; overflow-wrap: anywhere; }
+.category-layout { display: grid; grid-template-columns: 300px 1fr; gap: 18px; }
+.tree { padding: 8px 0; }
+.tree-node {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.tree-node:hover { background: var(--surface-2); }
+.tree-node.selected { color: var(--primary); background: var(--primary-light); }
+.tree-indent { flex-shrink: 0; }
+.tree-toggle {
+  width: 20px; border: 0; background: none; color: var(--muted);
+  padding: 0;
+}
+.tree-name { flex: 1; }
+.tree-count { color: var(--muted); font-size: 11px; }
+.management-list { display: flex; flex-direction: column; }
+.management-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 0; border-bottom: 1px solid var(--line);
+}
+.management-row:last-child { border-bottom: 0; }
+.management-main { flex: 1; min-width: 0; }
+.management-title { font-weight: 550; }
+.management-description { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.row-actions { display: flex; gap: 5px; }
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 20;
+  background: rgba(25,31,42,.35);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal {
+  background: white; border-radius: 14px;
+  width: min(650px, 100%); max-height: 90vh;
+  display: flex; flex-direction: column;
+  box-shadow: 0 18px 60px rgba(0,0,0,.15);
+}
+.modal.wide { width: min(780px, 100%); }
+.modal-header {
+  padding: 19px 22px; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.modal-title { font-size: 17px; font-weight: 650; }
+.icon-btn { border: 0; background: transparent; color: var(--muted); font-size: 20px; }
+.modal-body { padding: 20px 22px; overflow-y: auto; }
+.modal-footer {
+  padding: 14px 22px; border-top: 1px solid var(--line);
+  display: flex; justify-content: flex-end; gap: 8px;
+}
+.form-section { margin-bottom: 22px; }
+.form-section-title {
+  font-size: 13px; font-weight: 650; margin-bottom: 13px;
+}
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.form-group.full { grid-column: 1 / -1; }
+.form-label { font-size: 12px; color: #606975; }
+.form-label .required { color: var(--red); }
+.form-control {
+  width: 100%; border: 1px solid var(--line); border-radius: 8px;
+  padding: 9px 10px; outline: none; background: white;
+}
+textarea.form-control { resize: vertical; min-height: 75px; }
+.form-hint { color: var(--muted); font-size: 11px; }
+.checkbox-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.checkbox-chip {
+  border: 1px solid var(--line); border-radius: 7px;
+  padding: 7px 9px; display: flex; align-items: center; gap: 6px;
+  font-size: 12px;
+}
+.attribute-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  margin-bottom: 10px;
+}
+.toast {
+  position: fixed; z-index: 50; bottom: 24px; left: 50%;
+  transform: translateX(-50%);
+  background: #242a33; color: white; padding: 10px 16px;
+  border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.15);
+}
+.hidden { display: none !important; }
+@media (max-width: 1000px) {
+  .main { padding: 25px 22px; }
+  .stats { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 720px) {
+  .sidebar { width: 66px; padding: 18px 8px; }
+  .brand { justify-content: center; padding: 0 0 20px; }
+  .brand-text, .nav-label, .nav-item span:not(.nav-icon),
+  .nav-count { display: none; }
+  .nav-item { justify-content: center; padding: 12px 5px; }
+  .main { padding: 20px 14px; }
+  .page-header { flex-direction: column; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .category-layout { grid-template-columns: 1fr; }
+  .form-grid, .detail-grid { grid-template-columns: 1fr; }
+  .item-table th:nth-child(3), .item-table td:nth-child(3),
+  .item-table th:nth-child(5), .item-table td:nth-child(5) { display: none; }
+}
+/* ==============================
+   物品详情弹窗
+   ============================== */
+
+.item-detail-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+    background: rgba(15, 23, 42, 0.35);
+
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+
+.item-detail-overlay.active {
+    display: flex;
+}
+
+.item-detail-modal {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 620px;
+    max-height: min(85vh, 820px);
+
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.16);
+
+    overflow: hidden;
+    animation: detailModalIn 0.18s ease-out;
+}
+
+@keyframes detailModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* 顶部 */
+
+.item-detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 18px 24px;
+    border-bottom: 1px solid #f1f2f4;
+}
+
+.detail-header-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.detail-close-btn {
+    width: 32px;
+    height: 32px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: transparent;
+    color: #9ca3af;
+
+    font-size: 24px;
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+.detail-close-btn:hover {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+/* 内容区 */
+
+.item-detail-body {
+    padding: 24px;
+    overflow-y: auto;
+}
+
+/* 物品主信息 */
+
+.detail-item-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+
+    margin-bottom: 24px;
+}
+
+.detail-item-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    width: 68px;
+    height: 68px;
+
+    border-radius: 12px;
+    background: #f3f4f6;
+
+    font-size: 30px;
+}
+
+.detail-item-title {
+    min-width: 0;
+    flex: 1;
+}
+
+.detail-item-name {
+    margin: 0 0 10px;
+
+    font-size: 21px;
+    font-weight: 650;
+    line-height: 1.4;
+    color: #111827;
+
+    overflow-wrap: anywhere;
+}
+
+.detail-item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.detail-item-id {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+/* 状态 */
+
+.detail-status {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 3px 9px;
+    border-radius: 6px;
+
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.detail-status-1 {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.detail-status-2 {
+    color: #dc2626;
+    background: #fee2e2;
+}
+
+.detail-status-3 {
+    color: #0891b2;
+    background: #cffafe;
+}
+
+.detail-status-4 {
+    color: #a16207;
+    background: #fef3c7;
+}
+
+/* 信息分组 */
+
+.detail-section {
+    margin-top: 24px;
+}
+
+.detail-section-title {
+    margin: 0 0 14px;
+
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.detail-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 24px;
+}
+
+.detail-info-item {
+    min-width: 0;
+}
+
+.detail-info-label {
+    margin-bottom: 6px;
+
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+.detail-info-value {
+    font-size: 14px;
+    color: #374151;
+    overflow-wrap: anywhere;
+}
+
+/* 标签 */
+
+.detail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.detail-tag {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 5px 10px;
+    border-radius: 6px;
+
+    background: #f3f4f6;
+    color: #4b5563;
+
+    font-size: 12px;
+}
+
+/* 属性列表 */
+
+.detail-attribute-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.detail-attribute-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+
+    padding: 11px 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.detail-attribute-row:last-child {
+    border-bottom: none;
+}
+
+.detail-attribute-name {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: #9ca3af;
+}
+
+.detail-attribute-value {
+    font-size: 13px;
+    color: #374151;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+/* 说明 */
+
+.detail-description {
+    padding: 14px;
+    border-radius: 8px;
+
+    background: #f9fafb;
+
+    font-size: 13px;
+    line-height: 1.8;
+    color: #4b5563;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* 时间 */
+
+.detail-time-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+
+    padding-top: 18px;
+    margin-top: 24px;
+
+    border-top: 1px solid #f3f4f6;
+
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+/* 底部 */
+
+.item-detail-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+
+    padding: 16px 24px;
+    border-top: 1px solid #f1f2f4;
+}
+
+.detail-btn {
+    height: 36px;
+    padding: 0 16px;
+
+    border-radius: 8px;
+    border: 1px solid transparent;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+}
+
+.detail-btn-secondary {
+    color: #4b5563;
+    background: #ffffff;
+    border-color: #e5e7eb;
+}
+
+.detail-btn-secondary:hover {
+    background: #f9fafb;
+}
+
+.detail-btn-primary {
+    color: #ffffff;
+    background: #2563eb;
+}
+
+.detail-btn-primary:hover {
+    background: #1d4ed8;
+}
+
+/* 移动端 */
+
+@media (max-width: 600px) {
+    .item-detail-overlay {
+        padding: 12px;
+    }
+
+    .item-detail-modal {
+        max-height: 92vh;
+        border-radius: 12px;
+    }
+
+    .item-detail-header {
+        padding: 16px;
+    }
+
+    .item-detail-body {
+        padding: 18px;
+    }
+
+    .item-detail-footer {
+        padding: 14px 18px;
+    }
+
+    .detail-info-grid {
+        gap: 16px;
+    }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">W</div>
+      <span class="brand-text">物迹</span>
+    </div>
+    <button class="nav-item active" data-page="home">
+      <span class="nav-icon">⌂</span><span>首页</span>
+    </button>
+    <div class="nav-label">系统</div>
+    <div id="systemNav" class="system-nav"></div>
+    <div class="sidebar-bottom">
+      <div class="nav-label">管理</div>
+      <button class="nav-item" data-page="tags">
+        <span class="nav-icon">◇</span><span>标签管理</span>
+      </button>
+      <button class="nav-item" data-page="attributes">
+        <span class="nav-icon">▤</span><span>属性管理</span>
+      </button>
+      <button class="nav-item" data-page="settings">
+        <span class="nav-icon">⚙</span><span>数据管理</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="content" id="appContent"></div>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+<input id="importFile" type="file" accept="application/json,.json" hidden>
+<!-- 物品详情弹窗 -->
+<div class="item-detail-overlay" id="itemDetailOverlay">
+    <div class="item-detail-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="detailItemName">
+
+        <div class="item-detail-header">
+            <span class="detail-header-title">物品详情</span>
+            <button class="detail-close-btn"
+                    onclick="closeItemDetail()"
+                    aria-label="关闭">
+                ×
+            </button>
+        </div>
+
+        <div class="item-detail-body" id="itemDetailBody">
+            <!-- JS 动态渲染 -->
+        </div>
+
+        <div class="item-detail-footer">
+            <button class="detail-btn detail-btn-secondary"
+                    onclick="closeItemDetail()">
+                关闭
+            </button>
+
+            <button class="detail-btn detail-btn-primary"
+                    id="detailEditBtn">
+                编辑物品
+            </button>
+        </div>
+    </div>
+</div>
+<script>
+"use strict";
+
+/* =========================================================
+ * 1. 数据结构与持久化
+ * ======================================================= */
+
+const STORAGE_KEY = "personal_inventory_db_v5";
+
+const STATUS = {
+  0: { name: "默认", className: "" },
+  1: { name: "待添置", className: "status-1" },
+  2: { name: "待丢弃", className: "status-2" },
+  3: { name: "待更换", className: "status-3" },
+  4: { name: "空闲", className: "status-4" }
+};
+
+const DEFAULT_DB = {
+  version: 5,
+  systems: [
+    { id: "sys-home", name: "家具家电", description: "家具、家电及家居设备", sortOrder: 1, createdAt: now(), updatedAt: now() },
+    { id: "sys-digital", name: "数码设备", description: "电脑、手机及数码配件", sortOrder: 2, createdAt: now(), updatedAt: now() },
+    { id: "sys-daily", name: "日用物品", description: "日常生活用品", sortOrder: 3, createdAt: now(), updatedAt: now() },
+    { id: "sys-clothes", name: "衣物配饰", description: "衣物、鞋帽及配饰", sortOrder: 4, createdAt: now(), updatedAt: now() },
+    { id: "sys-other", name: "其他", description: "其他物品", sortOrder: 5, createdAt: now(), updatedAt: now() }
+  ],
+  categories: [
+    { id: "cat-furniture", systemId: "sys-home", parentId: null, name: "家具", description: "", sortOrder: 1 },
+    { id: "cat-sofa", systemId: "sys-home", parentId: "cat-furniture", name: "沙发", description: "", sortOrder: 1 },
+    { id: "cat-appliance", systemId: "sys-home", parentId: null, name: "家电", description: "", sortOrder: 2 },
+    { id: "cat-computer", systemId: "sys-digital", parentId: null, name: "电脑设备", description: "", sortOrder: 1 },
+    { id: "cat-phone", systemId: "sys-digital", parentId: null, name: "手机设备", description: "", sortOrder: 2 },
+    { id: "cat-accessory", systemId: "sys-digital", parentId: null, name: "数码配件", description: "", sortOrder: 3 },
+    { id: "cat-clean", systemId: "sys-daily", parentId: null, name: "清洁用品", description: "", sortOrder: 1 },
+    { id: "cat-clothes", systemId: "sys-clothes", parentId: null, name: "上衣", description: "", sortOrder: 1 }
+  ],
+  items: [
+    { id: "item-1", systemId: "sys-digital", categoryId: "cat-computer", name: "MacBook Pro", quantity: 1, status: 0, description: "日常开发使用", createdAt: now(), updatedAt: now() },
+    { id: "item-2", systemId: "sys-digital", categoryId: "cat-phone", name: "iPhone", quantity: 1, status: 0, description: "", createdAt: now(), updatedAt: now() },
+    { id: "item-3", systemId: "sys-home", categoryId: "cat-sofa", name: "客厅沙发", quantity: 1, status: 4, description: "", createdAt: now(), updatedAt: now() },
+    { id: "item-4", systemId: "sys-daily", categoryId: "cat-clean", name: "洗衣液", quantity: 2, status: 1, description: "需要补充", createdAt: now(), updatedAt: now() }
+  ],
+  tags: [
+    { id: "tag-important", name: "重要", color: "#e7a23b", createdAt: now() },
+    { id: "tag-work", name: "工作使用", color: "#6384df", createdAt: now() },
+    { id: "tag-home", name: "家用", color: "#35a77a", createdAt: now() }
+  ],
+  itemTags: [
+    { itemId: "item-1", tagId: "tag-important" },
+    { itemId: "item-1", tagId: "tag-work" },
+    { itemId: "item-3", tagId: "tag-home" }
+  ],
+  attributeDefinitions: [
+    { id: "attr-brand", name: "品牌", dataType: "TEXT", systemId: null, categoryId: null, required: false, description: "物品品牌", options: [], sortOrder: 1 },
+    { id: "attr-buy-date", name: "购买日期", dataType: "DATE", systemId: null, categoryId: null, required: false, description: "", options: [], sortOrder: 2 },
+    { id: "attr-price", name: "购买价格", dataType: "NUMBER", systemId: null, categoryId: null, required: false, description: "购买时的价格", options: [], sortOrder: 3 },
+    { id: "attr-condition", name: "使用情况", dataType: "SELECT", systemId: null, categoryId: null, required: false, description: "", options: ["全新", "良好", "一般", "较差"], sortOrder: 4 }
+  ],
+  itemAttributeValues: []
+};
+
+function now() {
+  return new Date().toISOString();
+}
+function uid(prefix = "id") {
+  return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+}
+function deepClone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      const initial = deepClone(DEFAULT_DB);
+      saveDB(initial);
+      return initial;
+    }
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.version !== 5) throw new Error("数据版本不正确");
+    return {
+      ...deepClone(DEFAULT_DB),
+      ...parsed,
+      systems: parsed.systems || [],
+      categories: parsed.categories || [],
+      items: parsed.items || [],
+      tags: parsed.tags || [],
+      itemTags: parsed.itemTags || [],
+      attributeDefinitions: parsed.attributeDefinitions || [],
+      itemAttributeValues: parsed.itemAttributeValues || []
+    };
+  } catch (error) {
+    console.error(error);
+    alert("读取本地数据失败，将使用初始化数据。原数据不会被主动覆盖，请先检查浏览器存储。");
+    return deepClone(DEFAULT_DB);
+  }
+}
+let db = loadDB();
+
+function saveDB(data = db) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+function touch(entity) {
+  entity.updatedAt = now();
+}
+
+/* =========================================================
+ * 2. 通用查询与数据服务
+ * ======================================================= */
+
+const findById = (list, id) => list.find(x => x.id === id);
+const getSystem = id => findById(db.systems, id);
+const getCategory = id => findById(db.categories, id);
+const getItem = id => findById(db.items, id);
+const getTag = id => findById(db.tags, id);
+const getAttribute = id => findById(db.attributeDefinitions, id);
+
+function getCategoryChildren(id) {
+  return db.categories.filter(c => c.parentId === id);
+}
+function getDescendantCategoryIds(id) {
+  const result = [id];
+  const visit = parentId => {
+    getCategoryChildren(parentId).forEach(child => {
+      result.push(child.id);
+      visit(child.id);
+    });
+  };
+  visit(id);
+  return result;
+}
+function getCategoryPath(id) {
+  const names = [];
+  let current = getCategory(id);
+  while (current) {
+    names.unshift(current.name);
+    current = current.parentId ? getCategory(current.parentId) : null;
+  }
+  return names.join(" / ");
+}
+function getItemTags(itemId) {
+  return db.itemTags
+    .filter(x => x.itemId === itemId)
+    .map(x => getTag(x.tagId))
+    .filter(Boolean);
+}
+function getItemAttributeValues(itemId) {
+  return db.itemAttributeValues.filter(x => x.itemId === itemId);
+}
+function getAttributeValue(itemId, attributeId) {
+  const value = db.itemAttributeValues.find(
+    x => x.itemId === itemId && x.attributeId === attributeId
+  );
+  return value ? value.value : "";
+}
+function getApplicableAttributes(systemId, categoryId) {
+  const categoryIds = categoryId ? getDescendantCategoryIds(categoryId) : [];
+  return db.attributeDefinitions
+    .filter(a => {
+      if (a.systemId && a.systemId !== systemId) return false;
+      if (a.categoryId && !categoryIds.includes(a.categoryId)) return false;
+      return true;
+    })
+    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+}
+function itemCount(systemId) {
+  return db.items.filter(x => !systemId || x.systemId === systemId).length;
+}
+function totalQuantity(systemId) {
+  return db.items
+    .filter(x => !systemId || x.systemId === systemId)
+    .reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+}
+function statusCount(status, systemId) {
+  return db.items.filter(x =>
+    x.status === status && (!systemId || x.systemId === systemId)
+  ).length;
+}
+function formatDate(value) {
+  if (!value) return "-";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "-";
+  return date.toLocaleDateString("zh-CN");
+}
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
+}
+function statusHTML(status) {
+  const info = STATUS[status] || STATUS[0];
+  return info.className
+    ? `<span class="status ${info.className}">${info.name}</span>`
+    : "";
+}
+function tagHTML(tag) {
+  return `<span class="tag"><i class="tag-dot" style="background:${escapeHTML(tag.color || "#999")}"></i>${escapeHTML(tag.name)}</span>`;
+}
+function categoryOptions(systemId, selectedId = "") {
+  const categories = db.categories.filter(x => x.systemId === systemId);
+  const output = [];
+  const visit = (parentId, depth) => {
+    categories
+      .filter(x => x.parentId === parentId)
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .forEach(x => {
+        output.push(`<option value="${x.id}" ${x.id === selectedId ? "selected" : ""}>${"　".repeat(depth)}${escapeHTML(x.name)}</option>`);
+        visit(x.id, depth + 1);
+      });
+  };
+  visit(null, 0);
+  return output.join("");
+}
+
+/* =========================================================
+ * 3. 应用状态与导航
+ * ======================================================= */
+
+const state = {
+  page: "home",
+  systemId: null,
+  categoryId: null,
+  keyword: "",
+  status: "",
+  tagIds: [],
+  view: "list",
+  selectedItemId: null,
+  expandedCategories: new Set(),
+  editingItemId: null
+};
+
+function navigate(page, systemId = null) {
+  state.page = page;
+  state.systemId = systemId;
+  state.categoryId = null;
+  state.keyword = "";
+  state.status = "";
+  state.tagIds = [];
+  state.selectedItemId = null;
+  render();
+}
+function renderSidebar() {
+  const nav = document.getElementById("systemNav");
+  nav.innerHTML = db.systems
+    .slice()
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map(system => `
+      <button class="nav-item ${state.page === "system" && state.systemId === system.id ? "active" : ""}"
+        data-system="${system.id}">
+        <span class="nav-icon">▦</span>
+        <span>${escapeHTML(system.name)}</span>
+        <span class="nav-count">${itemCount(system.id)}</span>
+      </button>
+    `).join("");
+
+  document.querySelectorAll("[data-page]").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === state.page);
+    button.onclick = () => navigate(button.dataset.page);
+  });
+  nav.querySelectorAll("[data-system]").forEach(button => {
+    button.onclick = () => navigate("system", button.dataset.system);
+  });
+}
+
+/* =========================================================
+ * 4. 页面渲染
+ * ======================================================= */
+
+function render() {
+  renderSidebar();
+  const root = document.getElementById("appContent");
+
+  if (state.page === "home") root.innerHTML = renderHome();
+  else if (state.page === "system") root.innerHTML = renderSystemPage();
+  else if (state.page === "tags") root.innerHTML = renderTagsPage();
+  else if (state.page === "attributes") root.innerHTML = renderAttributesPage();
+  else if (state.page === "settings") root.innerHTML = renderSettingsPage();
+
+  bindPageEvents();
+}
+
+function renderPageHeader(title, description, action = "") {
+  return `
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">${title}</h1>
+        <p class="page-description">${description}</p>
+      </div>
+      <div class="actions">${action}</div>
+    </div>
+  `;
+}
+function renderStats(systemId = null) {
+  return `
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">物品记录数</div>
+        <div class="stat-value">${itemCount(systemId)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">物品总数量</div>
+        <div class="stat-value">${totalQuantity(systemId)}</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">待添置</div>
+        <div class="stat-value">${statusCount(1, systemId)}</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">待丢弃</div>
+        <div class="stat-value">${statusCount(2, systemId)}</div>
+      </div>
+      <div class="stat-card cyan">
+        <div class="stat-label">待更换</div>
+        <div class="stat-value">${statusCount(3, systemId)}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderHome() {
+  const systems = db.systems.slice().sort((a, b) => a.sortOrder - b.sortOrder);
+  const recent = db.items.slice()
+    .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
+    .slice(0, 6);
+  const pending = db.items.filter(x => [1, 2, 3].includes(x.status));
+
+  return `
+    ${renderPageHeader("总览", "查看和管理所有系统中的物品",
+      `<button class="btn primary" id="homeAddBtn">＋ 新增物品</button>`)}
+    ${renderStats()}
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">物品系统</div>
+        <button class="btn small" id="addSystemBtn">＋ 新建系统</button>
+      </div>
+      <div class="panel-body">
+        <div class="system-grid">
+          ${systems.map(system => `
+            <div class="system-card" data-open-system="${system.id}">
+              <div class="system-card-name">${escapeHTML(system.name)}</div>
+              <div class="system-card-count">${itemCount(system.id)} 条物品记录</div>
+            </div>
+          `).join("") || `<div class="empty">还没有物品系统</div>`}
+        </div>
+      </div>
+    </section>
+    <div class="detail-grid">
+      <section class="panel">
+        <div class="panel-header"><div class="panel-title">最近更新</div></div>
+        <div class="panel-body recent-list">
+          ${recent.map(item => `
+            <div class="recent-row" data-open-item="${item.id}">
+              <div class="item-avatar">▧</div>
+              <div class="recent-main">
+                <div class="recent-name">${escapeHTML(item.name)} ${statusHTML(item.status)}</div>
+                <div class="recent-meta">${escapeHTML(getSystem(item.systemId)?.name || "未知系统")} · ${escapeHTML(getCategoryPath(item.categoryId) || "未分类")} · ${formatDate(item.updatedAt)}</div>
+              </div>
+              <div class="muted">× ${item.quantity}</div>
+            </div>
+          `).join("") || `<div class="empty">暂无物品</div>`}
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-header"><div class="panel-title">待处理事项</div></div>
+        <div class="panel-body recent-list">
+          ${pending.map(item => `
+            <div class="recent-row" data-open-item="${item.id}">
+              <div class="item-avatar">◷</div>
+              <div class="recent-main">
+                <div class="recent-name">${escapeHTML(item.name)}</div>
+                <div class="recent-meta">${escapeHTML(getSystem(item.systemId)?.name || "")}</div>
+              </div>
+              ${statusHTML(item.status)}
+            </div>
+          `).join("") || `<div class="empty">暂无待处理事项</div>`}
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+function getFilteredItems(systemId) {
+  return db.items.filter(item => {
+    if (systemId && item.systemId !== systemId) return false;
+    if (state.categoryId) {
+      const ids = getDescendantCategoryIds(state.categoryId);
+      if (!ids.includes(item.categoryId)) return false;
+    }
+    if (state.status !== "" && item.status !== Number(state.status)) return false;
+    if (state.tagIds.length) {
+      const ids = getItemTags(item.id).map(t => t.id);
+      if (!state.tagIds.some(id => ids.includes(id))) return false;
+    }
+    if (state.keyword.trim()) {
+      const keyword = state.keyword.trim().toLowerCase();
+      const tagNames = getItemTags(item.id).map(t => t.name).join(" ");
+      if (!(item.name.toLowerCase().includes(keyword) ||
+        tagNames.toLowerCase().includes(keyword) ||
+        (item.description || "").toLowerCase().includes(keyword))) return false;
+    }
+    return true;
+  }).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+}
+
+function renderSystemPage() {
+  const system = getSystem(state.systemId);
+  if (!system) return `<div class="empty">系统不存在或已删除</div>`;
+
+  const items = getFilteredItems(system.id);
+  const action = `<button class="btn primary" id="addItemBtn">＋ 新增物品</button>`;
+
+  return `
+    ${renderPageHeader(escapeHTML(system.name), escapeHTML(system.description || "管理当前系统中的物品"), action)}
+    ${renderStats(system.id)}
+    ${renderCategoryStrip(system.id)}
+    <section class="panel">
+      <div class="toolbar">
+        <input class="field search" id="keywordInput" placeholder="搜索物品名称、标签或说明..." value="${escapeHTML(state.keyword)}">
+        <select class="field" id="statusFilter">
+          <option value="">全部状态</option>
+          ${Object.entries(STATUS).filter(([k]) => k !== "0").map(([k, v]) =>
+            `<option value="${k}" ${state.status === k ? "selected" : ""}>${v.name}</option>`
+          ).join("")}
+        </select>
+        <select class="field" id="tagFilter">
+          <option value="">全部标签</option>
+          ${db.tags.map(tag => `<option value="${tag.id}" ${state.tagIds[0] === tag.id ? "selected" : ""}>${escapeHTML(tag.name)}</option>`).join("")}
+        </select>
+        <button class="btn small" id="clearFiltersBtn">清除筛选</button>
+        <div class="toolbar-spacer"></div>
+        <div class="view-toggle">
+          <button class="${state.view === "list" ? "active" : ""}" data-view="list">列表</button>
+          <button class="${state.view === "card" ? "active" : ""}" data-view="card">卡片</button>
+        </div>
+      </div>
+      <div id="itemListRoot">
+        ${renderItemList(items)}
+      </div>
+    </section>
+    ${state.selectedItemId && getItem(state.selectedItemId) ?
+      renderItemDetail(getItem(state.selectedItemId)) : ""}
+  `;
+}
+
+function renderCategoryStrip(systemId) {
+  const roots = db.categories.filter(c => c.systemId === systemId && !c.parentId);
+  if (!roots.length) return "";
+  return `
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">分类</div>
+        <button class="btn small" id="manageCategoriesBtn">分类管理</button>
+      </div>
+      <div class="panel-body" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn small ${!state.categoryId ? "primary" : ""}" data-category-filter="">全部分类</button>
+        ${roots.map(c => `
+          <button class="btn small ${state.categoryId === c.id ? "primary" : ""}" data-category-filter="${c.id}">
+            ${escapeHTML(c.name)}
+          </button>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function renderItemList(items) {
+  if (!items.length) return `<div class="empty">没有找到符合条件的物品</div>`;
+
+  if (state.view === "card") {
+    return `<div class="item-cards">
+      ${items.map(item => `
+        <div class="item-card" data-select-item="${item.id}">
+          <div class="item-card-top">
+            <div class="item-avatar">▧</div>
+            <div>
+              <div class="item-card-name">${escapeHTML(item.name)} ${statusHTML(item.status)}</div>
+              <div class="item-card-meta">${escapeHTML(getCategoryPath(item.categoryId) || "未分类")}</div>
+            </div>
+          </div>
+          <div class="item-card-meta">数量：${item.quantity}</div>
+          <div class="item-card-tags">${getItemTags(item.id).map(tagHTML).join("")}</div>
+        </div>
+      `).join("")}
+    </div>`;
+  }
+
+  return `
+    <div style="overflow-x:auto">
+      <table class="item-table">
+        <thead><tr>
+          <th>物品</th><th>状态</th><th>分类</th><th>数量</th><th>标签</th><th>更新时间</th>
+        </tr></thead>
+        <tbody>
+          ${items.map(item => `
+            <tr class="item-row" data-select-item="${item.id}">
+              <td>
+                <div class="item-name-cell">
+                  <div class="item-avatar">▧</div>
+                  <div><div class="item-name">${escapeHTML(item.name)}</div></div>
+                </div>
+              </td>
+              <td>${statusHTML(item.status) || `<span class="muted">—</span>`}</td>
+              <td class="muted">${escapeHTML(getCategoryPath(item.categoryId) || "未分类")}</td>
+              <td>${item.quantity}</td>
+              <td>${getItemTags(item.id).slice(0, 3).map(tagHTML).join("")}</td>
+              <td class="muted">${formatDate(item.updatedAt)}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderItemDetail(item) {
+  const attrs = getItemAttributeValues(item.id);
+  return `
+    <section class="panel detail-panel">
+      <div class="panel-header">
+        <div class="panel-title">物品详情：${escapeHTML(item.name)}</div>
+        <div class="actions">
+          <button class="btn small" id="editSelectedItem">编辑</button>
+          <button class="btn small danger" id="deleteSelectedItem">删除</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="detail-grid">
+          <div><div class="detail-field-label">所属系统</div><div class="detail-field-value">${escapeHTML(getSystem(item.systemId)?.name || "-")}</div></div>
+          <div><div class="detail-field-label">分类</div><div class="detail-field-value">${escapeHTML(getCategoryPath(item.categoryId) || "-")}</div></div>
+          <div><div class="detail-field-label">数量</div><div class="detail-field-value">${item.quantity}</div></div>
+          <div><div class="detail-field-label">状态</div><div class="detail-field-value">${STATUS[item.status]?.name || "默认"}</div></div>
+          <div class="full"><div class="detail-field-label">标签</div><div>${getItemTags(item.id).map(tagHTML).join("") || "—"}</div></div>
+          <div class="full"><div class="detail-field-label">说明</div><div class="detail-field-value">${escapeHTML(item.description || "—")}</div></div>
+          ${attrs.map(value => {
+            const attr = getAttribute(value.attributeId);
+            return attr ? `<div><div class="detail-field-label">${escapeHTML(attr.name)}</div><div class="detail-field-value">${escapeHTML(value.value)}</div></div>` : "";
+          }).join("")}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+/* =========================================================
+ * 5. 分类、标签、属性与设置页面
+ * ======================================================= */
+
+function renderCategoryTree(systemId, selectedId = null) {
+  const roots = db.categories
+    .filter(x => x.systemId === systemId && !x.parentId)
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+
+  const renderNode = (node, depth) => {
+    const children = getCategoryChildren(node.id)
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+    const expanded = state.expandedCategories.has(node.id);
+    const count = db.items.filter(item =>
+      getDescendantCategoryIds(node.id).includes(item.categoryId)
+    ).length;
+
+    return `
+      <div class="tree-node ${selectedId === node.id ? "selected" : ""}" data-tree-category="${node.id}">
+        <span class="tree-indent" style="width:${depth * 17}px"></span>
+        <button class="tree-toggle" data-toggle-category="${node.id}">${children.length ? (expanded ? "⌄" : "›") : "·"}</button>
+        <span class="tree-name">${escapeHTML(node.name)}</span>
+        <span class="tree-count">${count}</span>
+      </div>
+      ${children.length && expanded ? children.map(child => renderNode(child, depth + 1)).join("") : ""}
+    `;
+  };
+
+  return roots.map(root => renderNode(root, 0)).join("") || `<div class="empty">暂无分类</div>`;
+}
+
+function renderTagsPage() {
+  return `
+    ${renderPageHeader("标签管理", "创建和维护标签，用于灵活标记物品",
+      `<button class="btn primary" id="addTagBtn">＋ 新建标签</button>`)}
+    <section class="panel">
+      <div class="panel-header"><div class="panel-title">全部标签（${db.tags.length}）</div></div>
+      <div class="panel-body management-list">
+        ${db.tags.map(tag => `
+          <div class="management-row">
+            <div class="item-avatar" style="background:${escapeHTML(tag.color)}20;color:${escapeHTML(tag.color)}">◇</div>
+            <div class="management-main">
+              <div class="management-title">${escapeHTML(tag.name)}</div>
+              <div class="management-description">关联 ${db.itemTags.filter(x => x.tagId === tag.id).length} 条物品记录</div>
+            </div>
+            <div class="row-actions">
+              <button class="btn small" data-edit-tag="${tag.id}">编辑</button>
+              <button class="btn small danger" data-delete-tag="${tag.id}">删除</button>
+            </div>
+          </div>
+        `).join("") || `<div class="empty">暂无标签</div>`}
+      </div>
+    </section>
+  `;
+}
+
+function renderAttributesPage() {
+  const typeNames = {
+    TEXT: "文本", NUMBER: "数字", DATE: "日期",
+    BOOLEAN: "布尔", SELECT: "单选", MULTI_SELECT: "多选"
+  };
+  return `
+    ${renderPageHeader("自定义属性", "定义物品的扩展信息，不同系统和分类可以使用不同属性",
+      `<button class="btn primary" id="addAttributeBtn">＋ 新建属性</button>`)}
+    <section class="panel">
+      <div class="panel-header"><div class="panel-title">属性定义（${db.attributeDefinitions.length}）</div></div>
+      <div class="panel-body management-list">
+        ${db.attributeDefinitions.map(attr => {
+          const scope = attr.categoryId
+            ? `分类：${getCategoryPath(attr.categoryId)}`
+            : attr.systemId
+              ? `系统：${getSystem(attr.systemId)?.name || "未知"}`
+              : "全局属性";
+          return `
+            <div class="management-row">
+              <div class="item-avatar">▤</div>
+              <div class="management-main">
+                <div class="management-title">${escapeHTML(attr.name)} ${attr.required ? '<span class="status status-1">必填</span>' : ""}</div>
+                <div class="management-description">${typeNames[attr.dataType] || attr.dataType} · ${escapeHTML(scope)}</div>
+              </div>
+              <div class="row-actions">
+                <button class="btn small" data-edit-attribute="${attr.id}">编辑</button>
+                <button class="btn small danger" data-delete-attribute="${attr.id}">删除</button>
+              </div>
+            </div>
+          `;
+        }).join("") || `<div class="empty">暂无自定义属性</div>`}
+      </div>
+    </section>
+  `;
+}
+
+function renderSettingsPage() {
+  return `
+    ${renderPageHeader("数据与设置", "管理本地数据，支持 JSON 备份与恢复")}
+    <section class="panel">
+      <div class="panel-header"><div class="panel-title">数据备份</div></div>
+      <div class="panel-body">
+        <p class="muted">数据保存在当前浏览器的 LocalStorage 中。建议定期导出 JSON 文件进行备份。</p>
+        <div class="actions">
+          <button class="btn primary" id="settingsExportBtn">导出 JSON</button>
+          <button class="btn" id="settingsImportBtn">导入 JSON</button>
+        </div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-header"><div class="panel-title">当前数据概况</div></div>
+      <div class="panel-body detail-grid">
+        <div><div class="detail-field-label">系统数量</div><div class="detail-field-value">${db.systems.length}</div></div>
+        <div><div class="detail-field-label">分类数量</div><div class="detail-field-value">${db.categories.length}</div></div>
+        <div><div class="detail-field-label">物品记录</div><div class="detail-field-value">${db.items.length}</div></div>
+        <div><div class="detail-field-label">标签数量</div><div class="detail-field-value">${db.tags.length}</div></div>
+        <div><div class="detail-field-label">属性定义</div><div class="detail-field-value">${db.attributeDefinitions.length}</div></div>
+        <div><div class="detail-field-label">数据版本</div><div class="detail-field-value">V5</div></div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-header"><div class="panel-title">危险操作</div></div>
+      <div class="panel-body">
+        <p class="muted">清空当前浏览器中的物品管理数据。此操作不可撤销，请先导出备份。</p>
+        <button class="btn danger" id="resetDataBtn">清空并重新初始化</button>
+      </div>
+    </section>
+  `;
+}
+
+/* =========================================================
+ * 6. 事件绑定
+ * ======================================================= */
+
+function bindPageEvents() {
+  const on = (id, event, handler) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener(event, handler);
+  };
+
+  on("homeAddBtn", "click", () => openItemModal());
+  on("addItemBtn", "click", () => openItemModal(state.systemId, state.categoryId));
+  on("addSystemBtn", "click", () => openSystemModal());
+  on("manageCategoriesBtn", "click", () => openCategoryManager(state.systemId));
+  on("addCategoryQuickBtn", "click", () => openCategoryModal(state.systemId));
+  on("settingsExportBtn", "click", exportJSON);
+  on("settingsImportBtn", "click", () => document.getElementById("importFile").click());
+  on("importFile", "change", importJSON);
+  on("resetDataBtn", "click", resetData);
+  on("addTagBtn", "click", () => openTagModal());
+  on("addAttributeBtn", "click", () => openAttributeModal());
+
+  on("keywordInput", "input", event => {
+    state.keyword = event.target.value;
+    const cursor = event.target.selectionStart;
+    const root = document.getElementById("itemListRoot");
+    if (root) root.innerHTML = renderItemList(getFilteredItems(state.systemId));
+    bindItemSelectionEvents();
+    const input = document.getElementById("keywordInput");
+    if (input) { input.focus(); input.setSelectionRange(cursor, cursor); }
+  });
+  on("statusFilter", "change", event => {
+    state.status = event.target.value;
+    refreshSystemPage();
+  });
+  on("tagFilter", "change", event => {
+    state.tagIds = event.target.value ? [event.target.value] : [];
+    refreshSystemPage();
+  });
+  on("clearFiltersBtn", "click", () => {
+    state.keyword = ""; state.status = ""; state.tagIds = []; state.categoryId = null;
+    refreshSystemPage();
+  });
+
+  document.querySelectorAll("[data-view]").forEach(button => {
+    button.onclick = () => { state.view = button.dataset.view; refreshSystemPage(); };
+  });
+  document.querySelectorAll("[data-category-filter]").forEach(button => {
+    button.onclick = () => {
+      state.categoryId = button.dataset.categoryFilter || null;
+      refreshSystemPage();
+    };
+  });
+  document.querySelectorAll("[data-open-system]").forEach(el => {
+    el.onclick = () => navigate("system", el.dataset.openSystem);
+  });
+  document.querySelectorAll("[data-open-item]").forEach(el => {
+    el.onclick = () => {
+      const item = getItem(el.dataset.openItem);
+      if (item) {
+        navigate("system", item.systemId);
+        state.selectedItemId = item.id;
+        render();
+      }
+    };
+  });
+  document.querySelectorAll("[data-edit-tag]").forEach(el => {
+    el.onclick = () => openTagModal(el.dataset.editTag);
+  });
+  document.querySelectorAll("[data-delete-tag]").forEach(el => {
+    el.onclick = () => deleteTag(el.dataset.deleteTag);
+  });
+  document.querySelectorAll("[data-edit-attribute]").forEach(el => {
+    el.onclick = () => openAttributeModal(el.dataset.editAttribute);
+  });
+  document.querySelectorAll("[data-delete-attribute]").forEach(el => {
+    el.onclick = () => deleteAttribute(el.dataset.deleteAttribute);
+  });
+
+  on("editSelectedItem", "click", () => openItemModal(null, null, state.selectedItemId));
+  on("deleteSelectedItem", "click", () => deleteItem(state.selectedItemId));
+
+  bindItemSelectionEvents();
+}
+function bindItemSelectionEvents() {
+  document.querySelectorAll("[data-select-item]").forEach(el => {
+    el.onclick = () => {
+      state.selectedItemId = el.dataset.selectItem;
+      refreshSystemPage();
+    };
+  });
+}
+function refreshSystemPage() {
+  const root = document.getElementById("appContent");
+  if (root && state.page === "system") {
+    root.innerHTML = renderSystemPage();
+    bindPageEvents();
+  } else render();
+}
+
+/* =========================================================
+ * 7. 弹窗基础设施
+ * ======================================================= */
+
+function openModal(title, body, footer, wide = false) {
+  const root = document.getElementById("modalRoot");
+  root.innerHTML = `
+    <div class="modal-backdrop" id="modalBackdrop">
+      <div class="modal ${wide ? "wide" : ""}">
+        <div class="modal-header">
+          <div class="modal-title">${title}</div>
+          <button class="icon-btn" id="modalCloseBtn">×</button>
+        </div>
+        <div class="modal-body">${body}</div>
+        <div class="modal-footer">${footer}</div>
+      </div>
+    </div>
+  `;
+  document.getElementById("modalCloseBtn").onclick = closeModal;
+  document.getElementById("modalBackdrop").addEventListener("click", event => {
+    if (event.target.id === "modalBackdrop") closeModal();
+  });
+}
+function closeModal() {
+  document.getElementById("modalRoot").innerHTML = "";
+}
+function showToast(message) {
+  const root = document.getElementById("toastRoot");
+  root.innerHTML = `<div class="toast">${escapeHTML(message)}</div>`;
+  setTimeout(() => root.innerHTML = "", 2200);
+}
+function field(label, control, required = false, hint = "") {
+  return `
+    <div class="form-group">
+      <label class="form-label">${label}${required ? ' <span class="required">*</span>' : ""}</label>
+      ${control}
+      ${hint ? `<div class="form-hint">${hint}</div>` : ""}
+    </div>
+  `;
+}
+
+/* =========================================================
+ * 8. 系统 CRUD
+ * ======================================================= */
+
+function openSystemModal(systemId = null) {
+  const system = systemId ? getSystem(systemId) : null;
+  openModal(
+    system ? "编辑物品系统" : "新建物品系统",
+    `
+      <div class="form-grid">
+        ${field("系统名称", `<input class="form-control" id="systemName" value="${escapeHTML(system?.name || "")}" placeholder="例如：运动用品">`, true)}
+        ${field("排序", `<input class="form-control" id="systemSort" type="number" min="0" value="${system?.sortOrder ?? db.systems.length + 1}">`)}
+        <div class="form-group full">
+          <label class="form-label">描述</label>
+          <textarea class="form-control" id="systemDescription">${escapeHTML(system?.description || "")}</textarea>
+        </div>
+      </div>
+    `,
+    `<button class="btn" id="cancelModal">取消</button>
+     <button class="btn primary" id="saveSystemBtn">保存</button>`
+  );
+  document.getElementById("cancelModal").onclick = closeModal;
+  document.getElementById("saveSystemBtn").onclick = () => {
+    const name = document.getElementById("systemName").value.trim();
+    if (!name) return alert("请输入系统名称");
+    if (db.systems.some(x => x.name === name && x.id !== systemId)) return alert("系统名称不能重复");
+    const data = {
+      name,
+      description: document.getElementById("systemDescription").value.trim(),
+      sortOrder: Number(document.getElementById("systemSort").value) || 0
+    };
+    if (system) { Object.assign(system, data); touch(system); }
+    else db.systems.push({ id: uid("sys"), ...data, createdAt: now(), updatedAt: now() });
+    saveDB(); closeModal(); render(); showToast("系统已保存");
+  };
+}
+
+/* =========================================================
+ * 9. 分类 CRUD 与分类树管理
+ * ======================================================= */
+
+function openCategoryManager(systemId) {
+  state.expandedCategories = new Set(db.categories.filter(x => x.systemId === systemId).map(x => x.id));
+  const system = getSystem(systemId);
+  openModal(
+    `${escapeHTML(system?.name || "")} · 分类管理`,
+    `
+      <div class="category-layout">
+        <div>
+          <div class="panel-title" style="margin-bottom:10px">分类树</div>
+          <div id="categoryTree" class="tree">${renderCategoryTree(systemId)}</div>
+        </div>
+        <div>
+          <div class="panel-title" style="margin-bottom:10px">分类操作</div>
+          <p class="muted" style="line-height:1.7">选择左侧分类后，可以编辑分类、添加子分类或删除分类。删除分类前，需要先处理该分类下的物品和子分类。</p>
+          <div class="actions">
+            <button class="btn primary" id="managerAddCategory">＋ 新建分类</button>
+            <button class="btn" id="managerEditCategory" disabled>编辑分类</button>
+            <button class="btn danger" id="managerDeleteCategory" disabled>删除分类</button>
+          </div>
+          <div id="selectedCategoryInfo" class="muted" style="margin-top:16px">尚未选择分类</div>
+        </div>
+      </div>
+    `,
+    `<button class="btn" id="closeCategoryManager">完成</button>`,
+    true
+  );
+
+  let selectedId = null;
+  const refreshTree = () => {
+    const tree = document.getElementById("categoryTree");
+    if (tree) tree.innerHTML = renderCategoryTree(systemId, selectedId);
+    bindTreeEvents();
+  };
+  const bindTreeEvents = () => {
+    document.querySelectorAll("[data-tree-category]").forEach(el => {
+      el.onclick = event => {
+        if (event.target.closest("[data-toggle-category]")) return;
+        selectedId = el.dataset.treeCategory;
+        document.getElementById("managerEditCategory").disabled = false;
+        document.getElementById("managerDeleteCategory").disabled = false;
+        document.getElementById("selectedCategoryInfo").textContent =
+          getCategoryPath(selectedId);
+        refreshTree();
+      };
+    });
+    document.querySelectorAll("[data-toggle-category]").forEach(el => {
+      el.onclick = event => {
+        event.stopPropagation();
+        const id = el.dataset.toggleCategory;
+        if (state.expandedCategories.has(id)) state.expandedCategories.delete(id);
+        else state.expandedCategories.add(id);
+        refreshTree();
+      };
+    });
+  };
+  bindTreeEvents();
+
+  document.getElementById("managerAddCategory").onclick = () => {
+    openCategoryModal(systemId, null, selectedId, () => {
+      state.expandedCategories.add(selectedId);
+      refreshTree();
+    });
+  };
+  document.getElementById("managerEditCategory").onclick = () => {
+    if (selectedId) openCategoryModal(systemId, selectedId, null, refreshTree);
+  };
+  document.getElementById("managerDeleteCategory").onclick = () => {
+    if (selectedId) deleteCategory(selectedId, refreshTree);
+  };
+  document.getElementById("closeCategoryManager").onclick = () => {
+    closeModal(); render();
+  };
+}
+
+function openCategoryModal(systemId, categoryId = null, parentId = null, callback = null) {
+  const category = categoryId ? getCategory(categoryId) : null;
+  const parentOptions = [
+    `<option value="">顶级分类</option>`,
+    ...db.categories.filter(x => x.systemId === systemId && x.id !== categoryId)
+      .map(x => `<option value="${x.id}" ${x.id === (category?.parentId ?? parentId) ? "selected" : ""}>${escapeHTML(getCategoryPath(x.id))}</option>`)
+  ].join("");
+
+  openModal(
+    category ? "编辑分类" : "新建分类",
+    `
+      <div class="form-grid">
+        ${field("分类名称", `<input class="form-control" id="categoryName" value="${escapeHTML(category?.name || "")}">`, true)}
+        ${field("上级分类", `<select class="form-control" id="categoryParent">${parentOptions}</select>`)}
+        <div class="form-group full">
+          <label class="form-label">描述</label>
+          <textarea class="form-control" id="categoryDescription">${escapeHTML(category?.description || "")}</textarea>
+        </div>
+      </div>
+    `,
+    `<button class="btn" id="cancelModal">取消</button><button class="btn primary" id="saveCategoryBtn">保存</button>`
+  );
+  document.getElementById("cancelModal").onclick = closeModal;
+  document.getElementById("saveCategoryBtn").onclick = () => {
+    const name = document.getElementById("categoryName").value.trim();
+    const newParentId = document.getElementById("categoryParent").value || null;
+    if (!name) return alert("请输入分类名称");
+    if (newParentId && getDescendantCategoryIds(categoryId).includes(name)) {
+      return alert("不能将分类移动到自身或其子分类下");
+    }
+    if (db.categories.some(x =>
+      x.systemId === systemId && x.parentId === newParentId &&
+      x.name === name && x.id !== categoryId
+    )) return alert("同一上级分类下不能存在同名分类");
+
+    const data = {
+      systemId, parentId: newParentId, name,
+      description: document.getElementById("categoryDescription").value.trim()
+    };
+    if (category) { Object.assign(category, data); touch(category); }
+    else db.categories.push({ id: uid("cat"), ...data, sortOrder: 0, createdAt: now(), updatedAt: now() });
+
+    saveDB(); closeModal();
+    if (callback) callback();
+    else render();
+    showToast("分类已保存");
+  };
+}
+
+function deleteCategory(categoryId, callback = null) {
+  const ids = getDescendantCategoryIds(categoryId);
+  const relatedItems = db.items.filter(x => ids.includes(x.categoryId));
+  if (relatedItems.length) {
+    return alert(`该分类及其子分类下还有 ${relatedItems.length} 条物品记录。请先移动或删除这些物品。`);
+  }
+  if (!confirm(`确定删除分类“${getCategory(categoryId)?.name}”及其所有子分类吗？`)) return;
+  db.categories = db.categories.filter(x => !ids.includes(x.id));
+  saveDB();
+  if (callback) callback();
+  else render();
+  showToast("分类已删除");
+}
+
+/* =========================================================
+ * 10. 物品 CRUD 与动态属性表单
+ * ======================================================= */
+
+function openItemModal(defaultSystemId = null, defaultCategoryId = null, itemId = null) {
+  const item = itemId ? getItem(itemId) : null;
+  const initialSystemId = item?.systemId || defaultSystemId || "";
+  const initialCategoryId = item?.categoryId || defaultCategoryId || "";
+  const selectedTags = item ? getItemTags(item.id).map(x => x.id) : [];
+  const initialValues = {};
+  if (item) {
+    getItemAttributeValues(item.id).forEach(x => initialValues[x.attributeId] = x.value);
+  }
+
+  const systemSelect = `
+    <select class="form-control" id="itemSystem">
+      <option value="">请选择系统</option>
+      ${db.systems.map(x => `<option value="${x.id}" ${x.id === initialSystemId ? "selected" : ""}>${escapeHTML(x.name)}</option>`).join("")}
+    </select>`;
+  const categorySelect = `
+    <select class="form-control" id="itemCategory">
+      <option value="">请选择分类</option>
+      ${initialSystemId ? categoryOptions(initialSystemId, initialCategoryId) : ""}
+    </select>`;
+
+  openModal(
+    item ? "编辑物品" : "新增物品",
+    `
+      <form id="itemForm">
+        <div class="form-section">
+          <div class="form-section-title">基本信息</div>
+          <div class="form-grid">
+            ${field("物品名称", `<input class="form-control" id="itemName" value="${escapeHTML(item?.name || "")}" placeholder="请输入物品名称">`, true)}
+            ${field("所属系统", systemSelect, true)}
+            ${field("所属分类", categorySelect, true)}
+            ${field("数量", `<input class="form-control" id="itemQuantity" type="number" min="1" step="1" value="${item?.quantity ?? 1}">`, true)}
+            ${field("状态", `<select class="form-control" id="itemStatus">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${Number(item?.status ?? 0) === Number(k) ? "selected" : ""}>${v.name}</option>`).join("")}</select>`)}
+          </div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title">标签</div>
+          <div class="checkbox-list" id="itemTagList">
+            ${db.tags.map(tag => `
+              <label class="checkbox-chip">
+                <input type="checkbox" name="itemTag" value="${tag.id}" ${selectedTags.includes(tag.id) ? "checked" : ""}>
+                <i class="tag-dot" style="background:${escapeHTML(tag.color)}"></i>${escapeHTML(tag.name)}
+              </label>
+            `).join("") || `<span class="muted">暂无标签，可先在标签管理中创建</span>`}
+          </div>
+          <button type="button" class="btn small" id="createTagFromItem" style="margin-top:10px">＋ 创建标签</button>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title">自定义属性</div>
+          <div id="dynamicAttributes">
+            ${renderAttributeInputs(initialSystemId, initialCategoryId, initialValues)}
+          </div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title">说明</div>
+          <textarea class="form-control" id="itemDescription" placeholder="补充物品相关说明">${escapeHTML(item?.description || "")}</textarea>
+        </div>
+      </form>
+    `,
+    `<button class="btn" id="cancelModal">取消</button><button class="btn primary" id="saveItemBtn">保存物品</button>`,
+    true
+  );
+
+  const systemEl = document.getElementById("itemSystem");
+  const categoryEl = document.getElementById("itemCategory");
+
+  systemEl.onchange = () => {
+    const oldValues = collectAttributeInputs();
+    const oldCategory = categoryEl.value;
+    categoryEl.innerHTML = `<option value="">请选择分类</option>${categoryOptions(systemEl.value)}`;
+    const nextAttrs = getApplicableAttributes(systemEl.value, "");
+    const retained = {};
+    nextAttrs.forEach(a => {
+      if (Object.prototype.hasOwnProperty.call(oldValues, a.id)) retained[a.id] = oldValues[a.id];
+    });
+    document.getElementById("dynamicAttributes").innerHTML =
+      renderAttributeInputs(systemEl.value, "", retained);
+    if (oldCategory && !getCategory(oldCategory)) categoryEl.value = "";
+  };
+
+  categoryEl.onchange = () => {
+    const oldValues = collectAttributeInputs();
+    const nextAttrs = getApplicableAttributes(systemEl.value, categoryEl.value);
+    const retained = {};
+    nextAttrs.forEach(a => {
+      if (Object.prototype.hasOwnProperty.call(oldValues, a.id)) retained[a.id] = oldValues[a.id];
+    });
+    document.getElementById("dynamicAttributes").innerHTML =
+      renderAttributeInputs(systemEl.value, categoryEl.value, retained);
+  };
+
+  document.getElementById("createTagFromItem").onclick = () => {
+    openTagModal(null, () => {
+      const current = [...document.querySelectorAll('input[name="itemTag"]:checked')].map(x => x.value);
+      const tagContainer = document.getElementById("itemTagList");
+      tagContainer.innerHTML = db.tags.map(tag => `
+        <label class="checkbox-chip">
+          <input type="checkbox" name="itemTag" value="${tag.id}" ${current.includes(tag.id) ? "checked" : ""}>
+          <i class="tag-dot" style="background:${escapeHTML(tag.color)}"></i>${escapeHTML(tag.name)}
+        </label>
+      `).join("");
+    });
+  };
+
+  document.getElementById("cancelModal").onclick = closeModal;
+  document.getElementById("saveItemBtn").onclick = () => {
+    const name = document.getElementById("itemName").value.trim();
+    const systemId = systemEl.value;
+    const categoryId = categoryEl.value;
+    const quantity = Number(document.getElementById("itemQuantity").value);
+    const status = Number(document.getElementById("itemStatus").value);
+    if (!name) return alert("请输入物品名称");
+    if (!systemId) return alert("请选择所属系统");
+    if (!categoryId) return alert("请选择所属分类");
+    if (!Number.isInteger(quantity) || quantity < 1) return alert("数量必须为大于 0 的整数");
+
+    const attributes = getApplicableAttributes(systemId, categoryId);
+    const values = collectAttributeInputs();
+    for (const attr of attributes) {
+      const value = values[attr.id];
+      if (attr.required && (value === "" || value === undefined || value === null)) {
+        return alert(`请填写必填属性：${attr.name}`);
+      }
+      if (value !== "" && value !== undefined && value !== null) {
+        const error = validateAttributeValue(attr, value);
+        if (error) return alert(`${attr.name}：${error}`);
+      }
+    }
+
+    const data = {
+      name, systemId, categoryId, quantity, status,
+      description: document.getElementById("itemDescription").value.trim()
+    };
+
+    let savedItem;
+    if (item) {
+      Object.assign(item, data); touch(item); savedItem = item;
+    } else {
+      savedItem = { id: uid("item"), ...data, createdAt: now(), updatedAt: now() };
+      db.items.push(savedItem);
+    }
+
+    db.itemTags = db.itemTags.filter(x => x.itemId !== savedItem.id);
+    document.querySelectorAll('input[name="itemTag"]:checked').forEach(input => {
+      db.itemTags.push({ itemId: savedItem.id, tagId: input.value });
+    });
+
+    db.itemAttributeValues = db.itemAttributeValues.filter(x => x.itemId !== savedItem.id);
+    attributes.forEach(attr => {
+      const value = values[attr.id];
+      if (value !== "" && value !== undefined && value !== null) {
+        db.itemAttributeValues.push({
+          id: uid("iav"), itemId: savedItem.id,
+          attributeId: attr.id, value
+        });
+      }
+    });
+
+    saveDB();
+    closeModal();
+    state.page = "system";
+    state.systemId = savedItem.systemId;
+    state.selectedItemId = savedItem.id;
+    render();
+    showToast(item ? "物品已更新" : "物品已新增");
+  };
+}
+
+function renderAttributeInputs(systemId, categoryId, values = {}) {
+  if (!systemId) return `<div class="muted">请先选择所属系统</div>`;
+  const attrs = getApplicableAttributes(systemId, categoryId);
+  if (!attrs.length) return `<div class="muted">当前系统和分类没有适用的自定义属性</div>`;
+
+  return `<div class="form-grid">
+    ${attrs.map(attr => {
+      const value = values[attr.id] ?? "";
+      const requiredMark = attr.required ? ' <span class="required">*</span>' : "";
+      let control = "";
+      if (attr.dataType === "TEXT") {
+        control = `<input class="form-control attr-input" data-attr="${attr.id}" value="${escapeHTML(value)}">`;
+      } else if (attr.dataType === "NUMBER") {
+        control = `<input class="form-control attr-input" data-attr="${attr.id}" type="number" value="${escapeHTML(value)}">`;
+      } else if (attr.dataType === "DATE") {
+        control = `<input class="form-control attr-input" data-attr="${attr.id}" type="date" value="${escapeHTML(value)}">`;
+      } else if (attr.dataType === "BOOLEAN") {
+        control = `<select class="form-control attr-input" data-attr="${attr.id}">
+          <option value="">请选择</option>
+          <option value="true" ${String(value) === "true" ? "selected" : ""}>是</option>
+          <option value="false" ${String(value) === "false" ? "selected" : ""}>否</option>
+        </select>`;
+      } else if (attr.dataType === "SELECT") {
+        control = `<select class="form-control attr-input" data-attr="${attr.id}">
+          <option value="">请选择</option>
+          ${(attr.options || []).map(x => `<option value="${escapeHTML(x)}" ${value === x ? "selected" : ""}>${escapeHTML(x)}</option>`).join("")}
+        </select>`;
+      } else if (attr.dataType === "MULTI_SELECT") {
+        const selected = Array.isArray(value) ? value : value ? String(value).split(",") : [];
+        control = `<select multiple class="form-control attr-input" data-attr="${attr.id}" style="height:90px">
+          ${(attr.options || []).map(x => `<option value="${escapeHTML(x)}" ${selected.includes(x) ? "selected" : ""}>${escapeHTML(x)}</option>`).join("")}
+        </select>`;
+      }
+      return `
+        <div class="form-group">
+          <label class="form-label">${escapeHTML(attr.name)}${requiredMark}</label>
+          ${control}
+          ${attr.description ? `<div class="form-hint">${escapeHTML(attr.description)}</div>` : ""}
+        </div>
+      `;
+    }).join("")}
+  </div>`;
+}
+
+function collectAttributeInputs() {
+  const result = {};
+  document.querySelectorAll(".attr-input").forEach(el => {
+    result[el.dataset.attr] = el.multiple
+      ? [...el.selectedOptions].map(x => x.value)
+      : el.value;
+  });
+  return result;
+}
+function validateAttributeValue(attr, value) {
+  if (attr.dataType === "NUMBER" && !Number.isFinite(Number(value))) return "请输入有效数字";
+  if (attr.dataType === "DATE" && Number.isNaN(Date.parse(value))) return "请输入有效日期";
+  if (attr.dataType === "SELECT" && !(attr.options || []).includes(value)) return "请选择有效选项";
+  if (attr.dataType === "MULTI_SELECT") {
+    const values = Array.isArray(value) ? value : [];
+    if (values.some(x => !(attr.options || []).includes(x))) return "包含无效选项";
+  }
+  return "";
+}
+
+function deleteItem(itemId) {
+  const item = getItem(itemId);
+  if (!item || !confirm(`确定删除物品“${item.name}”吗？`)) return;
+  db.items = db.items.filter(x => x.id !== itemId);
+  db.itemTags = db.itemTags.filter(x => x.itemId !== itemId);
+  db.itemAttributeValues = db.itemAttributeValues.filter(x => x.itemId !== itemId);
+  state.selectedItemId = null;
+  saveDB(); render(); showToast("物品已删除");
+}
+
+/* =========================================================
+ * 11. 标签 CRUD
+ * ======================================================= */
+
+function openTagModal(tagId = null, callback = null) {
+  const tag = tagId ? getTag(tagId) : null;
+  openModal(
+    tag ? "编辑标签" : "新建标签",
+    `
+      <div class="form-grid">
+        ${field("标签名称", `<input class="form-control" id="tagName" value="${escapeHTML(tag?.name || "")}">`, true)}
+        ${field("标签颜色", `<input class="form-control" id="tagColor" type="color" value="${escapeHTML(tag?.color || "#6384df")}" style="height:40px;padding:4px">`)}
+      </div>
+    `,
+    `<button class="btn" id="cancelModal">取消</button><button class="btn primary" id="saveTagBtn">保存</button>`
+  );
+  document.getElementById("cancelModal").onclick = closeModal;
+  document.getElementById("saveTagBtn").onclick = () => {
+    const name = document.getElementById("tagName").value.trim();
+    const color = document.getElementById("tagColor").value;
+    if (!name) return alert("请输入标签名称");
+    if (db.tags.some(x => x.name === name && x.id !== tagId)) return alert("标签名称不能重复");
+    if (tag) { tag.name = name; tag.color = color; }
+    else db.tags.push({ id: uid("tag"), name, color, createdAt: now() });
+    saveDB(); closeModal();
+    if (callback) callback();
+    else render();
+    showToast("标签已保存");
+  };
+}
+function deleteTag(tagId) {
+  const tag = getTag(tagId);
+  if (!tag || !confirm(`确定删除标签“${tag.name}”吗？删除后只解除标签关联，不删除物品。`)) return;
+  db.tags = db.tags.filter(x => x.id !== tagId);
+  db.itemTags = db.itemTags.filter(x => x.tagId !== tagId);
+  saveDB(); render(); showToast("标签已删除");
+}
+
+/* =========================================================
+ * 12. 自定义属性定义 CRUD
+ * ======================================================= */
+
+function openAttributeModal(attributeId = null) {
+  const attr = attributeId ? getAttribute(attributeId) : null;
+  const type = attr?.dataType || "TEXT";
+  const scopeSystem = attr?.systemId || "";
+  const scopeCategory = attr?.categoryId || "";
+
+  openModal(
+    attr ? "编辑自定义属性" : "新建自定义属性",
+    `
+      <div class="form-grid">
+        ${field("属性名称", `<input class="form-control" id="attrName" value="${escapeHTML(attr?.name || "")}">`, true)}
+        ${field("数据类型", `<select class="form-control" id="attrType">
+          ${[
+            ["TEXT", "文本"], ["NUMBER", "数字"], ["DATE", "日期"],
+            ["BOOLEAN", "布尔"], ["SELECT", "单选"], ["MULTI_SELECT", "多选"]
+          ].map(([v, n]) => `<option value="${v}" ${type === v ? "selected" : ""}>${n}</option>`).join("")}
+        </select>`, true)}
+        ${field("适用系统", `<select class="form-control" id="attrSystem">
+          <option value="">全局</option>
+          ${db.systems.map(x => `<option value="${x.id}" ${scopeSystem === x.id ? "selected" : ""}>${escapeHTML(x.name)}</option>`).join("")}
+        </select>`)}
+        ${field("适用分类", `<select class="form-control" id="attrCategory">
+          <option value="">全部分类</option>
+          ${scopeSystem ? categoryOptions(scopeSystem, scopeCategory) : ""}
+        </select>`, false, "选择分类后，该属性适用于该分类及其后代分类。")}
+        <div class="form-group full" id="attrOptionsGroup">
+          <label class="form-label">枚举选项（单选/多选使用，每行一个）</label>
+          <textarea class="form-control" id="attrOptions">${escapeHTML((attr?.options || []).join("\n"))}</textarea>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">描述</label>
+          <textarea class="form-control" id="attrDescription">${escapeHTML(attr?.description || "")}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-chip"><input type="checkbox" id="attrRequired" ${attr?.required ? "checked" : ""}> 必填属性</label>
+        </div>
+      </div>
+    `,
+    `<button class="btn" id="cancelModal">取消</button><button class="btn primary" id="saveAttributeBtn">保存</button>`
+  );
+
+  const systemEl = document.getElementById("attrSystem");
+  const categoryEl = document.getElementById("attrCategory");
+  const typeEl = document.getElementById("attrType");
+  const optionsGroup = document.getElementById("attrOptionsGroup");
+
+  const updateOptionsVisibility = () => {
+    optionsGroup.classList.toggle("hidden", !["SELECT", "MULTI_SELECT"].includes(typeEl.value));
+  };
+  updateOptionsVisibility();
+  typeEl.onchange = updateOptionsVisibility;
+  systemEl.onchange = () => {
+    categoryEl.innerHTML = `<option value="">全部分类</option>${systemEl.value ? categoryOptions(systemEl.value) : ""}`;
+  };
+
+  document.getElementById("cancelModal").onclick = closeModal;
+  document.getElementById("saveAttributeBtn").onclick = () => {
+    const name = document.getElementById("attrName").value.trim();
+    const dataType = typeEl.value;
+    const systemId = systemEl.value || null;
+    const categoryId = categoryEl.value || null;
+    const options = document.getElementById("attrOptions").value
+      .split("\n").map(x => x.trim()).filter(Boolean);
+    if (!name) return alert("请输入属性名称");
+    if (categoryId && !systemId) return alert("选择分类范围时，必须同时指定系统");
+    if (categoryId && getCategory(categoryId)?.systemId !== systemId) return alert("分类必须属于所选系统");
+    if (["SELECT", "MULTI_SELECT"].includes(dataType) && !options.length) return alert("请至少设置一个枚举选项");
+    if (new Set(options).size !== options.length) return alert("枚举选项不能重复");
+
+    const data = {
+      name, dataType, systemId, categoryId,
+      required: document.getElementById("attrRequired").checked,
+      description: document.getElementById("attrDescription").value.trim(),
+      options
+    };
+
+    if (attr) {
+      const used = db.itemAttributeValues.some(x => x.attributeId === attr.id);
+      if (used && attr.dataType !== dataType &&
+          !confirm("该属性已有物品使用，修改数据类型可能导致已有值不兼容，仍要继续吗？")) return;
+      Object.assign(attr, data); touch(attr);
+    } else {
+      db.attributeDefinitions.push({ id: uid("attr"), ...data, sortOrder: db.attributeDefinitions.length + 1, createdAt: now(), updatedAt: now() });
+    }
+    saveDB(); closeModal(); render(); showToast("属性已保存");
+  };
+}
+function deleteAttribute(attributeId) {
+  const attr = getAttribute(attributeId);
+  if (!attr || !confirm(`确定删除属性“${attr.name}”吗？关联的物品属性值也会被删除。`)) return;
+  db.attributeDefinitions = db.attributeDefinitions.filter(x => x.id !== attributeId);
+  db.itemAttributeValues = db.itemAttributeValues.filter(x => x.attributeId !== attributeId);
+  saveDB(); render(); showToast("属性已删除");
+}
+
+/* =========================================================
+ * 13. JSON 导入、导出与数据重置
+ * ======================================================= */
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `personal-inventory-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("数据导出已开始");
+}
+
+function validateImportedDB(data) {
+  const arrays = [
+    "systems", "categories", "items", "tags",
+    "itemTags", "attributeDefinitions", "itemAttributeValues"
+  ];
+  if (!data || data.version !== 5) throw new Error("仅支持 V5 数据格式");
+  arrays.forEach(key => {
+    if (!Array.isArray(data[key])) throw new Error(`数据字段 ${key} 不正确`);
+  });
+
+  const ids = key => new Set(data[key].map(x => x.id));
+  const systemIds = ids("systems");
+  const categoryIds = ids("categories");
+  const itemIds = ids("items");
+  const tagIds = ids("tags");
+  const attributeIds = ids("attributeDefinitions");
+
+  if (data.categories.some(x => !systemIds.has(x.systemId))) throw new Error("存在无效的分类系统引用");
+  if (data.categories.some(x => x.parentId && !categoryIds.has(x.parentId))) throw new Error("存在无效的父分类引用");
+  if (data.items.some(x => !systemIds.has(x.systemId))) throw new Error("存在无效的物品系统引用");
+  if (data.items.some(x => !categoryIds.has(x.categoryId))) throw new Error("存在无效的物品分类引用");
+  if (data.itemTags.some(x => !itemIds.has(x.itemId) || !tagIds.has(x.tagId))) throw new Error("存在无效的物品标签关联");
+  if (data.itemAttributeValues.some(x => !itemIds.has(x.itemId) || !attributeIds.has(x.attributeId))) throw new Error("存在无效的物品属性关联");
+  return true;
+}
+
+function importJSON(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const imported = JSON.parse(reader.result);
+      validateImportedDB(imported);
+      if (!confirm("导入将覆盖当前浏览器中的全部数据，建议先导出备份。确定继续吗？")) return;
+      db = imported;
+      saveDB();
+      state.page = "home";
+      state.systemId = null;
+      state.selectedItemId = null;
+      render();
+      showToast("数据导入成功");
+    } catch (error) {
+      alert("导入失败：" + error.message);
+    } finally {
+      event.target.value = "";
+    }
+  };
+  reader.readAsText(file, "utf-8");
+}
+
+function resetData() {
+  if (!confirm("确定清空当前数据并重新初始化吗？此操作不可撤销。")) return;
+  if (!confirm("再次确认：当前所有系统、分类、物品、标签和属性都会被清空。")) return;
+  db = deepClone(DEFAULT_DB);
+  saveDB();
+  state.page = "home";
+  state.systemId = null;
+  state.categoryId = null;
+  state.selectedItemId = null;
+  render();
+  showToast("数据已重新初始化");
+}
+
+/* =========================================================
+ * 14. 启动
+ * ======================================================= */
+ // ==============================
+// 物品详情
+// ==============================
+
+let currentDetailItemId = null;
+
+
+/**
+ * 打开物品详情
+ */
+function openItemDetail(itemId) {
+    const item = db.items.find(x => x.id === itemId);
+
+    if (!item) {
+        console.warn("物品不存在:", itemId);
+        return;
+    }
+
+    currentDetailItemId = itemId;
+
+    renderItemDetail(item);
+
+    const overlay = document.getElementById("itemDetailOverlay");
+    overlay.classList.add("active");
+
+    document.body.style.overflow = "hidden";
+}
+
+
+/**
+ * 关闭物品详情
+ */
+function closeItemDetail() {
+    const overlay = document.getElementById("itemDetailOverlay");
+
+    overlay.classList.remove("active");
+
+    document.body.style.overflow = "";
+
+    currentDetailItemId = null;
+}
+
+
+/**
+ * 渲染物品详情
+ */
+function renderItemDetail(item) {
+    const body = document.getElementById("itemDetailBody");
+
+    const system = db.systems.find(
+        x => x.id === item.systemId
+    );
+
+    const category = db.categories.find(
+        x => x.id === item.categoryId
+    );
+
+    const statusNames = {
+        0: "默认",
+        1: "待添置",
+        2: "待丢弃",
+        3: "待更换",
+        4: "空闲"
+    };
+
+    // 状态 HTML
+    const statusHtml = Number(item.status) === 0
+        ? ""
+        : `
+            <span class="detail-status detail-status-${item.status}">
+                ${escapeHtml(statusNames[item.status] || "未知")}
+            </span>
+        `;
+
+    // 标签
+    const itemTagRelations = db.itemTags.filter(
+        x => x.itemId === item.id
+    );
+
+    const itemTags = itemTagRelations
+        .map(relation =>
+            db.tags.find(tag => tag.id === relation.tagId)
+        )
+        .filter(Boolean);
+
+    const tagsHtml = itemTags.length
+        ? `
+            <div class="detail-tags">
+                ${itemTags.map(tag => `
+                    <span class="detail-tag"
+                          style="background:${safeColor(tag.color)}">
+                        ${escapeHtml(tag.name)}
+                    </span>
+                `).join("")}
+            </div>
+        `
+        : `<div class="detail-info-value">暂无标签</div>`;
+
+    // 自定义属性
+    const attributeValues = db.itemAttributeValues.filter(
+        x => x.itemId === item.id
+    );
+
+    const attributesHtml = attributeValues
+        .map(value => {
+            const definition = db.attributeDefinitions.find(
+                x => x.id === value.attributeId
+            );
+
+            if (!definition || isEmptyAttribute(value.value)) {
+                return "";
+            }
+
+            return `
+                <div class="detail-attribute-row">
+                    <span class="detail-attribute-name">
+                        ${escapeHtml(definition.name)}
+                    </span>
+
+                    <span class="detail-attribute-value">
+                        ${escapeHtml(formatAttributeValue(
+                            definition,
+                            value.value
+                        ))}
+                    </span>
+                </div>
+            `;
+        })
+        .join("");
+
+    // 基本信息
+    body.innerHTML = `
+        <div class="detail-item-main">
+
+            <div class="detail-item-icon">
+                📦
+            </div>
+
+            <div class="detail-item-title">
+
+                <h2 class="detail-item-name"
+                    id="detailItemName">
+                    ${escapeHtml(item.name)}
+                </h2>
+
+                <div class="detail-item-meta">
+                    ${statusHtml}
+
+                    <span class="detail-info-value">
+                        ${escapeHtml(system?.name || "未分类系统")}
+                        /
+                        ${escapeHtml(category?.name || "未分类")}
+                    </span>
+                </div>
+
+                <div class="detail-item-id">
+                    物品编号：${escapeHtml(item.id)}
+                </div>
+
+            </div>
+        </div>
+
+        <div class="detail-section">
+
+            <h3 class="detail-section-title">
+                基本信息
+            </h3>
+
+            <div class="detail-info-grid">
+
+                ${renderInfoItem("所属系统", system?.name)}
+
+                ${renderInfoItem("所属分类", category?.name)}
+
+                ${renderInfoItem("数量", item.quantity)}
+
+                ${renderInfoItem(
+                    "当前状态",
+                    statusNames[item.status] || "未知"
+                )}
+
+            </div>
+        </div>
+
+        <div class="detail-section">
+
+            <h3 class="detail-section-title">
+                标签
+            </h3>
+
+            ${tagsHtml}
+
+        </div>
+
+        ${attributesHtml ? `
+            <div class="detail-section">
+
+                <h3 class="detail-section-title">
+                    自定义属性
+                </h3>
+
+                <div class="detail-attribute-list">
+                    ${attributesHtml}
+                </div>
+
+            </div>
+        ` : ""}
+
+        ${item.description ? `
+            <div class="detail-section">
+
+                <h3 class="detail-section-title">
+                    物品说明
+                </h3>
+
+                <div class="detail-description">
+                    ${escapeHtml(item.description)}
+                </div>
+
+            </div>
+        ` : ""}
+
+        <div class="detail-time-info">
+
+            <span>
+                创建于：${formatDetailDate(item.createdAt)}
+            </span>
+
+            <span>
+                更新于：${formatDetailDate(item.updatedAt)}
+            </span>
+
+        </div>
+    `;
+
+    // 编辑按钮
+    document.getElementById("detailEditBtn").onclick = () => {
+        const id = currentDetailItemId;
+
+        closeItemDetail();
+
+        // 复用现有物品编辑弹窗
+        openItemForm(id);
+    };
+}
+
+
+/**
+ * 渲染基本信息项
+ */
+function renderInfoItem(label, value) {
+    return `
+        <div class="detail-info-item">
+
+            <div class="detail-info-label">
+                ${escapeHtml(label)}
+            </div>
+
+            <div class="detail-info-value">
+                ${escapeHtml(
+                    value === undefined || value === null || value === ""
+                        ? "-"
+                        : value
+                )}
+            </div>
+
+        </div>
+    `;
+}
+
+
+/**
+ * 格式化自定义属性
+ */
+function formatAttributeValue(definition, value) {
+    if (value === null || value === undefined || value === "") {
+        return "-";
+    }
+
+    switch (definition.dataType) {
+        case "BOOLEAN":
+            return value === true || value === "true" ? "是" : "否";
+
+        case "MULTI_SELECT":
+            return Array.isArray(value)
+                ? value.join("、")
+                : String(value);
+
+        default:
+            return String(value);
+    }
+}
+
+
+/**
+ * 判断自定义属性是否为空
+ */
+function isEmptyAttribute(value) {
+    return value === null ||
+        value === undefined ||
+        value === "";
+}
+
+
+/**
+ * 格式化时间
+ */
+function formatDetailDate(value) {
+    if (!value) {
+        return "-";
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "-";
+    }
+
+    return date.toLocaleString("zh-CN", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+
+/**
+ * HTML 转义，避免物品数据注入 HTML
+ */
+function escapeHtml(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+
+/**
+ * 标签颜色安全处理
+ */
+function safeColor(color) {
+    const value = String(color || "").trim();
+
+    return /^#[0-9a-fA-F]{3,8}$/.test(value)
+        ? value
+        : "#f3f4f6";
+}
+
+function renderItemCard(item) {
+    return `
+        <div class="item-card"
+             onclick="openItemDetail('${escapeHtml(item.id)}')">
+
+            <div class="item-name">
+                ${escapeHtml(item.name)}
+            </div>
+
+        </div>
+    `;
+}
+
+
+// ==============================
+// 弹窗交互
+// ==============================
+
+document.addEventListener("click", function(event) {
+    const overlay = document.getElementById("itemDetailOverlay");
+
+    if (event.target === overlay) {
+        closeItemDetail();
+    }
+});
+
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        closeItemDetail();
+    }
+});
+
+render();
+</script>
+</body>
+</html>
