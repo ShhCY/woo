@@ -794,11 +794,102 @@ textarea.form-control { resize: vertical; min-height: 75px; }
         gap: 16px;
     }
 }
+
+/* 系统卡片操作 */
+.system-card-header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.system-card-name { min-width:0; overflow-wrap:anywhere; margin-bottom:0; }
+.system-card-actions { display:flex; gap:5px; opacity:0; transition:opacity .15s; }
+.system-card:hover .system-card-actions { opacity:1; }
+.system-card-description { margin-top:8px; color:var(--muted); font-size:12px; line-height:1.5; }
+
+/* 详情弹窗删除按钮 */
+.detail-btn-danger { height:36px; padding:0 16px; border:1px solid #f1d5d5; border-radius:8px; background:#fff; color:var(--red); font-size:13px; font-weight:500; cursor:pointer; }
+.detail-btn-danger:hover { background:var(--red-bg); }
+.detail-footer-right { display:flex; align-items:center; gap:10px; }
+
+/* 移动端导航抽屉 */
+.mobile-menu-btn { display:none; width:40px; height:40px; margin-bottom:14px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--text); font-size:18px; }
+.mobile-sidebar-backdrop { display:none; }
+@media (max-width:720px) {
+  .sidebar { position:fixed; z-index:1100; top:0; bottom:0; left:0; width:248px; height:100dvh; padding:22px 14px; transform:translateX(-100%); transition:transform .2s ease; overflow-y:auto; box-shadow:8px 0 30px rgba(0,0,0,.08); }
+  .sidebar.mobile-open { transform:translateX(0); }
+  .brand { justify-content:flex-start; padding:0 10px 24px; }
+  .brand-text, .nav-label, .nav-item span:not(.nav-icon), .nav-count { display:initial; }
+  .nav-label { display:block; }
+  .nav-item { justify-content:flex-start; padding:12px 11px; }
+  .mobile-sidebar-backdrop.active { display:block; position:fixed; z-index:1090; inset:0; background:rgba(15,23,42,.35); }
+  .mobile-menu-btn { display:block; }
+  .main { width:100%; min-width:0; padding:16px 14px 40px; }
+  .page-header { gap:14px; }
+  .page-title { font-size:22px; }
+  .actions { width:100%; }
+  .actions .btn { flex:0 0 auto; }
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .stat-card { padding:14px; }
+  .stat-value { font-size:23px; }
+  .system-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .system-card { min-width:0; padding:13px; }
+  .system-card-actions { opacity:1; }
+  .system-card-actions .btn { padding:5px 7px; font-size:11px; }
+  .toolbar { align-items:stretch; }
+  .toolbar .field, .toolbar select, .toolbar .search { width:100%; max-width:none; }
+  .item-cards { grid-template-columns:1fr; padding:12px; }
+  .item-table { min-width:560px; }
+  .category-layout { grid-template-columns:1fr; }
+  .form-grid, .detail-grid { grid-template-columns:1fr; }
+  .modal-backdrop { padding:10px; }
+  .modal { max-height:94dvh; }
+  .item-detail-overlay { padding:8px; }
+  .item-detail-modal { width:100%; max-height:94dvh; border-radius:12px; }
+  .item-detail-header { padding:14px 16px; }
+  .item-detail-body { padding:16px; }
+  .detail-item-main { gap:12px; }
+  .detail-item-icon { width:52px; height:52px; font-size:24px; }
+  .detail-item-name { font-size:18px; }
+  .detail-info-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+  .item-detail-footer { padding:12px 16px; justify-content:space-between; }
+  .detail-footer-right { gap:6px; }
+  .detail-btn, .detail-btn-danger { padding:0 11px; }
+}
+@media (max-width:380px) {
+  .system-grid { grid-template-columns:1fr; }
+  .detail-item-main { flex-direction:column; }
+  .item-detail-footer { gap:6px; }
+}
+
+
+/* 分类展示模式切换 */
+.category-strip-body { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.category-tree-list { display:flex; flex-direction:column; gap:5px; width:100%; }
+.category-tree-filter { display:flex; align-items:center; width:100%; text-align:left; gap:8px; }
+.category-tree-filter .category-tree-prefix { color:var(--muted); flex-shrink:0; }
+.category-tree-filter .category-tree-label { flex:1; min-width:0; }
+.category-display-switch { display:inline-flex; align-items:center; gap:9px; color:var(--muted); font-size:12px; user-select:none; }
+.category-display-switch input { position:absolute; opacity:0; width:1px; height:1px; }
+.category-switch-track { width:36px; height:21px; border-radius:99px; background:#d5dae2; position:relative; transition:.18s; cursor:pointer; flex-shrink:0; }
+.category-switch-track::after { content:""; width:15px; height:15px; position:absolute; top:3px; left:3px; border-radius:50%; background:white; box-shadow:0 1px 3px #0002; transition:.18s; }
+.category-display-switch input:checked + .category-switch-track { background:var(--primary); }
+.category-display-switch input:checked + .category-switch-track::after { transform:translateX(15px); }
+.category-display-switch input:focus-visible + .category-switch-track { outline:3px solid rgba(66,99,235,.2); }
+.webdav-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.webdav-field { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.webdav-field.full { grid-column:1/-1; }
+.webdav-field label { color:var(--muted); font-size:12px; }
+.webdav-field input { width:100%; height:38px; border:1px solid var(--line); border-radius:8px; padding:0 11px; outline:none; }
+.webdav-field input:focus { border-color:#9aabf7; box-shadow:0 0 0 3px rgba(66,99,235,.08); }
+.webdav-status { padding:11px 13px; border-radius:8px; background:var(--surface-2); color:var(--muted); line-height:1.6; font-size:12px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.webdav-status.success { color:var(--green); background:var(--green-bg); }
+.webdav-status.error { color:var(--red); background:var(--red-bg); }
+.webdav-status.warning { color:#8a6711; background:var(--yellow-bg); }
+.webdav-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.webdav-note { color:var(--muted); font-size:12px; line-height:1.7; margin:8px 0 0; }
+@media (max-width:720px) { .webdav-grid { grid-template-columns:1fr; } .webdav-field.full { grid-column:auto; } }
+
 </style>
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-icon">W</div>
       <span class="brand-text">物迹</span>
@@ -822,7 +913,10 @@ textarea.form-control { resize: vertical; min-height: 75px; }
     </div>
   </aside>
 
+  <div class="mobile-sidebar-backdrop" id="mobileSidebarBackdrop"></div>
+
   <main class="main">
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="打开导航菜单">☰</button>
     <div class="content" id="appContent"></div>
   </main>
 </div>
@@ -851,15 +945,17 @@ textarea.form-control { resize: vertical; min-height: 75px; }
         </div>
 
         <div class="item-detail-footer">
-            <button class="detail-btn detail-btn-secondary"
-                    onclick="closeItemDetail()">
-                关闭
+            <button class="detail-btn detail-btn-danger" id="detailDeleteBtn">
+                删除物品
             </button>
-
-            <button class="detail-btn detail-btn-primary"
-                    id="detailEditBtn">
-                编辑物品
-            </button>
+            <div class="detail-footer-right">
+                <button class="detail-btn detail-btn-secondary" onclick="closeItemDetail()">
+                    关闭
+                </button>
+                <button class="detail-btn detail-btn-primary" id="detailEditBtn">
+                    编辑物品
+                </button>
+            </div>
         </div>
     </div>
 </div>
@@ -883,21 +979,21 @@ const STATUS = {
 const DEFAULT_DB = {
   version: 5,
   systems: [
-    { id: "sys-home", name: "家具家电", description: "家具、家电及家居设备", sortOrder: 1, createdAt: now(), updatedAt: now() },
-    { id: "sys-digital", name: "数码设备", description: "电脑、手机及数码配件", sortOrder: 2, createdAt: now(), updatedAt: now() },
-    { id: "sys-daily", name: "日用物品", description: "日常生活用品", sortOrder: 3, createdAt: now(), updatedAt: now() },
-    { id: "sys-clothes", name: "衣物配饰", description: "衣物、鞋帽及配饰", sortOrder: 4, createdAt: now(), updatedAt: now() },
-    { id: "sys-other", name: "其他", description: "其他物品", sortOrder: 5, createdAt: now(), updatedAt: now() }
+    { id: "sys-home", name: "家具家电", description: "家具、家电及家居设备", order: 1, createdAt: now(), updatedAt: now() },
+    { id: "sys-digital", name: "数码设备", description: "电脑、手机及数码配件", order: 2, createdAt: now(), updatedAt: now() },
+    { id: "sys-daily", name: "日用物品", description: "日常生活用品", order: 3, createdAt: now(), updatedAt: now() },
+    { id: "sys-clothes", name: "衣物配饰", description: "衣物、鞋帽及配饰", order: 4, createdAt: now(), updatedAt: now() },
+    { id: "sys-other", name: "其他", description: "其他物品", order: 5, createdAt: now(), updatedAt: now() }
   ],
   categories: [
-    { id: "cat-furniture", systemId: "sys-home", parentId: null, name: "家具", description: "", sortOrder: 1 },
-    { id: "cat-sofa", systemId: "sys-home", parentId: "cat-furniture", name: "沙发", description: "", sortOrder: 1 },
-    { id: "cat-appliance", systemId: "sys-home", parentId: null, name: "家电", description: "", sortOrder: 2 },
-    { id: "cat-computer", systemId: "sys-digital", parentId: null, name: "电脑设备", description: "", sortOrder: 1 },
-    { id: "cat-phone", systemId: "sys-digital", parentId: null, name: "手机设备", description: "", sortOrder: 2 },
-    { id: "cat-accessory", systemId: "sys-digital", parentId: null, name: "数码配件", description: "", sortOrder: 3 },
-    { id: "cat-clean", systemId: "sys-daily", parentId: null, name: "清洁用品", description: "", sortOrder: 1 },
-    { id: "cat-clothes", systemId: "sys-clothes", parentId: null, name: "上衣", description: "", sortOrder: 1 }
+    { id: "cat-furniture", systemId: "sys-home", parentId: null, name: "家具", description: "", order: 1 },
+    { id: "cat-sofa", systemId: "sys-home", parentId: "cat-furniture", name: "沙发", description: "", order: 1 },
+    { id: "cat-appliance", systemId: "sys-home", parentId: null, name: "家电", description: "", order: 2 },
+    { id: "cat-computer", systemId: "sys-digital", parentId: null, name: "电脑设备", description: "", order: 1 },
+    { id: "cat-phone", systemId: "sys-digital", parentId: null, name: "手机设备", description: "", order: 2 },
+    { id: "cat-accessory", systemId: "sys-digital", parentId: null, name: "数码配件", description: "", order: 3 },
+    { id: "cat-clean", systemId: "sys-daily", parentId: null, name: "清洁用品", description: "", order: 1 },
+    { id: "cat-clothes", systemId: "sys-clothes", parentId: null, name: "上衣", description: "", order: 1 }
   ],
   items: [
     { id: "item-1", systemId: "sys-digital", categoryId: "cat-computer", name: "MacBook Pro", quantity: 1, status: 0, description: "日常开发使用", createdAt: now(), updatedAt: now() },
@@ -916,10 +1012,10 @@ const DEFAULT_DB = {
     { itemId: "item-3", tagId: "tag-home" }
   ],
   attributeDefinitions: [
-    { id: "attr-brand", name: "品牌", dataType: "TEXT", systemId: null, categoryId: null, required: false, description: "物品品牌", options: [], sortOrder: 1 },
-    { id: "attr-buy-date", name: "购买日期", dataType: "DATE", systemId: null, categoryId: null, required: false, description: "", options: [], sortOrder: 2 },
-    { id: "attr-price", name: "购买价格", dataType: "NUMBER", systemId: null, categoryId: null, required: false, description: "购买时的价格", options: [], sortOrder: 3 },
-    { id: "attr-condition", name: "使用情况", dataType: "SELECT", systemId: null, categoryId: null, required: false, description: "", options: ["全新", "良好", "一般", "较差"], sortOrder: 4 }
+    { id: "attr-brand", name: "品牌", dataType: "TEXT", systemId: null, categoryId: null, required: false, description: "物品品牌", options: [], order: 1 },
+    { id: "attr-buy-date", name: "购买日期", dataType: "DATE", systemId: null, categoryId: null, required: false, description: "", options: [], order: 2 },
+    { id: "attr-price", name: "购买价格", dataType: "NUMBER", systemId: null, categoryId: null, required: false, description: "购买时的价格", options: [], order: 3 },
+    { id: "attr-condition", name: "使用情况", dataType: "SELECT", systemId: null, categoryId: null, required: false, description: "", options: ["全新", "良好", "一般", "较差"], order: 4 }
   ],
   itemAttributeValues: []
 };
@@ -1026,7 +1122,7 @@ function getApplicableAttributes(systemId, categoryId) {
       if (a.categoryId && !categoryIds.includes(a.categoryId)) return false;
       return true;
     })
-    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
 }
 function itemCount(systemId) {
   return db.items.filter(x => !systemId || x.systemId === systemId).length;
@@ -1067,7 +1163,7 @@ function categoryOptions(systemId, selectedId = "") {
   const visit = (parentId, depth) => {
     categories
       .filter(x => x.parentId === parentId)
-      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .sort((a, b) => a.order - b.order)
       .forEach(x => {
         output.push(`<option value="${x.id}" ${x.id === selectedId ? "selected" : ""}>${"　".repeat(depth)}${escapeHTML(x.name)}</option>`);
         visit(x.id, depth + 1);
@@ -1091,6 +1187,7 @@ const state = {
   view: "list",
   selectedItemId: null,
   expandedCategories: new Set(),
+  categoryTreeMode: false,
   editingItemId: null
 };
 
@@ -1108,7 +1205,7 @@ function renderSidebar() {
   const nav = document.getElementById("systemNav");
   nav.innerHTML = db.systems
     .slice()
-    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .sort((a, b) => a.order - b.order)
     .map(system => `
       <button class="nav-item ${state.page === "system" && state.systemId === system.id ? "active" : ""}"
         data-system="${system.id}">
@@ -1120,10 +1217,16 @@ function renderSidebar() {
 
   document.querySelectorAll("[data-page]").forEach(button => {
     button.classList.toggle("active", button.dataset.page === state.page);
-    button.onclick = () => navigate(button.dataset.page);
+    button.onclick = () => {
+      navigate(button.dataset.page);
+      closeMobileSidebar();
+    };
   });
   nav.querySelectorAll("[data-system]").forEach(button => {
-    button.onclick = () => navigate("system", button.dataset.system);
+    button.onclick = () => {
+      navigate("system", button.dataset.system);
+      closeMobileSidebar();
+    };
   });
 }
 
@@ -1183,7 +1286,7 @@ function renderStats(systemId = null) {
 }
 
 function renderHome() {
-  const systems = db.systems.slice().sort((a, b) => a.sortOrder - b.sortOrder);
+  const systems = db.systems.slice().sort((a, b) => a.order - b.order);
   const recent = db.items.slice()
     .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
     .slice(0, 6);
@@ -1202,8 +1305,15 @@ function renderHome() {
         <div class="system-grid">
           ${systems.map(system => `
             <div class="system-card" data-open-system="${system.id}">
-              <div class="system-card-name">${escapeHTML(system.name)}</div>
+              <div class="system-card-header">
+                <div class="system-card-name">${escapeHTML(system.name)}</div>
+                <div class="system-card-actions">
+                  <button class="btn small" data-edit-system="${system.id}">编辑</button>
+                  <button class="btn small danger" data-delete-system="${system.id}">删除</button>
+                </div>
+              </div>
               <div class="system-card-count">${itemCount(system.id)} 条物品记录</div>
+              ${system.description ? `<div class="system-card-description">${escapeHTML(system.description)}</div>` : ""}
             </div>
           `).join("") || `<div class="empty">还没有物品系统</div>`}
         </div>
@@ -1272,7 +1382,11 @@ function renderSystemPage() {
   if (!system) return `<div class="empty">系统不存在或已删除</div>`;
 
   const items = getFilteredItems(system.id);
-  const action = `<button class="btn primary" id="addItemBtn">＋ 新增物品</button>`;
+  const action = `
+    <button class="btn" id="editCurrentSystemBtn">编辑系统</button>
+    <button class="btn danger" id="deleteCurrentSystemBtn">删除系统</button>
+    <button class="btn primary" id="addItemBtn">＋ 新增物品</button>
+  `;
 
   return `
     ${renderPageHeader(escapeHTML(system.name), escapeHTML(system.description || "管理当前系统中的物品"), action)}
@@ -1302,29 +1416,60 @@ function renderSystemPage() {
         ${renderItemList(items)}
       </div>
     </section>
-    ${state.selectedItemId && getItem(state.selectedItemId) ?
-      renderItemDetail(getItem(state.selectedItemId)) : ""}
   `;
 }
 
 function renderCategoryStrip(systemId) {
-  const roots = db.categories.filter(c => c.systemId === systemId && !c.parentId);
-  if (!roots.length) return "";
+  const categories = db.categories
+    .filter(c => c.systemId === systemId)
+    .sort((a, b) => a.order - b.order);
+  const roots = categories.filter(c => !c.parentId);
+
+  const renderTreeButtons = (parentId, depth = 0) => {
+    return categories
+      .filter(c => (c.parentId || null) === (parentId || null))
+      .map(category => `
+        <button class="btn small category-tree-filter ${state.categoryId === category.id ? "primary" : ""}"
+          data-category-filter="${category.id}" style="padding-left:${10 + depth * 17}px">
+          <span class="category-tree-prefix">${depth ? "↳" : "▸"}</span>
+          <span class="category-tree-label">${escapeHTML(category.name)}</span>
+        </button>
+        ${renderTreeButtons(category.id, depth + 1)}
+      `).join("");
+  };
+
+  const categoryContent = state.categoryTreeMode
+    ? `<div class="category-tree-list">
+         <button class="btn small category-tree-filter ${!state.categoryId ? "primary" : ""}" data-category-filter="">
+           <span class="category-tree-prefix">▸</span><span class="category-tree-label">全部分类</span>
+         </button>
+         ${renderTreeButtons(null, 0) || `<div class="muted" style="padding:10px 4px">暂无分类，请先创建分类</div>`}
+       </div>`
+    : `<div class="category-strip-body">
+         <button class="btn small ${!state.categoryId ? "primary" : ""}" data-category-filter="">全部分类</button>
+         ${roots.map(c => `
+           <button class="btn small ${state.categoryId === c.id ? "primary" : ""}" data-category-filter="${c.id}">
+             ${escapeHTML(c.name)}
+           </button>
+         `).join("") || `<span class="muted">暂无分类</span>`}
+       </div>`;
+
   return `
-    <div class="panel">
+    <section class="panel">
       <div class="panel-header">
         <div class="panel-title">分类</div>
-        <button class="btn small" id="manageCategoriesBtn">分类管理</button>
+        <div class="actions" style="align-items:center">
+          <label class="category-display-switch" title="切换分类展示方式">
+            <span>顶级</span>
+            <input type="checkbox" id="categoryTreeModeToggle" role="switch" aria-label="树状显示所有分类" ${state.categoryTreeMode ? "checked" : ""}>
+            <span class="category-switch-track"></span>
+            <span>树状</span>
+          </label>
+          <button class="btn small" id="manageCategoriesBtn">分类管理</button>
+        </div>
       </div>
-      <div class="panel-body" style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn small ${!state.categoryId ? "primary" : ""}" data-category-filter="">全部分类</button>
-        ${roots.map(c => `
-          <button class="btn small ${state.categoryId === c.id ? "primary" : ""}" data-category-filter="${c.id}">
-            ${escapeHTML(c.name)}
-          </button>
-        `).join("")}
-      </div>
-    </div>
+      <div class="panel-body">${categoryContent}</div>
+    </section>
   `;
 }
 
@@ -1377,34 +1522,6 @@ function renderItemList(items) {
   `;
 }
 
-function renderItemDetail(item) {
-  const attrs = getItemAttributeValues(item.id);
-  return `
-    <section class="panel detail-panel">
-      <div class="panel-header">
-        <div class="panel-title">物品详情：${escapeHTML(item.name)}</div>
-        <div class="actions">
-          <button class="btn small" id="editSelectedItem">编辑</button>
-          <button class="btn small danger" id="deleteSelectedItem">删除</button>
-        </div>
-      </div>
-      <div class="panel-body">
-        <div class="detail-grid">
-          <div><div class="detail-field-label">所属系统</div><div class="detail-field-value">${escapeHTML(getSystem(item.systemId)?.name || "-")}</div></div>
-          <div><div class="detail-field-label">分类</div><div class="detail-field-value">${escapeHTML(getCategoryPath(item.categoryId) || "-")}</div></div>
-          <div><div class="detail-field-label">数量</div><div class="detail-field-value">${item.quantity}</div></div>
-          <div><div class="detail-field-label">状态</div><div class="detail-field-value">${STATUS[item.status]?.name || "默认"}</div></div>
-          <div class="full"><div class="detail-field-label">标签</div><div>${getItemTags(item.id).map(tagHTML).join("") || "—"}</div></div>
-          <div class="full"><div class="detail-field-label">说明</div><div class="detail-field-value">${escapeHTML(item.description || "—")}</div></div>
-          ${attrs.map(value => {
-            const attr = getAttribute(value.attributeId);
-            return attr ? `<div><div class="detail-field-label">${escapeHTML(attr.name)}</div><div class="detail-field-value">${escapeHTML(value.value)}</div></div>` : "";
-          }).join("")}
-        </div>
-      </div>
-    </section>
-  `;
-}
 
 /* =========================================================
  * 5. 分类、标签、属性与设置页面
@@ -1413,11 +1530,11 @@ function renderItemDetail(item) {
 function renderCategoryTree(systemId, selectedId = null) {
   const roots = db.categories
     .filter(x => x.systemId === systemId && !x.parentId)
-    .sort((a, b) => a.sortOrder - b.sortOrder);
+    .sort((a, b) => a.order - b.order);
 
   const renderNode = (node, depth) => {
     const children = getCategoryChildren(node.id)
-      .sort((a, b) => a.sortOrder - b.sortOrder);
+      .sort((a, b) => a.order - b.order);
     const expanded = state.expandedCategories.has(node.id);
     const count = db.items.filter(item =>
       getDescendantCategoryIds(node.id).includes(item.categoryId)
@@ -1498,13 +1615,242 @@ function renderAttributesPage() {
   `;
 }
 
+/* =========================================================
+ * WebDAV 手动同步
+ * ======================================================= */
+
+const WEBDAV_CONFIG_KEY = "personal_inventory_webdav_config_v1";
+const WEBDAV_META_KEY = "personal_inventory_webdav_sync_meta_v1";
+const WEBDAV_PASSWORD_KEY = "personal_inventory_webdav_password_session";
+let webdavPassword = sessionStorage.getItem(WEBDAV_PASSWORD_KEY) || "";
+let webdavStatusMessage = "";
+let webdavRemoteSnapshot = null;
+
+function getWebDAVConfig() {
+  try { return JSON.parse(localStorage.getItem(WEBDAV_CONFIG_KEY) || "{}"); }
+  catch (_) { return {}; }
+}
+function saveWebDAVConfig() {
+  const url = document.getElementById("webdavUrl")?.value.trim() || "";
+  const username = document.getElementById("webdavUsername")?.value.trim() || "";
+  const password = document.getElementById("webdavPassword")?.value || "";
+  if (!url) throw new Error("请填写远程文件 URL");
+  let parsed;
+  try { parsed = new URL(url); } catch (_) { throw new Error("远程文件 URL 格式不正确"); }
+  if (!/^https?:$/.test(parsed.protocol)) throw new Error("WebDAV 地址必须使用 HTTP 或 HTTPS；正式使用请优先 HTTPS");
+  localStorage.setItem(WEBDAV_CONFIG_KEY, JSON.stringify({ url, username }));
+  webdavPassword = password;
+  if (password) sessionStorage.setItem(WEBDAV_PASSWORD_KEY, password);
+  else sessionStorage.removeItem(WEBDAV_PASSWORD_KEY);
+  setWebDAVStatus("连接配置已保存。密码仅保存在当前浏览器会话中。", "success");
+  return { url, username, password };
+}
+function getWebDAVCredentials() {
+  const config = getWebDAVConfig();
+  const url = document.getElementById("webdavUrl")?.value.trim() || config.url || "";
+  const username = document.getElementById("webdavUsername")?.value.trim() ?? config.username ?? "";
+  const inputPassword = document.getElementById("webdavPassword")?.value;
+  const password = inputPassword !== undefined ? inputPassword : webdavPassword;
+  if (!url) throw new Error("请先配置 WebDAV 远程文件 URL");
+  if (!username) throw new Error("请填写 WebDAV 用户名");
+  if (!password) throw new Error("请填写 WebDAV 密码或应用专用密码");
+  let parsed;
+  try { parsed = new URL(url); } catch (_) { throw new Error("远程文件 URL 格式不正确"); }
+  if (!/^https?:$/.test(parsed.protocol)) throw new Error("WebDAV 地址必须使用 HTTP 或 HTTPS");
+  return { url, username, password };
+}
+function webdavAuthHeader(credentials) {
+  const raw = `${credentials.username}:${credentials.password}`;
+  const bytes = new TextEncoder().encode(raw);
+  let binary = "";
+  bytes.forEach(byte => binary += String.fromCharCode(byte));
+  return "Basic " + btoa(binary);
+}
+function setWebDAVStatus(message, type = "") {
+  webdavStatusMessage = message;
+  const el = document.getElementById("webdavSyncStatus");
+  if (el) {
+    el.textContent = message;
+    el.className = "webdav-status" + (type ? " " + type : "");
+  }
+}
+function canonicalDataString(data) {
+  return JSON.stringify(data);
+}
+async function hashData(data) {
+  const text = canonicalDataString(data);
+  if (crypto?.subtle && window.isSecureContext) {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
+  }
+  // 非安全上下文下的轻量回退，仅用于变更检测，不用于安全校验。
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+  return (hash >>> 0).toString(16);
+}
+function getWebDAVSyncMeta() {
+  try { return JSON.parse(localStorage.getItem(WEBDAV_META_KEY) || "{}"); }
+  catch (_) { return {}; }
+}
+function saveWebDAVSyncMeta(meta) {
+  localStorage.setItem(WEBDAV_META_KEY, JSON.stringify(meta));
+}
+async function webdavRequest(method, extraHeaders = {}, body = undefined) {
+  const credentials = getWebDAVCredentials();
+  const headers = { "Authorization": webdavAuthHeader(credentials), ...extraHeaders };
+  let response;
+  try {
+    response = await fetch(credentials.url, { method, headers, body, cache: "no-store" });
+  } catch (error) {
+    const message = error?.message || "网络错误";
+    throw new Error(`无法连接 WebDAV。请检查地址、网络和服务端 CORS 配置。浏览器网络错误通常无法进一步区分 CORS 与网络故障。\n${message}`);
+  }
+  return response;
+}
+async function fetchRemoteSnapshot() {
+  const response = await webdavRequest("GET", { "Accept": "application/json" });
+  if (response.status === 404) return { exists: false, etag: null, lastModified: null, data: null, hash: null };
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 403) throw new Error(`WebDAV 认证失败或无访问权限（HTTP ${response.status}）`);
+    throw new Error(`读取远程文件失败（HTTP ${response.status} ${response.statusText}）`);
+  }
+  const raw = await response.text();
+  let data;
+  try { data = JSON.parse(raw); }
+  catch (_) { throw new Error("远程文件不是有效 JSON，已停止同步，避免覆盖未知文件"); }
+  validateImportedDB(data);
+  return {
+    exists: true,
+    etag: response.headers.get("ETag"),
+    lastModified: response.headers.get("Last-Modified"),
+    data,
+    hash: await hashData(data)
+  };
+}
+async function checkWebDAVRemote() {
+  try {
+    const config = saveWebDAVConfig();
+    if (!config.password) throw new Error("请填写 WebDAV 密码或应用专用密码");
+    setWebDAVStatus("正在读取远程 JSON…");
+    const snapshot = await fetchRemoteSnapshot();
+    webdavRemoteSnapshot = snapshot;
+    if (!snapshot.exists) {
+      setWebDAVStatus("WebDAV 地址可访问，但远程 JSON 文件不存在。可以在确认后首次上传本机数据创建文件。", "warning");
+      return;
+    }
+    const meta = getWebDAVSyncMeta();
+    const changed = meta.remoteHash && meta.remoteHash !== snapshot.hash;
+    setWebDAVStatus(`远程文件读取成功。\n远程版本：${snapshot.etag || "服务器未提供 ETag"}\n最后修改：${snapshot.lastModified || "服务器未提供 Last-Modified"}\n与上次同步相比：${changed ? "远程数据已变化" : meta.remoteHash ? "远程数据未变化" : "尚无本机同步基线"}`, changed ? "warning" : "success");
+  } catch (error) {
+    setWebDAVStatus(error.message, "error");
+  }
+}
+async function downloadWebDAVData() {
+  try {
+    saveWebDAVConfig();
+    setWebDAVStatus("正在下载远程 JSON…");
+    const snapshot = await fetchRemoteSnapshot();
+    if (!snapshot.exists) throw new Error("远程文件不存在，无法下载");
+    if (!confirm("下载远程数据将覆盖当前浏览器中的全部物迹数据。建议先导出本地备份。确定继续吗？")) {
+      setWebDAVStatus("已取消下载。");
+      return;
+    }
+    db = deepClone(snapshot.data);
+    saveDB();
+    saveWebDAVSyncMeta({ remoteHash: snapshot.hash, etag: snapshot.etag, lastModified: snapshot.lastModified, syncedAt: now() });
+    state.page = "home"; state.systemId = null; state.categoryId = null; state.selectedItemId = null;
+    render();
+    setWebDAVStatus("远程数据已下载并覆盖本机数据。", "success");
+    showToast("远程数据下载成功");
+  } catch (error) { setWebDAVStatus(error.message, "error"); }
+}
+async function uploadWebDAVData() {
+  try {
+    saveWebDAVConfig();
+    setWebDAVStatus("正在检查远程版本…");
+    const remote = await fetchRemoteSnapshot();
+    const localHash = await hashData(db);
+    const meta = getWebDAVSyncMeta();
+    if (remote.exists && meta.remoteHash && remote.hash !== meta.remoteHash) {
+      webdavRemoteSnapshot = remote;
+      throw new Error("检测到远程数据自上次同步后已发生变化。为避免覆盖其他设备的修改，本次上传已阻止。请先检查远程版本，再决定下载远程数据或确认以其他方式处理冲突。");
+    }
+    if (remote.exists && !meta.remoteHash && remote.hash !== localHash) {
+      if (!confirm("远程文件已存在，但本机没有同步基线，且两边数据不同。上传将覆盖远程文件。建议先下载远程数据或备份。仍要覆盖吗？")) {
+        setWebDAVStatus("已取消上传。", "warning");
+        return;
+      }
+    }
+    if (!remote.exists && !confirm("远程 JSON 文件不存在。确定上传并创建该文件吗？")) {
+      setWebDAVStatus("已取消首次上传。", "warning");
+      return;
+    }
+    if (remote.exists && remote.hash === localHash) {
+      saveWebDAVSyncMeta({ remoteHash: remote.hash, etag: remote.etag, lastModified: remote.lastModified, syncedAt: now() });
+      setWebDAVStatus("本机与远程数据完全一致，无需上传。", "success");
+      return;
+    }
+    const headers = { "Content-Type": "application/json; charset=utf-8" };
+    if (remote.exists && remote.etag && !/^W\//i.test(remote.etag)) headers["If-Match"] = remote.etag;
+    else if (!remote.exists) headers["If-None-Match"] = "*";
+    const response = await webdavRequest("PUT", headers, JSON.stringify(db, null, 2));
+    if (response.status === 412) throw new Error("远程文件在上传期间发生变化（HTTP 412）。已阻止覆盖，请重新检查远程版本。");
+    if (!response.ok) throw new Error(`上传远程文件失败（HTTP ${response.status} ${response.statusText}）`);
+    // 上传后重新读取，获得服务器确认的远程版本信息。
+    const after = await fetchRemoteSnapshot();
+    if (!after.exists || after.hash !== localHash) throw new Error("服务器已响应上传，但回读校验不一致。请勿继续在其他设备覆盖，先检查远程文件。");
+    saveWebDAVSyncMeta({ remoteHash: after.hash, etag: after.etag, lastModified: after.lastModified, syncedAt: now() });
+    setWebDAVStatus(`本机数据已上传并回读校验成功。\n远程版本：${after.etag || "服务器未提供 ETag"}`, "success");
+    showToast("远程数据上传成功");
+  } catch (error) { setWebDAVStatus(error.message, "error"); }
+}
+
 function renderSettingsPage() {
+  const config = getWebDAVConfig();
   return `
-    ${renderPageHeader("数据与设置", "管理本地数据，支持 JSON 备份与恢复")}
+    ${renderPageHeader("数据与设置", "管理本地数据、JSON 备份与 WebDAV 手动同步")}
     <section class="panel">
-      <div class="panel-header"><div class="panel-title">数据备份</div></div>
+      <div class="panel-header"><div class="panel-title">WebDAV 数据同步</div></div>
       <div class="panel-body">
-        <p class="muted">数据保存在当前浏览器的 LocalStorage 中。建议定期导出 JSON 文件进行备份。</p>
+        <p class="muted" style="line-height:1.7;margin-top:0">通过 WebDAV 在电脑和手机之间手动同步同一份 JSON 数据。建议填写指向具体 JSON 文件的完整 URL，而不是仅填写 WebDAV 根目录。</p>
+        <div class="webdav-grid">
+          <div class="webdav-field full">
+            <label for="webdavUrl">远程文件 URL</label>
+            <input id="webdavUrl" type="url" placeholder="https://dav.example.com/remote.php/dav/files/user/inventory.json" value="${escapeHTML(config.url || "")}">
+          </div>
+          <div class="webdav-field">
+            <label for="webdavUsername">用户名</label>
+            <input id="webdavUsername" autocomplete="username" value="${escapeHTML(config.username || "")}" placeholder="WebDAV 用户名">
+          </div>
+          <div class="webdav-field">
+            <label for="webdavPassword">密码 / 应用专用密码</label>
+            <input id="webdavPassword" type="password" autocomplete="current-password" value="${escapeHTML(webdavPassword || "")}" placeholder="输入 WebDAV 密码">
+          </div>
+        </div>
+        <p class="webdav-note">地址和用户名保存在当前浏览器；密码仅保存在当前浏览器会话的 sessionStorage，不会写入物品 JSON。请使用 HTTPS，并优先使用 WebDAV 应用专用密码。浏览器直连要求 WebDAV 服务允许 CORS。</p>
+        <div class="webdav-actions" style="margin-top:14px">
+          <button class="btn" id="saveWebDAVConfigBtn">保存连接配置</button>
+          <button class="btn" id="testWebDAVBtn">测试连接 / 检查远程文件</button>
+        </div>
+        <div id="webdavSyncStatus" class="webdav-status" style="margin-top:13px">${escapeHTML(webdavStatusMessage || "尚未检查远程文件。请先填写连接信息并测试连接。")}</div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-header"><div class="panel-title">手动同步</div></div>
+      <div class="panel-body">
+        <p class="muted" style="line-height:1.7;margin-top:0">同步操作不会自动覆盖数据。建议先检查远程版本，再明确选择下载或上传。检测到远程数据在上次同步后发生变化时，会阻止直接覆盖。</p>
+        <div class="webdav-actions">
+          <button class="btn" id="checkRemoteBtn">检查远程版本</button>
+          <button class="btn" id="downloadRemoteBtn">下载远程数据到本机</button>
+          <button class="btn primary" id="uploadLocalBtn">上传本机数据到远程</button>
+        </div>
+        <p class="webdav-note">注意：下载会覆盖当前浏览器的全部物迹数据；上传会覆盖远程 JSON。两项操作都会要求确认。上传前会重新读取远程文件并检查版本；如果 WebDAV 服务提供 ETag，也会尝试使用 If-Match 防止并发覆盖。</p>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-header"><div class="panel-title">本地数据备份</div></div>
+      <div class="panel-body">
+        <p class="muted">数据保存在当前浏览器的 LocalStorage 中。建议在重要修改前导出 JSON 备份。</p>
         <div class="actions">
           <button class="btn primary" id="settingsExportBtn">导出 JSON</button>
           <button class="btn" id="settingsImportBtn">导入 JSON</button>
@@ -1545,8 +1891,41 @@ function bindPageEvents() {
   on("homeAddBtn", "click", () => openItemModal());
   on("addItemBtn", "click", () => openItemModal(state.systemId, state.categoryId));
   on("addSystemBtn", "click", () => openSystemModal());
+  const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+  if (mobileMenuBtn) mobileMenuBtn.onclick = () => {
+    document.getElementById("sidebar")?.classList.add("mobile-open");
+    document.getElementById("mobileSidebarBackdrop")?.classList.add("active");
+  };
+  const mobileBackdrop = document.getElementById("mobileSidebarBackdrop");
+  if (mobileBackdrop) mobileBackdrop.onclick = closeMobileSidebar;
+  on("editCurrentSystemBtn", "click", () => openSystemModal(state.systemId));
+  on("deleteCurrentSystemBtn", "click", () => deleteSystem(state.systemId));
+
+  document.querySelectorAll("[data-edit-system]").forEach(el => {
+    el.onclick = event => {
+      event.stopPropagation();
+      openSystemModal(el.dataset.editSystem);
+    };
+  });
+  document.querySelectorAll("[data-delete-system]").forEach(el => {
+    el.onclick = event => {
+      event.stopPropagation();
+      deleteSystem(el.dataset.deleteSystem);
+    };
+  });
   on("manageCategoriesBtn", "click", () => openCategoryManager(state.systemId));
+  on("categoryTreeModeToggle", "change", event => {
+    state.categoryTreeMode = event.target.checked;
+    refreshSystemPage();
+  });
   on("addCategoryQuickBtn", "click", () => openCategoryModal(state.systemId));
+  on("saveWebDAVConfigBtn", "click", () => {
+    try { saveWebDAVConfig(); } catch (error) { setWebDAVStatus(error.message, "error"); }
+  });
+  on("testWebDAVBtn", "click", checkWebDAVRemote);
+  on("checkRemoteBtn", "click", checkWebDAVRemote);
+  on("downloadRemoteBtn", "click", downloadWebDAVData);
+  on("uploadLocalBtn", "click", uploadWebDAVData);
   on("settingsExportBtn", "click", exportJSON);
   on("settingsImportBtn", "click", () => document.getElementById("importFile").click());
   on("importFile", "change", importJSON);
@@ -1589,14 +1968,7 @@ function bindPageEvents() {
     el.onclick = () => navigate("system", el.dataset.openSystem);
   });
   document.querySelectorAll("[data-open-item]").forEach(el => {
-    el.onclick = () => {
-      const item = getItem(el.dataset.openItem);
-      if (item) {
-        navigate("system", item.systemId);
-        state.selectedItemId = item.id;
-        render();
-      }
-    };
+    el.onclick = () => openItemDetail(el.dataset.openItem);
   });
   document.querySelectorAll("[data-edit-tag]").forEach(el => {
     el.onclick = () => openTagModal(el.dataset.editTag);
@@ -1618,12 +1990,14 @@ function bindPageEvents() {
 }
 function bindItemSelectionEvents() {
   document.querySelectorAll("[data-select-item]").forEach(el => {
-    el.onclick = () => {
-      state.selectedItemId = el.dataset.selectItem;
-      refreshSystemPage();
-    };
+    el.onclick = () => openItemDetail(el.dataset.selectItem);
   });
 }
+function closeMobileSidebar() {
+  document.getElementById("sidebar")?.classList.remove("mobile-open");
+  document.getElementById("mobileSidebarBackdrop")?.classList.remove("active");
+}
+
 function refreshSystemPage() {
   const root = document.getElementById("appContent");
   if (root && state.page === "system") {
@@ -1684,7 +2058,7 @@ function openSystemModal(systemId = null) {
     `
       <div class="form-grid">
         ${field("系统名称", `<input class="form-control" id="systemName" value="${escapeHTML(system?.name || "")}" placeholder="例如：运动用品">`, true)}
-        ${field("排序", `<input class="form-control" id="systemSort" type="number" min="0" value="${system?.sortOrder ?? db.systems.length + 1}">`)}
+        ${field("排序", `<input class="form-control" id="systemSort" type="number" min="0" value="${system?.order ?? db.systems.length + 1}">`)}
         <div class="form-group full">
           <label class="form-label">描述</label>
           <textarea class="form-control" id="systemDescription">${escapeHTML(system?.description || "")}</textarea>
@@ -1702,12 +2076,46 @@ function openSystemModal(systemId = null) {
     const data = {
       name,
       description: document.getElementById("systemDescription").value.trim(),
-      sortOrder: Number(document.getElementById("systemSort").value) || 0
+      order: Number(document.getElementById("systemSort").value) || 0
     };
     if (system) { Object.assign(system, data); touch(system); }
     else db.systems.push({ id: uid("sys"), ...data, createdAt: now(), updatedAt: now() });
     saveDB(); closeModal(); render(); showToast("系统已保存");
   };
+}
+
+/**
+ * 删除系统。存在分类、物品或系统级属性定义时禁止删除，避免悬空引用。
+ */
+function deleteSystem(systemId) {
+  const system = getSystem(systemId);
+  if (!system) return showToast("系统不存在或已删除");
+
+  const categoryCount = db.categories.filter(x => x.systemId === systemId).length;
+  const itemCountInSystem = db.items.filter(x => x.systemId === systemId).length;
+  const attributeCount = db.attributeDefinitions.filter(x => x.systemId === systemId).length;
+
+  if (categoryCount || itemCountInSystem || attributeCount) {
+    const details = [];
+    if (categoryCount) details.push(`${categoryCount} 个分类`);
+    if (itemCountInSystem) details.push(`${itemCountInSystem} 条物品记录`);
+    if (attributeCount) details.push(`${attributeCount} 个属性定义`);
+    alert(`无法删除系统“${system.name}”。\n\n该系统仍存在：\n${details.join("\n")}\n\n请先处理关联数据。`);
+    return;
+  }
+
+  if (!confirm(`确定删除系统“${system.name}”吗？此操作不可撤销。`)) return;
+
+  db.systems = db.systems.filter(x => x.id !== systemId);
+  if (state.systemId === systemId) {
+    state.page = "home";
+    state.systemId = null;
+    state.categoryId = null;
+    state.selectedItemId = null;
+  }
+  saveDB();
+  render();
+  showToast("系统已删除");
 }
 
 /* =========================================================
@@ -1828,7 +2236,7 @@ function openCategoryModal(systemId, categoryId = null, parentId = null, callbac
       description: document.getElementById("categoryDescription").value.trim()
     };
     if (category) { Object.assign(category, data); touch(category); }
-    else db.categories.push({ id: uid("cat"), ...data, sortOrder: 0, createdAt: now(), updatedAt: now() });
+    else db.categories.push({ id: uid("cat"), ...data, order: 0, createdAt: now(), updatedAt: now() });
 
     saveDB(); closeModal();
     if (callback) callback();
@@ -2221,7 +2629,7 @@ function openAttributeModal(attributeId = null) {
           !confirm("该属性已有物品使用，修改数据类型可能导致已有值不兼容，仍要继续吗？")) return;
       Object.assign(attr, data); touch(attr);
     } else {
-      db.attributeDefinitions.push({ id: uid("attr"), ...data, sortOrder: db.attributeDefinitions.length + 1, createdAt: now(), updatedAt: now() });
+      db.attributeDefinitions.push({ id: uid("attr"), ...data, order: db.attributeDefinitions.length + 1, createdAt: now(), updatedAt: now() });
     }
     saveDB(); closeModal(); render(); showToast("属性已保存");
   };
@@ -2551,14 +2959,29 @@ function renderItemDetail(item) {
         </div>
     `;
 
-    // 编辑按钮
+    // 编辑物品：复用当前项目已有的物品编辑表单。
     document.getElementById("detailEditBtn").onclick = () => {
         const id = currentDetailItemId;
+        closeItemDetail();
+        openItemModal(null, null, id);
+    };
+
+    // 删除物品及其关联的标签关系、自定义属性值。
+    document.getElementById("detailDeleteBtn").onclick = () => {
+        const id = currentDetailItemId;
+        const current = getItem(id);
+        if (!current) return closeItemDetail();
+        if (!confirm(`确定删除物品“${current.name}”吗？此操作不可撤销。`)) return;
+
+        db.items = db.items.filter(x => x.id !== id);
+        db.itemTags = db.itemTags.filter(x => x.itemId !== id);
+        db.itemAttributeValues = db.itemAttributeValues.filter(x => x.itemId !== id);
+        state.selectedItemId = null;
 
         closeItemDetail();
-
-        // 复用现有物品编辑弹窗
-        openItemForm(id);
+        saveDB();
+        render();
+        showToast("物品已删除");
     };
 }
 
