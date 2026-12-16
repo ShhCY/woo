@@ -988,6 +988,17 @@ button.stat-card { text-align:left; color:inherit; min-width:0; transition:borde
   .recent-list { padding:10px 14px; }
   .recent-row { gap:8px; }
 }
+.global-search { position:relative; margin-bottom:18px; }
+.global-search input { width:100%; height:44px; padding:0 110px 0 14px; border-radius:10px; }
+.global-search kbd { position:absolute; right:12px; top:50%; transform:translateY(-50%); font-family:inherit; font-size:12px; color:var(--muted); pointer-events:none; }
+.result-header { flex-wrap:wrap; gap:10px; }
+.result-header .item-sort { margin-left:auto; }
+.item-sort { font-size:13px; }
+@media(max-width:720px) {
+  .global-search input { padding-right:10px; font-size:14px; }
+  .global-search kbd { display:none; }
+  .result-header .item-sort { order:3; width:100%; }
+}
 </style>
 </head>
 <body>
@@ -1077,7 +1088,7 @@ function showInstallHelp(){
     !isSecureContext ? "当前地址不支持安装，请使用 HTTPS 或本机 localhost。" :
     !("serviceWorker" in navigator) ? "当前浏览器未启用离线服务，请用 Chrome、Edge 或 Safari 打开。" :
     iosDevice ? "在 Safari 中轻点“分享”，选择“添加到主屏幕”，然后轻点“添加”。" : "打开浏览器菜单，选择“安装物迹”或“添加到主屏幕”。如果没有此选项，请检查应用是否已安装。";
-  openModal("安装物迹",`<p style="line-height:1.8">${instructions}</p><div id="offlineStatus" class="sync-note">${offlineStatus}</div>`, '<button class="btn primary" id="installDone">知道了</button>');
+  openModal("安装物迹",`<p style="line-height:1.8">${instructions}</p><div id="offlineStatus" ${offlineStatus?"":"hidden"} class="sync-note">${offlineStatus}</div>`, '<button class="btn primary" id="installDone">知道了</button>');
   document.getElementById("installDone").onclick=closeModal;
 }
 document.getElementById("aboutWuji").onclick = () => {
@@ -1085,7 +1096,7 @@ document.getElementById("aboutWuji").onclick = () => {
   openModal("关于物迹", `
     <div class="about-brand">
       <img src="${document.querySelector('.brand-logo').src}" width="54" height="54" alt="">
-      <div><strong>物迹 <small class="muted app-version">v1.0.2</small></strong><span class="muted">作者 · ShhCY</span></div>
+      <div><strong>物迹 <small class="muted app-version">v1.1.0</small></strong><span class="muted">作者 · ShhCY</span></div>
     </div>
     <p>按系统和分类整理个人物品，用标签和自定义属性记录细节，随时查看哪些物品需要添置、更换或丢弃，哪些仍在闲置。</p>
     <p>支持离线使用、JSON 备份和 Supabase 多设备同步。</p>`,
@@ -1112,9 +1123,9 @@ let offlineStatus="离线功能需要 HTTPS 或 localhost。";
 function reportOffline(message){
   offlineStatus=message;
   const status=document.getElementById("storageOffline");
-  if(status) status.textContent=message;
+  if(status) { status.hidden=!message; status.textContent=message; }
   const el=document.getElementById("offlineStatus");
-  if(el) el.textContent=message;
+  if(el) { el.hidden=!message; el.textContent=message; }
 }
 if("serviceWorker" in navigator && isSecureContext && /^https?:$/.test(location.protocol)){
   reportOffline("正在准备离线资源…");
@@ -1124,7 +1135,7 @@ if("serviceWorker" in navigator && isSecureContext && /^https?:$/.test(location.
       if(registration.active) registration.update().catch(()=>{});
       await navigator.serviceWorker.ready;
       clearTimeout(timer);
-      reportOffline("离线资源已就绪。云端同步需要联网。");
+      reportOffline("");
     }).catch(()=>{
       clearTimeout(timer);
       reportOffline("离线服务注册失败，请检查 sw.js 的路径、JavaScript 类型及浏览器权限。");
@@ -1367,24 +1378,112 @@ const state = {
   tagIds: [],
   tagMatch: "OR",
   view: "list",
+  sort: "updatedAt-desc",
   selectedItemId: null,
   expandedCategories: new Set(),
   categoryTreeMode: false,
   editingItemId: null
 };
 
-function navigate(page, systemId = null) {
-  state.overviewList = "";
-  state.page = page;
-  state.systemId = systemId;
-  state.categoryId = null;
-  state.keyword = "";
-  state.status = "";
-  state.tagIds = [];
-  state.tagMatch = "OR";
-  state.selectedItemId = null;
-  render();
+const SORT_OPTIONS = new Map([
+  ["updatedAt-desc","更新 · 最新优先"],["updatedAt-asc","更新 · 最早优先"],
+  ["createdAt-desc","创建 · 最新优先"],["createdAt-asc","创建 · 最早优先"],
+  ["name-asc","名称 · 升序"],["name-desc","名称 · 降序"],
+  ["quantity-desc","数量 · 从多到少"],["quantity-asc","数量 · 从少到多"]
+]);
+const collator = new Intl.Collator("zh-CN",{numeric:true,sensitivity:"base"});
+function sortItems(items, sort=state.sort) {
+  const [field,direction]=sort.split("-");
+  const sign=direction==="desc"?-1:1;
+  return items.slice().sort((a,b)=>{
+    if(field==="name") return sign*collator.compare(a.name,b.name);
+    if(field==="quantity") return sign*(Number(a.quantity)-Number(b.quantity));
+    const x=Date.parse(a[field]), y=Date.parse(b[field]);
+    if(!Number.isFinite(x) || !Number.isFinite(y)) return Number.isFinite(y)-Number.isFinite(x);
+    return sign*(x-y);
+  });
 }
+function sortControl() {
+  return `<select class="field item-sort" aria-label="物品排序">${Array.from(SORT_OPTIONS,([key,label])=>
+    `<option value="${key}" ${state.sort===key?"selected":""}>${label}</option>`).join("")}</select>`;
+}
+function matchesItem(item, query) {
+  const terms=query.trim().toLowerCase().split(/\s+/);
+  const text=[item.name,item.description,getSystem(item.systemId)?.name,getCategoryPath(item.categoryId),
+    ...getItemTags(item.id).map(tag=>tag.name),
+    ...getItemAttributes(item.id).map(({attributeId,value})=>{
+      const attr=getAttribute(attributeId);
+      return attr && !isEmptyAttribute(value) ? formatAttributeValue(attr,value) : "";
+    })].join(" ").toLowerCase();
+  return terms.every(term=>text.includes(term));
+}
+
+// 浏览偏好与物品数据独立，按系统保存。
+const UI_KEY="wuji_ui_v1";
+const pages=["home","system","tags","attributes","settings","sync"];
+let preferences={};
+try { preferences=JSON.parse(localStorage.getItem(UI_KEY)) || {}; } catch {}
+const viewKey=()=>state.page==="system" ? "system:"+state.systemId : state.page;
+function rememberPage() {
+  const {page,systemId,categoryId,view,sort,categoryTreeMode,keyword,status,tagIds,tagMatch,overviewList}=state;
+  preferences.last={page,systemId};
+  preferences[viewKey()]={categoryId,view,sort,categoryTreeMode,keyword,status,tagIds,tagMatch,overviewList,
+    expanded:[...state.expandedCategories],scroll:window.scrollY};
+  try { localStorage.setItem(UI_KEY,JSON.stringify(preferences)); } catch {}
+}
+function restorePage(page,systemId) {
+  if(!pages.includes(page) || (page==="system" && !getSystem(systemId))) page="home";
+  state.page=page;
+  state.systemId=page==="system"?systemId:null;
+  const saved=preferences[viewKey()] || {};
+  const inSystem=id=>systemId && getCategory(id)?.systemId===systemId;
+  state.categoryId=inSystem(saved.categoryId)?saved.categoryId:null;
+  state.view=saved.view==="card"?"card":"list";
+  state.sort=SORT_OPTIONS.has(saved.sort)?saved.sort:"updatedAt-desc";
+  state.categoryTreeMode=!!saved.categoryTreeMode;
+  state.expandedCategories=new Set(Array.isArray(saved.expanded)?saved.expanded.filter(inSystem):[]);
+  state.keyword=typeof saved.keyword==="string"?saved.keyword:"";
+  state.status=["1","2","3","4"].includes(saved.status)?saved.status:"";
+  state.tagIds=Array.isArray(saved.tagIds)?saved.tagIds.filter(id=>getTag(id)):[];
+  state.tagMatch=saved.tagMatch==="AND"?"AND":"OR";
+  state.overviewList=["all","quantity","pending","recent","1","2","3","4"].includes(saved.overviewList)?saved.overviewList:"";
+  state.selectedItemId=null;
+  return Number(saved.scroll)||0;
+}
+function navigate(page,systemId=null) {
+  rememberPage();
+  const scroll=restorePage(page,systemId);
+  if(page==="home") {state.keyword="";state.overviewList="";}
+  render();
+  window.scrollTo(0,page==="home"?0:scroll);
+  rememberPage();
+}
+function resetNavigation() {
+  preferences={};
+  restorePage("home",null);
+  window.scrollTo(0,0);
+  rememberPage();
+}
+let saveViewTimer;
+function queueViewSave(){
+  clearTimeout(saveViewTimer);
+  saveViewTimer=setTimeout(rememberPage,180);
+}
+window.addEventListener("scroll",queueViewSave,{passive:true});
+window.addEventListener("pagehide",rememberPage);
+document.addEventListener("visibilitychange",()=>{if(document.hidden) rememberPage()});
+document.addEventListener("keydown",event=>{
+  if(!(event.ctrlKey||event.metaKey) || event.key.toLowerCase()!=="k" || event.altKey || event.isComposing) return;
+  if(document.querySelector(".modal,.item-detail-overlay.active")) return;
+  event.preventDefault();
+  closeMobileSidebar();
+  if(state.page!=="home") navigate("home");
+  const input=document.getElementById("globalSearch");
+  input.focus();
+  input.select();
+  input.scrollIntoView({block:"center"});
+});
+
 function renderSidebar() {
   const nav = document.getElementById("systemNav");
   nav.innerHTML = db.systems
@@ -1429,6 +1528,7 @@ function render() {
   else if (state.page === "settings") root.innerHTML = renderSettingsPage();
 
   bindPageEvents();
+  queueViewSave();
 }
 
 function renderPageHeader(title, action = "") {
@@ -1461,13 +1561,14 @@ function renderStats(systemId = null) {
 
 const OVERVIEW_LIMIT = 6;
 function overviewPanel(key,items,expanded=false) {
-  const title = {all:"全部物品",quantity:"物品数量明细",recent:"最近更新",pending:"待办事项"}[key] || STATUS[key]?.name;
+  const title = {search:"搜索结果",all:"全部物品",quantity:"物品数量明细",recent:"最近更新",pending:"待办事项"}[key] || STATUS[key]?.name;
   const rows = expanded ? items : items.slice(0,OVERVIEW_LIMIT);
   const action = expanded ? '<button class="list-link" id="backToOverview">返回总览</button>' :
     items.length > OVERVIEW_LIMIT ? `<button class="list-link" data-more="${key}" aria-label="查看全部${title}">查看全部</button>` : "";
   return `<section class="panel" data-overview="${key}">
-    <div class="panel-header">
-      <div class="panel-title">${title} <span class="muted">（${items.length}）</span></div>${action}
+    <div class="panel-header result-header">
+      <div class="panel-title">${title} <span class="muted">（${items.length}）</span></div>
+      ${expanded ? sortControl() : ""}${action}
     </div>
     <div class="panel-body recent-list">
       ${rows.map(item=>`
@@ -1484,16 +1585,26 @@ function overviewPanel(key,items,expanded=false) {
 }
 
 function renderHome() {
+  return `${renderPageHeader("总览",
+    `<button class="btn" id="addSystemBtn">新建系统</button><button class="btn primary" id="homeAddBtn">新增物品</button>`)}
+    <div class="global-search">
+      <input type="search" id="globalSearch" class="field" aria-label="全局搜索" placeholder="搜索物品、系统、分类、标签或属性值" value="${escapeHTML(state.keyword)}">
+      <kbd>Ctrl / ⌘ + K</kbd>
+    </div>
+    <div id="overviewBody">${renderOverviewBody()}</div>`;
+}
+function renderOverviewBody() {
+  if (state.keyword.trim()) {
+    return overviewPanel("search",sortItems(db.items.filter(item=>matchesItem(item,state.keyword))),true);
+  }
   const systems = db.systems.slice().sort(compareOrder);
-  const recent = db.items.slice().sort((a,b)=>new Date(b.updatedAt)-new Date(a.updatedAt));
+  const recent = sortItems(db.items,"updatedAt-desc");
   const pending = recent.filter(x=>[1,2,3].includes(x.status));
   const key = state.overviewList;
-  const header = `${renderPageHeader("总览",
-    `<button class="btn" id="addSystemBtn">新建系统</button><button class="btn primary" id="homeAddBtn">新增物品</button>`)}
-    ${renderStats()}`;
+  const header = renderStats();
   if (key) {
     const rows = key==="pending" ? pending : STATUS[key] ? recent.filter(x=>x.status===Number(key)) : recent;
-    return header + overviewPanel(key,rows,true);
+    return header + overviewPanel(key,sortItems(rows),true);
   }
   return `${header}
     <section class="panel">
@@ -1520,7 +1631,7 @@ function renderHome() {
 }
 
 function getFilteredItems(systemId) {
-  return db.items.filter(item => {
+  return sortItems(db.items.filter(item => {
     if (systemId && item.systemId !== systemId) return false;
     if (state.categoryId) {
       const ids = getDescendantCategoryIds(state.categoryId);
@@ -1534,15 +1645,8 @@ function getFilteredItems(systemId) {
         : state.tagIds.some(id => ids.includes(id));
       if (!matched) return false;
     }
-    if (state.keyword.trim()) {
-      const keyword = state.keyword.trim().toLowerCase();
-      const tagNames = getItemTags(item.id).map(t => t.name).join(" ");
-      if (!(item.name.toLowerCase().includes(keyword) ||
-        tagNames.toLowerCase().includes(keyword) ||
-        (item.description || "").toLowerCase().includes(keyword))) return false;
-    }
-    return true;
-  }).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+    return !state.keyword.trim() || matchesItem(item,state.keyword);
+  }));
 }
 
 function renderSystemPage() {
@@ -1567,7 +1671,7 @@ function renderSystemPage() {
     ${renderCategoryStrip(system.id)}
     <section class="panel">
       <div class="toolbar">
-        <input class="field search" id="keywordInput" placeholder="搜索物品名称、标签或说明..." value="${escapeHTML(state.keyword)}">
+        <input class="field search" id="keywordInput" placeholder="搜索名称、描述、分类、标签或属性值" aria-label="系统内搜索" value="${escapeHTML(state.keyword)}">
         <details class="tag-filter-menu status-filter-menu" id="statusFilterMenu">
           <summary class="field tag-filter-summary">状态筛选${state.status ? `（${escapeHTML(STATUS[state.status]?.name || "已选")}）` : ""}</summary>
           <div class="tag-filter-popover status-filter-popover">
@@ -1595,6 +1699,7 @@ function renderSystemPage() {
         </details>
         <button class="btn small" id="clearFiltersBtn">清除筛选</button>
         <div class="toolbar-spacer"></div>
+        ${sortControl()}
         <div class="view-toggle">
           <button class="${state.view === "list" ? "active" : ""}" data-view="list">列表</button>
           <button class="${state.view === "card" ? "active" : ""}" data-view="card">卡片</button>
@@ -1726,7 +1831,7 @@ function renderItemList(items) {
  * 5. 分类、标签、属性与设置页面
  * ======================================================= */
 
-function renderCategoryTree(systemId, selectedId = null) {
+function renderCategoryTree(systemId, selectedId, managerExpanded) {
   const roots = db.categories
     .filter(x => x.systemId === systemId && !x.parentId)
     .sort(compareOrder);
@@ -1734,7 +1839,7 @@ function renderCategoryTree(systemId, selectedId = null) {
   const renderNode = (node, depth) => {
     const children = getCategoryChildren(node.id)
       .sort(compareOrder);
-    const expanded = state.expandedCategories.has(node.id);
+    const expanded = managerExpanded.has(node.id);
     const count = db.items.filter(item =>
       getDescendantCategoryIds(node.id).includes(item.categoryId)
     ).length;
@@ -1952,7 +2057,7 @@ async function downloadSupabaseData() {
     db = deepClone(remote.data);
     saveDB();
     saveSupabaseSyncMeta({ updatedAt: remote.updatedAt, syncedAt: now() });
-    state.page = "home"; state.systemId = null; state.categoryId = null; state.selectedItemId = null;
+    resetNavigation();
     render();
     setSupabaseStatus("云端数据已下载并覆盖本机数据。", "success");
     showToast("云端数据下载成功");
@@ -2028,7 +2133,7 @@ function renderSettingsPage() {
         <div><div class="detail-field-label">标签数量</div><div class="detail-field-value">${db.tagDefinitions.length}</div></div>
         <div><div class="detail-field-label">属性定义</div><div class="detail-field-value">${db.attributeDefinitions.length}</div></div>
         <div><div class="detail-field-label">数据版本</div><div class="detail-field-value">V${DATA_VERSION}</div></div>
-        <div style="grid-column:1/-1" class="sync-note" id="storageOffline">${offlineStatus}</div>
+        <div style="grid-column:1/-1" class="sync-note" id="storageOffline" ${offlineStatus?"":"hidden"}>${offlineStatus}</div>
       </div>
     </section>
     <section class="panel">
@@ -2050,29 +2155,61 @@ function bindPageEvents() {
   };
 
   function showOverviewList(key) {
+    state.keyword = "";
     state.overviewList = key;
     render();
     const panel = document.querySelector("[data-overview]");
     if (key && panel) panel.scrollIntoView({block:"start"});
     else window.scrollTo(0,0);
   }
-  on("backToOverview","click",()=>showOverviewList(""));
-  document.querySelectorAll("[data-more]").forEach(btn=>{
-    btn.onclick=()=>showOverviewList(btn.dataset.more);
+  on("globalSearch","input",event=>{
+    state.keyword=event.target.value;
+    state.overviewList="";
+    document.getElementById("overviewBody").innerHTML=renderOverviewBody();
+    bindOverviewActions();
+    queueViewSave();
   });
-  document.querySelectorAll("[data-stat]").forEach(btn=>{
-    btn.onclick=()=>{
-      const key=btn.dataset.stat;
-      if (state.page==="home") return showOverviewList(key);
-      state.status=STATUS[key] ? key : "";
-      state.categoryId=null;
-      state.keyword="";
-      state.tagIds=[];
-      state.tagMatch="OR";
-      refreshSystemPage();
-      document.getElementById("itemListRoot")?.closest(".panel")?.scrollIntoView({block:"start"});
+  if (state.page==="home") bindOverviewActions();
+  if (state.page==="system") bindListControls();
+  function bindListControls(){
+    const select=document.querySelector(".item-sort");
+    if(select) select.onchange=()=>{
+      state.sort=select.value;
+      if(state.page==="system") refreshSystemPage();
+      else {
+        document.getElementById("overviewBody").innerHTML=renderOverviewBody();
+        bindOverviewActions();
+      }
+      document.querySelector(".item-sort")?.focus({preventScroll:true});
+      queueViewSave();
     };
-  });
+    document.querySelectorAll("[data-stat]").forEach(btn=>{
+      btn.onclick=()=>{
+        const key=btn.dataset.stat;
+        if (state.page==="home") return showOverviewList(key);
+        state.status=STATUS[key] ? key : "";
+        state.categoryId=null;
+        state.keyword="";
+        state.tagIds=[];
+        state.tagMatch="OR";
+        refreshSystemPage();
+        document.getElementById("itemListRoot")?.closest(".panel")?.scrollIntoView({block:"start"});
+      };
+    });
+  }
+  function bindOverviewActions(){
+    bindListControls();
+    on("backToOverview","click",()=>showOverviewList(""));
+    document.querySelectorAll("[data-more]").forEach(btn=>{
+      btn.onclick=()=>showOverviewList(btn.dataset.more);
+    });
+    document.querySelectorAll("[data-open-system]").forEach(el => {
+      el.onclick = () => navigate("system", el.dataset.openSystem);
+    });
+    document.querySelectorAll("[data-open-item]").forEach(el => {
+      el.onclick = () => openItemDetail(el.dataset.openItem);
+    });
+  }
   on("homeAddBtn", "click", () => openItemModal());
   on("addItemBtn", "click", () => openItemModal(state.systemId, state.categoryId));
   on("addSystemBtn", "click", () => openSystemModal());
@@ -2090,6 +2227,7 @@ function bindPageEvents() {
   on("manageCategoriesBtn", "click", () => openCategoryManager(state.systemId));
   on("categoryTreeModeToggle", "change", event => {
     state.categoryTreeMode = event.target.checked;
+    if (!state.categoryTreeMode && getCategory(state.categoryId)?.parentId) state.categoryId=null;
     refreshSystemPage();
   });
   on("addCategoryQuickBtn", "click", () => openCategoryModal(state.systemId));
@@ -2133,6 +2271,7 @@ function bindPageEvents() {
 
   on("keywordInput", "input", event => {
     state.keyword = event.target.value;
+    queueViewSave();
     const cursor = event.target.selectionStart;
     const root = document.getElementById("itemListRoot");
     if (root) root.innerHTML = renderItemList(getFilteredItems(state.systemId));
@@ -2178,12 +2317,6 @@ function bindPageEvents() {
       refreshSystemPage();
     };
   });
-  document.querySelectorAll("[data-open-system]").forEach(el => {
-    el.onclick = () => navigate("system", el.dataset.openSystem);
-  });
-  document.querySelectorAll("[data-open-item]").forEach(el => {
-    el.onclick = () => openItemDetail(el.dataset.openItem);
-  });
   document.querySelectorAll("[data-edit-tag]").forEach(el => {
     el.onclick = () => openTagModal(el.dataset.editTag);
   });
@@ -2227,6 +2360,7 @@ function refreshSystemPage() {
   if (root && state.page === "system") {
     root.innerHTML = renderSystemPage();
     bindPageEvents();
+    queueViewSave();
   } else render();
 }
 
@@ -2348,7 +2482,7 @@ function deleteSystem(systemId) {
  * ======================================================= */
 
 function openCategoryManager(systemId) {
-  state.expandedCategories = new Set(db.categories.filter(x => x.systemId === systemId).map(x => x.id));
+  const managerExpanded = new Set(db.categories.filter(x => x.systemId === systemId).map(x => x.id));
   const system = getSystem(systemId);
   openModal(
     `${escapeHTML(system?.name || "")} · 分类管理`,
@@ -2356,7 +2490,7 @@ function openCategoryManager(systemId) {
       <div class="category-layout">
         <div>
           <div class="panel-title" style="margin-bottom:10px">分类树</div>
-          <div id="categoryTree" class="tree">${renderCategoryTree(systemId)}</div>
+          <div id="categoryTree" class="tree">${renderCategoryTree(systemId,null,managerExpanded)}</div>
         </div>
         <div>
           <div class="panel-title" style="margin-bottom:10px">分类操作</div>
@@ -2377,7 +2511,7 @@ function openCategoryManager(systemId) {
   let selectedId = null;
   const refreshTree = () => {
     const tree = document.getElementById("categoryTree");
-    if (tree) tree.innerHTML = renderCategoryTree(systemId, selectedId);
+    if (tree) tree.innerHTML = renderCategoryTree(systemId, selectedId, managerExpanded);
     bindTreeEvents();
   };
   const bindTreeEvents = () => {
@@ -2396,8 +2530,8 @@ function openCategoryManager(systemId) {
       el.onclick = event => {
         event.stopPropagation();
         const id = el.dataset.toggleCategory;
-        if (state.expandedCategories.has(id)) state.expandedCategories.delete(id);
-        else state.expandedCategories.add(id);
+        if (managerExpanded.has(id)) managerExpanded.delete(id);
+        else managerExpanded.add(id);
         refreshTree();
       };
     });
@@ -2406,7 +2540,7 @@ function openCategoryManager(systemId) {
 
   document.getElementById("managerAddCategory").onclick = () => {
     openCategoryModal(systemId, null, selectedId, () => {
-      state.expandedCategories.add(selectedId);
+      managerExpanded.add(selectedId);
       refreshTree();
     });
   };
@@ -2683,8 +2817,12 @@ function openItemModal(defaultSystemId = null, defaultCategoryId = null, itemId 
 
     saveDB();
     closeModal();
-    state.page = "system";
-    state.systemId = savedItem.systemId;
+    if (state.page!=="system" || state.systemId!==savedItem.systemId) {
+      rememberPage();
+      restorePage("system",savedItem.systemId);
+      state.keyword=""; state.categoryId=null; state.status=""; state.tagIds=[];
+      window.scrollTo(0,0);
+    }
     state.selectedItemId = savedItem.id;
     render();
     showToast(item ? "物品已更新" : "物品已新增");
@@ -2979,9 +3117,7 @@ function importJSON(event) {
       if (!confirm("导入将覆盖当前浏览器中的全部数据，建议先导出备份。确定继续吗？")) return;
       db = imported;
       saveDB();
-      state.page = "home";
-      state.systemId = null;
-      state.selectedItemId = null;
+      resetNavigation();
       render();
       showToast("数据导入成功");
     } catch (error) {
@@ -2998,10 +3134,7 @@ function resetData() {
   if (!confirm("再次确认：当前所有系统、分类、物品、标签和属性都会被清空。")) return;
   db = deepClone(DEFAULT_DB);
   saveDB();
-  state.page = "home";
-  state.systemId = null;
-  state.categoryId = null;
-  state.selectedItemId = null;
+  resetNavigation();
   render();
   showToast("数据已重新初始化");
 }
@@ -3404,7 +3537,10 @@ document.addEventListener("keydown", function(event) {
 });
 
 if(getSupabaseConfig().url) supabaseStatusMessage="已读取本机配置，可检查云端版本。";
+if ("scrollRestoration" in history) history.scrollRestoration="manual";
+const initialScroll=restorePage(preferences.last?.page,preferences.last?.systemId);
 render();
+window.scrollTo(0,initialScroll);
 </script>
 </body>
 </html>
