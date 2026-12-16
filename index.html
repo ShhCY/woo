@@ -999,6 +999,30 @@ button.stat-card { text-align:left; color:inherit; min-width:0; transition:borde
   .global-search kbd { display:none; }
   .result-header .item-sort { order:3; width:100%; }
 }
+/* 快捷修改与批量选择 */
+.quick { position:relative; display:inline-flex; align-items:center; min-height:32px; padding:0 6px; border:0; background:transparent; color:inherit; font:inherit; font-weight:400; cursor:pointer; border-radius:6px }
+.quick:hover,.quick:focus-within { background:#eef2ff; color:var(--primary) }
+.quick-status select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
+.quick-status::after { content:"▾"; font-size:10px; margin-left:4px; color:#8793a5 }
+.stepper,.batch-bar { display:flex; align-items:center; gap:10px }
+.stepper { justify-content:center }
+.stepper input { width:110px; text-align:center }
+.batch-bar { position:sticky; top:0; z-index:5; background:#f1f5ff; padding:10px 14px; flex-wrap:wrap; font-size:13px }
+.batch-bar label { margin-right:auto }
+.batch-bar input,[data-pick] { accent-color:var(--primary); width:17px; height:17px; vertical-align:middle; flex:none }
+.batch-bar button:disabled { opacity:.5; cursor:default }
+.item-card:has(:checked),.item-row:has(:checked) { background:#f4f7ff }
+#duplicates:not(:empty) { margin-top:8px; padding:10px; background:#fff6df; color:#79500f; font-size:13px; border-radius:8px; overflow-wrap:anywhere }
+#duplicates details { margin-top:6px }
+.recent-main { text-align:left; background:none; border:0; color:inherit; font:inherit; padding:0; cursor:pointer }
+.recent-end { gap:0 }
+.recent-end .quick { min-height:26px }
+.item-card-top > div:last-child { min-width:0; overflow-wrap:anywhere }
+@media(max-width:480px){
+  .item-detail-footer .detail-btn { padding:0 7px; font-size:13px }
+  .batch-bar label { width:100% }
+  .batch-bar #pickedCount { margin-right:auto }
+}
 </style>
 </head>
 <body>
@@ -1065,8 +1089,8 @@ button.stat-card { text-align:left; color:inherit; min-width:0; transition:borde
                 删除物品
             </button>
             <div class="detail-footer-right">
-                <button class="detail-btn detail-btn-secondary" onclick="closeItemDetail()">
-                    关闭
+                <button class="detail-btn detail-btn-secondary" id="detailCopyBtn">
+                    复制新增
                 </button>
                 <button class="detail-btn detail-btn-primary" id="detailEditBtn">
                     编辑物品
@@ -1096,7 +1120,7 @@ document.getElementById("aboutWuji").onclick = () => {
   openModal("关于物迹", `
     <div class="about-brand">
       <img src="${document.querySelector('.brand-logo').src}" width="54" height="54" alt="">
-      <div><strong>物迹 <small class="muted app-version">v1.1.0</small></strong><span class="muted">作者 · ShhCY</span></div>
+      <div><strong>物迹 <small class="muted app-version">v1.2.0</small></strong><span class="muted">作者 · ShhCY</span></div>
     </div>
     <p>按系统和分类整理个人物品，用标签和自定义属性记录细节，随时查看哪些物品需要添置、更换或丢弃，哪些仍在闲置。</p>
     <p>支持离线使用、JSON 备份和 Supabase 多设备同步。</p>`,
@@ -1432,6 +1456,7 @@ function rememberPage() {
   try { localStorage.setItem(UI_KEY,JSON.stringify(preferences)); } catch {}
 }
 function restorePage(page,systemId) {
+  selection = null;
   if(!pages.includes(page) || (page==="system" && !getSystem(systemId))) page="home";
   state.page=page;
   state.systemId=page==="system"?systemId:null;
@@ -1572,14 +1597,14 @@ function overviewPanel(key,items,expanded=false) {
     </div>
     <div class="panel-body recent-list">
       ${rows.map(item=>`
-        <button class="recent-row" type="button" data-open-item="${escapeHTML(item.id)}">
+        <div class="recent-row" data-open-item="${escapeHTML(item.id)}">
           <span class="item-avatar emoji-avatar">${escapeHTML(item.avatar || "📦")}</span>
-          <span class="recent-main">
+          <button type="button" class="recent-main">
             <span class="recent-name">${escapeHTML(item.name)}</span>
             <span class="recent-meta">${escapeHTML(getSystem(item.systemId)?.name || "未知系统")} · ${escapeHTML(getCategoryPath(item.categoryId) || "未分类")}${key==="recent" ? " · "+formatDate(item.updatedAt) : ""}</span>
-          </span>
-          <span class="recent-end">${statusHTML(item.status)}<span class="muted">× ${escapeHTML(String(item.quantity))}</span></span>
-        </button>`).join("") || `<div class="empty">${key==="pending" ? "暂无待办事项" : "暂无符合条件的物品"}</div>`}
+          </button>
+          <span class="recent-end">${quickFields(item,"status")}${quickFields(item,"quantity")}</span>
+        </div>`).join("") || `<div class="empty">${key==="pending" ? "暂无待办事项" : "暂无符合条件的物品"}</div>`}
     </div>
   </section>`;
 }
@@ -1655,6 +1680,7 @@ function renderSystemPage() {
 
   const items = getFilteredItems(system.id);
   const action = `
+    <button class="btn" id="toggleBatch">${selection?"退出批量":"批量操作"}</button>
     <details class="system-actions-menu">
       <summary class="btn">系统设置</summary>
       <div class="system-actions-popover">
@@ -1777,7 +1803,206 @@ function renderCategoryStrip(systemId) {
   `;
 }
 
+let selection = null;
+
+function quickFields(item, field) {
+  if (field === "quantity") {
+    return `<button type="button" class="quick" data-quantity aria-label="修改数量，当前 ${escapeHTML(item.quantity)}">× ${escapeHTML(item.quantity)}</button>`;
+  }
+  return `<span class="quick quick-status">${statusHTML(item.status) || '<span class="muted">默认</span>'}
+    <select aria-label="修改状态">${statusOptions(item.status)}</select></span>`;
+}
+function statusOptions(selected) {
+  return Object.entries(STATUS).map(([id,s]) =>
+    `<option value="${id}" ${Number(id)===Number(selected)?"selected":""}>${s.name}</option>`).join("");
+}
+
+function bindRow(el, id) {
+  const check = el.querySelector("[data-pick]");
+  el.onclick = event => {
+    if (check) {
+      if (event.target !== check) check.checked = !check.checked;
+      if (check.checked) selection.add(id);
+      else selection.delete(id);
+      updateSelection();
+    } else if (event.target.closest("[data-quantity]")) {
+      openQuantity(getItem(id));
+    } else if (!event.target.closest(".quick-status")) openItemDetail(id);
+  };
+  const select = el.querySelector(".quick-status select");
+  if (select) select.onchange = () => applyItems([getItem(id)], "status", Number(select.value));
+}
+
+function openQuantity(item) {
+  openModal("修改数量", `<p>${escapeHTML(item.name)}</p>
+    <div class="stepper"><button class="btn" id="minusQty" aria-label="减少">−</button>
+    <input class="form-control" aria-label="数量" id="qty" type="number" min="1" step="1" value="${escapeHTML(item.quantity)}">
+    <button class="btn" id="plusQty" aria-label="增加">＋</button></div>`,
+    '<button class="btn" id="cancelQty">取消</button><button class="btn primary" id="saveQty">确定</button>');
+  const input = document.getElementById("qty");
+  document.getElementById("minusQty").onclick = () => input.stepDown();
+  document.getElementById("plusQty").onclick = () => input.stepUp();
+  document.getElementById("cancelQty").onclick = closeModal;
+  document.getElementById("saveQty").onclick = () => {
+    const n = input.valueAsNumber;
+    if (!Number.isSafeInteger(n) || n < 1) return alert("数量必须为正整数");
+    applyItems([item], "quantity", n);
+  };
+  input.onkeydown = e => { if (e.key==="Enter") document.getElementById("saveQty").click(); };
+  input.focus();
+}
+
+function batchBar(items) {
+  if (!selection) return "";
+  selection = new Set(items.filter(i=>selection.has(i.id)).map(i=>i.id));
+  return `<div class="batch-bar">
+    <label><input type="checkbox" id="pickAll"> 全选当前结果</label>
+    <span id="pickedCount" aria-live="polite"></span>
+    <button class="btn small primary" id="applyBatch">批量修改</button>
+    <button class="btn small" id="exitBatch">退出</button></div>`;
+}
+function pickBox(item) {
+  return selection ? `<input type="checkbox" data-pick aria-label="选择${escapeHTML(item.name)}" ${selection.has(item.id)?"checked":""}>` : "";
+}
+function updateSelection() {
+  const all = document.getElementById("pickAll");
+  const count = selection.size;
+  const total = document.querySelectorAll("[data-pick]").length;
+  all.disabled = !total;
+  all.checked = count>0 && count===total;
+  all.indeterminate = count>0 && count<total;
+  document.getElementById("pickedCount").textContent = "已选 "+count+" 项";
+  document.getElementById("applyBatch").disabled = !count;
+}
+function bindBatch() {
+  const toggle = document.getElementById("toggleBatch");
+  if (!toggle) return;
+  toggle.onclick = () => {
+    selection = selection ? null : new Set();
+    refreshSystemPage();
+  };
+  if (!selection) return;
+  document.getElementById("exitBatch").onclick = toggle.onclick;
+  document.getElementById("pickAll").onchange = e => {
+    selection.clear();
+    document.querySelectorAll("[data-pick]").forEach(box=>{
+      box.checked = e.target.checked;
+      if (box.checked) selection.add(box.closest("[data-select-item]").dataset.selectItem);
+    });
+    updateSelection();
+  };
+  document.getElementById("applyBatch").onclick = openBatch;
+  updateSelection();
+}
+function openBatch() {
+  const items = getFilteredItems(state.systemId).filter(i=>selection.has(i.id));
+  if (!items.length) return;
+  openModal("批量修改 · "+items.length+" 项", `
+    <select class="form-control" id="batchType" aria-label="操作">
+      <option value="status">修改状态</option><option value="categoryId">移动分类</option>
+      <option value="add">添加标签</option><option value="remove">移除标签</option>
+      <option value="delete">删除物品</option>
+    </select><div id="batchValue" style="margin-top:16px"></div>`,
+    '<button class="btn" id="cancelBatch">取消</button><button class="btn primary" id="confirmBatch">确定</button>');
+  const type = document.getElementById("batchType");
+  const root = document.getElementById("batchValue");
+  const submit = document.getElementById("confirmBatch");
+  type.onchange = () => {
+    const op = type.value;
+    submit.className = op==="delete" ? "btn danger" : "btn primary";
+    submit.textContent = op==="delete" ? "删除 "+items.length+" 项" : "确定";
+    if (op==="delete") root.textContent = "将永久删除选中的物品及关联数据，此操作不可撤销。";
+    else if (op==="status" || op==="categoryId") {
+      root.innerHTML = `<select aria-label="目标值" class="form-control"><option value="">请选择</option>
+        ${op==="status" ? statusOptions(-1) : categoryOptions(state.systemId)}</select>`;
+    } else {
+      root.innerHTML = '<div class="checkbox-list">'+(db.tagDefinitions.map(t=>
+        `<label class="checkbox-chip"><input type="checkbox" value="${escapeHTML(t.id)}">${escapeHTML(t.name)}</label>`).join("") || "暂无标签")+'</div>';
+    }
+  };
+  type.onchange();
+  document.getElementById("cancelBatch").onclick = closeModal;
+  submit.onclick = () => {
+    const op = type.value;
+    let value = root.querySelector("select")?.value;
+    if (value==="") return alert("请选择目标值");
+    if (op==="status") value = Number(value);
+    if (op==="add" || op==="remove") {
+      value = [...root.querySelectorAll("input:checked")].map(x=>x.value);
+      if (!value.length) return alert("请至少选择一个标签");
+    }
+    if (op==="delete" && !confirm("确定永久删除这 "+items.length+" 条物品记录吗？")) return;
+    applyItems(items,op,value);
+  };
+}
+
+function applyItems(items,op,value) {
+  const ids = new Set(items.map(i=>i.id));
+  const next = deepClone(db);
+  let changed = 0;
+  if (op==="delete") {
+    next.items = next.items.filter(i=>!ids.has(i.id));
+    next.itemTags = next.itemTags.filter(t=>!ids.has(t.itemId));
+    next.itemAttributes = next.itemAttributes.filter(a=>!ids.has(a.itemId));
+    changed = ids.size;
+  } else {
+    if (op==="categoryId") {
+      const attrs = getApplicableAttributes(state.systemId,value);
+      const missing = attrs.find(a=>a.required && items.some(i=>{
+        const v=getAttributeValue(i.id,a.id);
+        return v==null || v==="" || (Array.isArray(v) && !v.length);
+      }));
+      if (missing) return alert("部分物品缺少目标分类的必填属性「"+missing.name+"」，请单独编辑。");
+      // 保留原分类的属性值，移回时仍可使用。
+    }
+    const tagChanges = new Set();
+    if (op==="add" || op==="remove") {
+      const tags = new Set(value);
+      const existing = new Map();
+      next.itemTags = next.itemTags.filter(({itemId,tagId})=>{
+        if (!ids.has(itemId) || !tags.has(tagId)) return true;
+        if (op==="remove") {
+          tagChanges.add(itemId);
+          return false;
+        }
+        if (!existing.has(itemId)) existing.set(itemId,new Set());
+        existing.get(itemId).add(tagId);
+        return true;
+      });
+      if (op==="add") for (const itemId of ids) {
+        for (const tagId of tags) {
+          if (existing.get(itemId)?.has(tagId)) continue;
+          next.itemTags.push({itemId,tagId});
+          tagChanges.add(itemId);
+        }
+      }
+    }
+    for (const item of next.items) {
+      if (!ids.has(item.id)) continue;
+      if (op==="add" || op==="remove") {
+        if (!tagChanges.has(item.id)) continue;
+      } else {
+        if (item[op]===value) continue;
+        item[op]=value;
+      }
+      touch(item);
+      changed++;
+    }
+  }
+  try { saveDB(next); }
+  catch { render(); return alert("本地保存失败，请检查存储空间。"); }
+  db = next;
+  if (op==="delete" && ids.has(state.selectedItemId)) state.selectedItemId=null;
+  selection = null;
+  closeModal();
+  render();
+  showToast(changed ? (op==="delete"?"已删除":"已更新")+" "+changed+" 项" : "没有变化");
+}
+
 function renderItemList(items) {
+  return batchBar(items) + renderItemRows(items);
+}
+function renderItemRows(items) {
   if (!items.length) return `<div class="empty">没有找到符合条件的物品</div>`;
 
   if (state.view === "card") {
@@ -1785,13 +2010,14 @@ function renderItemList(items) {
       ${items.map(item => `
         <div class="item-card" data-select-item="${item.id}">
           <div class="item-card-top">
+            ${pickBox(item)}
             <div class="item-avatar emoji-avatar">${escapeHTML(item.avatar || "📦")}</div>
             <div>
-              <div class="item-card-name">${escapeHTML(item.name)} ${statusHTML(item.status)}</div>
+              <div class="item-card-name">${escapeHTML(item.name)} ${selection ? statusHTML(item.status) : quickFields(item,"status")}</div>
               <div class="item-card-meta">${escapeHTML(getCategoryPath(item.categoryId) || "未分类")}</div>
             </div>
           </div>
-          <div class="item-card-meta">数量：${item.quantity}</div>
+          <div class="item-card-meta">数量 ${selection ? escapeHTML(item.quantity) : quickFields(item,"quantity")}</div>
           <div class="item-card-tags">${getItemTags(item.id).map(tagHTML).join("")}</div>
         </div>
       `).join("")}
@@ -1809,13 +2035,14 @@ function renderItemList(items) {
             <tr class="item-row" data-select-item="${item.id}">
               <td>
                 <div class="item-name-cell">
+                  ${pickBox(item)}
                   <div class="item-avatar emoji-avatar">${escapeHTML(item.avatar || "📦")}</div>
                   <div><div class="item-name">${escapeHTML(item.name)}</div></div>
                 </div>
               </td>
-              <td>${statusHTML(item.status) || `<span class="muted">—</span>`}</td>
+              <td>${selection ? statusHTML(item.status) || "—" : quickFields(item,"status")}</td>
               <td class="muted">${escapeHTML(getCategoryPath(item.categoryId) || "未分类")}</td>
-              <td>${item.quantity}</td>
+              <td>${selection ? escapeHTML(item.quantity) : quickFields(item,"quantity")}</td>
               <td>${getItemTags(item.id).slice(0, 3).map(tagHTML).join("")}</td>
               <td class="muted">${formatDate(item.updatedAt)}</td>
             </tr>
@@ -2207,7 +2434,7 @@ function bindPageEvents() {
       el.onclick = () => navigate("system", el.dataset.openSystem);
     });
     document.querySelectorAll("[data-open-item]").forEach(el => {
-      el.onclick = () => openItemDetail(el.dataset.openItem);
+      bindRow(el, el.dataset.openItem);
     });
   }
   on("homeAddBtn", "click", () => openItemModal());
@@ -2336,8 +2563,9 @@ function bindPageEvents() {
   bindItemSelectionEvents();
 }
 function bindItemSelectionEvents() {
+  bindBatch();
   document.querySelectorAll("[data-select-item]").forEach(el => {
-    el.onclick = () => openItemDetail(el.dataset.selectItem);
+    bindRow(el, el.dataset.selectItem);
   });
 }
 // 先关闭外部菜单，再让点击事件继续触发目标控件。
@@ -2649,8 +2877,8 @@ function normalizeAvatarCharacter(value) {
   return Array.from(text)[0] || "📦";
 }
 
-function openItemModal(defaultSystemId = null, defaultCategoryId = null, itemId = null) {
-  const item = itemId ? getItem(itemId) : null;
+function openItemModal(defaultSystemId = null, defaultCategoryId = null, itemId = null, copyId = null) {
+  const item = getItem(itemId || copyId);
   const initialSystemId = item?.systemId || defaultSystemId || "";
   const initialCategoryId = item?.categoryId || defaultCategoryId || "";
   const selectedTags = item ? getItemTags(item.id).map(x => x.id) : [];
@@ -2671,17 +2899,17 @@ function openItemModal(defaultSystemId = null, defaultCategoryId = null, itemId 
     </select>`;
 
   openModal(
-    item ? "编辑物品" : "新增物品",
+    copyId ? "复制新增" : item ? "编辑物品" : "新增物品",
     `
       <form id="itemForm">
         <div class="form-section">
           <div class="form-section-title">基本信息</div>
           <div class="form-grid">
-            ${field("物品名称", `<input class="form-control" id="itemName" value="${escapeHTML(item?.name || "")}" placeholder="请输入物品名称">`, true)}
+            ${field("物品名称", `<input class="form-control" id="itemName" value="${escapeHTML(item?.name || "")}" placeholder="请输入物品名称"><div id="duplicates" aria-live="polite"></div>`, true)}
             ${field("物品头像", `<input class="form-control" id="itemAvatar" maxlength="32" value="${escapeHTML(item?.avatar || "📦")}" placeholder="例如 📦、💻、🎧">`, false, "仅支持单个字符或 Emoji。")}
             ${field("所属系统", systemSelect, true)}
             ${field("所属分类", categorySelect, true)}
-            ${field("数量", `<input class="form-control" id="itemQuantity" type="number" min="1" step="1" value="${item?.quantity ?? 1}">`, true)}
+            ${field("数量", `<input class="form-control" id="itemQuantity" type="number" min="1" step="1" value="${copyId ? 1 : item?.quantity ?? 1}">`, true)}
             ${field("状态", `<select class="form-control" id="itemStatus">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${Number(item?.status ?? 0) === Number(k) ? "selected" : ""}>${v.name}</option>`).join("")}</select>`)}
           </div>
         </div>
@@ -2721,6 +2949,39 @@ function openItemModal(defaultSystemId = null, defaultCategoryId = null, itemId 
 
   const systemEl = document.getElementById("itemSystem");
   const categoryEl = document.getElementById("itemCategory");
+
+  const form = document.getElementById("itemForm");
+  function checkDuplicates() {
+    const note = document.getElementById("duplicates");
+    const normalize = text => text.trim().toLowerCase();
+    const name = normalize(form.querySelector("#itemName").value);
+    const matches = name && systemEl.value ? db.items.filter(other =>
+      other.systemId===systemEl.value && other.id!==itemId && normalize(other.name)===name) : [];
+    if (!matches.length) { note.replaceChildren(); return; }
+    const signature = values => JSON.stringify(Object.entries(values)
+      .filter(([,v])=>v!=null && String(v)!=="")
+      .map(([k,v])=>[k,Array.isArray(v)?[...v].sort():String(v)])
+      .sort(([a],[b])=>a.localeCompare(b)));
+    const current = signature(collectAttributeInputs());
+    let identical = false;
+    note.innerHTML = `当前系统已有 ${matches.length} 条同名记录。可继续保存。
+      <details><summary>查看已有物品</summary>${matches.map(other=>{
+        const attrs = getItemAttributes(other.id);
+        const same = signature(Object.fromEntries(attrs.map(a=>[a.attributeId,a.value])))===current;
+        if (same) identical = true;
+        return `<p>${escapeHTML(other.name)} · ${escapeHTML(getCategoryPath(other.categoryId))} × ${escapeHTML(other.quantity)}
+          ${same ? "（属性相同）" : ""}<br>${attrs.map(a=>escapeHTML(String(a.value))).join(" · ")}</p>`;
+      }).join("")}</details>`;
+    if (identical)
+      note.insertAdjacentText("afterbegin","已有同名且属性相同的物品，可直接增加原物品数量。");
+  }
+  form.addEventListener("input", e=>{
+    if(e.target.matches("#itemName,.attr-input")) checkDuplicates();
+  });
+  form.addEventListener("change", e=>{
+    if(e.target.matches("#itemSystem,#itemCategory")) checkDuplicates();
+  });
+  checkDuplicates();
 
   systemEl.onchange = () => {
     const oldValues = collectAttributeInputs();
@@ -2792,7 +3053,7 @@ function openItemModal(defaultSystemId = null, defaultCategoryId = null, itemId 
     };
 
     let savedItem;
-    if (item) {
+    if (itemId) {
       Object.assign(item, data); touch(item); savedItem = item;
     } else {
       savedItem = { id: uid("item"), ...data, createdAt: now(), updatedAt: now() };
@@ -2804,7 +3065,10 @@ function openItemModal(defaultSystemId = null, defaultCategoryId = null, itemId 
       db.itemTags.push({ itemId: savedItem.id, tagId: input.value });
     });
 
-    db.itemAttributes = db.itemAttributes.filter(x => x.itemId !== savedItem.id);
+    // 同系统编辑时保留批量移动前的分类专属属性。
+    const editable = new Set(attributes.map(a=>a.id));
+    db.itemAttributes = db.itemAttributes.filter(x => x.itemId !== savedItem.id ||
+      (systemId === initialSystemId && !editable.has(x.attributeId)));
     attributes.forEach(attr => {
       const value = values[attr.id];
       if (value !== "" && value !== undefined && value !== null) {
@@ -2825,7 +3089,7 @@ function openItemModal(defaultSystemId = null, defaultCategoryId = null, itemId 
     }
     state.selectedItemId = savedItem.id;
     render();
-    showToast(item ? "物品已更新" : "物品已新增");
+    showToast(itemId ? "物品已更新" : "物品已新增");
   };
 }
 
@@ -3355,6 +3619,11 @@ function renderItemDetail(item) {
         </div>
     `;
 
+    document.getElementById("detailCopyBtn").onclick = () => {
+        closeItemDetail();
+        openItemModal(null, null, null, item.id);
+    };
+
     // 编辑物品：复用当前项目已有的物品编辑表单。
     document.getElementById("detailEditBtn").onclick = () => {
         const id = currentDetailItemId;
@@ -3521,6 +3790,7 @@ document.addEventListener("keydown", function(event) {
             document.querySelector(window.matchMedia("(max-width:720px)").matches ? "#mobileMenuBtn" : "#aboutWuji")?.focus();
             return;
         }
+        if (document.querySelector("#qty, #batchType")) return closeModal();
         const menu = document.querySelector(".system-actions-menu[open],.tag-filter-menu[open]");
         if (menu) {
             menu.open = false;
