@@ -2,10 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>物迹</title>
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#4263df">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="物迹">
@@ -102,7 +103,7 @@ button { cursor: pointer; }
   font-size: 12px;
 }
 .system-nav { margin-top: 2px; }
-.sidebar-bottom {
+.sidebar-group {
   margin-top: 24px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
@@ -908,7 +909,17 @@ textarea.form-control { resize: vertical; min-height: 75px; }
 .brand { text-decoration:none; color:var(--text); font-size:24px; letter-spacing:.08em; gap:12px; padding-bottom:26px; }
 .brand-logo { width:45px; height:45px; display:block; flex:none; }
 .system-nav-label { margin-top:12px; padding-top:20px; border-top:1px solid var(--line); }
-.sidebar-bottom .nav-label { padding-top:0; }
+.sidebar-group .nav-label { padding-top:0; }
+.sidebar { display:flex; flex-direction:column; overflow:hidden; height:100dvh; }
+.sidebar-scroll { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+.sidebar-install { flex:none; border-top:1px solid var(--line); padding-top:10px; }
+@media (display-mode: standalone), (max-width: 720px) {
+  html { background:#fff; }
+  body { padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px); background:#fff; }
+  .app { background:var(--bg); min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)); }
+  .sidebar { padding-top:calc(22px + env(safe-area-inset-top,0px)); padding-bottom:calc(12px + env(safe-area-inset-bottom,0px)); padding-left:calc(14px + env(safe-area-inset-left,0px)); }
+  body::after { content:""; position:fixed; inset:auto 0 0; height:env(safe-area-inset-bottom,0px); background:white; pointer-events:none; z-index:2000; }
+}
 .system-nav .nav-item { padding-left:11px; }
 .system-nav .nav-item span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .system-actions-menu, .tag-filter-menu { position:relative; }
@@ -959,21 +970,28 @@ textarea.form-control { resize: vertical; min-height: 75px; }
 <body>
 <div class="app">
   <aside class="sidebar" id="sidebar">
-    <a class="brand" href="#home" aria-label="物迹首页" onclick="navigate('home');return false;">
-      <img class="brand-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%224%204%2088%2088%22%20role%3D%22img%22%20aria-labelledby%3D%22title%22%3E%0A%20%20%3Ctitle%20id%3D%22title%22%3E%E7%89%A9%E8%BF%B9%3C%2Ftitle%3E%0A%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235577f2%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233454d1%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2225%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M25%2034.5%2048%2023l23%2011.5v28L48%2074%2025%2062.5z%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M25%2034.5%2048%2046l23-11.5M48%2046v28%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2270%22%20cy%3D%2270%22%20r%3D%228%22%20fill%3D%22%23b9f2d0%22%20stroke%3D%22%233454d1%22%20stroke-width%3D%223%22%2F%3E%0A%3C%2Fsvg%3E%0A" alt="物迹 Logo">
-      <span class="brand-text">物迹</span>
-    </a>
-    <button class="nav-item active" data-page="home">
-      <span>首页</span>
-    </button>
-    <div class="nav-label system-nav-label">系统</div>
-    <div id="systemNav" class="system-nav"></div>
-    <div class="sidebar-bottom">
-      <div class="nav-label">管理</div>
-      <button class="nav-item" data-page="tags"><span>标签管理</span></button>
-      <button class="nav-item" data-page="attributes"><span>属性管理</span></button>
-      <button class="nav-item" data-page="settings"><span>数据管理</span></button>
-      <button class="nav-item" data-page="sync"><span>云端同步</span></button>
+    <div class="sidebar-scroll">
+      <a class="brand" href="#home" aria-label="物迹首页" onclick="navigate('home');return false;">
+        <img class="brand-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%224%204%2088%2088%22%20role%3D%22img%22%20aria-labelledby%3D%22title%22%3E%0A%20%20%3Ctitle%20id%3D%22title%22%3E%E7%89%A9%E8%BF%B9%3C%2Ftitle%3E%0A%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235577f2%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233454d1%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2225%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M25%2034.5%2048%2023l23%2011.5v28L48%2074%2025%2062.5z%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M25%2034.5%2048%2046l23-11.5M48%2046v28%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2270%22%20cy%3D%2270%22%20r%3D%228%22%20fill%3D%22%23b9f2d0%22%20stroke%3D%22%233454d1%22%20stroke-width%3D%223%22%2F%3E%0A%3C%2Fsvg%3E%0A" alt="物迹 Logo">
+        <span class="brand-text">物迹</span>
+      </a>
+      <button class="nav-item active" data-page="home">
+        <span>首页</span>
+      </button>
+      <div class="nav-label system-nav-label">系统</div>
+      <div id="systemNav" class="system-nav"></div>
+      <div class="sidebar-group">
+        <div class="nav-label">配置</div>
+        <button class="nav-item" data-page="tags"><span>标签管理</span></button>
+        <button class="nav-item" data-page="attributes"><span>属性管理</span></button>
+      </div>
+      <div class="sidebar-group">
+        <div class="nav-label">数据</div>
+        <button class="nav-item" data-page="settings"><span>本地数据</span></button>
+        <button class="nav-item" data-page="sync"><span>云端同步</span></button>
+      </div>
+    </div>
+    <div class="sidebar-install">
       <button class="nav-item" id="installApp" type="button"><span>安装物迹</span></button>
     </div>
   </aside>
@@ -1978,7 +1996,7 @@ function renderSyncPage() {
 
 function renderSettingsPage() {
   return `
-    ${renderPageHeader("数据管理", "查看数据概况，管理本地备份与重置操作")}
+    ${renderPageHeader("本地数据", "查看数据概况，管理本地备份与重置操作")}
     <section class="panel">
       <div class="panel-header"><div class="panel-title">当前数据概况</div></div>
       <div class="panel-body detail-grid">
