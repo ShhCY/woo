@@ -810,7 +810,17 @@ textarea.form-control { resize: vertical; min-height: 75px; }
 .detail-footer-right { display:flex; align-items:center; gap:10px; }
 
 /* 移动端导航抽屉 */
-.mobile-menu-btn { display:none; width:40px; height:40px; margin-bottom:14px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--text); font-size:18px; }
+.mobile-menu-btn { display:none; }
+@media (max-width:720px) {
+  .page-header .page-heading {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px;width:100%}
+  .page-heading .mobile-menu-btn {display:grid;place-items:center;border:0;background:transparent;width:44px;height:44px;padding:0;margin-left:-4px;border-radius:11px;grid-row:1 / 3;align-self:start}
+  .page-heading .mobile-menu-btn:active {transform:scale(.95)}
+  .page-heading .mobile-menu-btn:focus-visible {outline:2px solid var(--primary)}
+  .page-heading .page-description {margin-top:3px}
+  .page-heading .page-title {margin:0;overflow-wrap:anywhere}
+  .page-heading .page-description {grid-column:2;overflow-wrap:anywhere;line-height:1.6}
+  .page-header > .actions:empty {display:none}
+}
 .mobile-sidebar-backdrop { display:none; }
 @media (max-width:720px) {
   .sidebar { position:fixed; z-index:1100; top:0; bottom:0; left:0; width:248px; height:100dvh; padding:22px 14px; transform:translateX(-100%); transition:transform .2s ease; overflow-y:auto; box-shadow:8px 0 30px rgba(0,0,0,.08); }
@@ -909,7 +919,7 @@ textarea.form-control { resize: vertical; min-height: 75px; }
 .tag-filter-option, .tag-filter-mode label { display:flex; align-items:center; gap:8px; padding:7px 6px; border-radius:6px; cursor:pointer; font-size:12px; }
 .tag-filter-option:hover, .tag-filter-mode label:hover { background:var(--surface-2); }
 .tag-filter-mode { display:grid; gap:2px; border-top:1px solid var(--line); padding-top:5px; }
-@media (max-width:720px) { .brand { font-size:24px; } .system-actions-popover { right:0; } .tag-filter-popover { right:auto; left:0; } }
+@media (max-width:720px) { .brand { font-size:24px; } .system-actions-popover { left:0; right:auto; max-width:calc(100vw - 32px); } .tag-filter-popover { right:auto; left:0; } }
 
 
 
@@ -964,7 +974,6 @@ textarea.form-control { resize: vertical; min-height: 75px; }
   <div class="mobile-sidebar-backdrop" id="mobileSidebarBackdrop"></div>
 
   <main class="main">
-    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="打开导航菜单">☰</button>
     <div class="content" id="appContent"></div>
   </main>
 </div>
@@ -1310,7 +1319,8 @@ function render() {
 function renderPageHeader(title, description, action = "") {
   return `
     <div class="page-header">
-      <div>
+      <div class="page-heading">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-controls="sidebar" aria-label="打开侧边导航栏" title="打开侧边导航栏"><img src="${document.querySelector('.brand-logo').src}" width="36" height="36" alt=""></button>
         <h1 class="page-title">${title}</h1>
         <p class="page-description">${description}</p>
       </div>
@@ -1913,11 +1923,7 @@ function renderSyncPage() {
 
 function renderSettingsPage() {
   return `
-    ${renderPageHeader("数据管理", "管理本地数据备份、数据概况与重置操作")}
-    <section class="panel">
-      <div class="panel-header"><div class="panel-title">本地数据备份</div></div>
-      <div class="panel-body"><p class="muted">本地数据保存在当前浏览器 LocalStorage 中。建议在重要修改前导出 JSON 备份。</p><div class="actions"><button class="btn primary" id="settingsExportBtn">导出 JSON</button><button class="btn" id="settingsImportBtn">导入 JSON</button></div></div>
-    </section>
+    ${renderPageHeader("数据管理", "查看数据概况，管理本地备份与重置操作")}
     <section class="panel">
       <div class="panel-header"><div class="panel-title">当前数据概况</div></div>
       <div class="panel-body detail-grid">
@@ -1928,6 +1934,10 @@ function renderSettingsPage() {
         <div><div class="detail-field-label">属性定义</div><div class="detail-field-value">${db.attributeDefinitions.length}</div></div>
         <div><div class="detail-field-label">数据版本</div><div class="detail-field-value">V${DATA_VERSION}</div></div>
       </div>
+    </section>
+    <section class="panel">
+      <div class="panel-header"><div class="panel-title">本地数据备份</div></div>
+      <div class="panel-body"><p class="muted">本地数据保存在当前浏览器 LocalStorage 中。建议在重要修改前导出 JSON 备份。</p><div class="actions"><button class="btn primary" id="settingsExportBtn">导出 JSON</button><button class="btn" id="settingsImportBtn">导入 JSON</button></div></div>
     </section>
     <section class="panel"><div class="panel-header"><div class="panel-title">危险操作</div></div><div class="panel-body"><p class="muted">清空当前浏览器中的物品管理数据。此操作不可撤销，请先导出备份。</p><button class="btn danger" id="resetDataBtn">清空并重新初始化</button></div></section>
   `;
