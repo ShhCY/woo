@@ -121,8 +121,7 @@ button { cursor: pointer; }
   gap: 20px;
   margin-bottom: 26px;
 }
-.page-title { font-size: 25px; font-weight: 700; margin: 0 0 7px; }
-.page-description { color: var(--muted); margin: 0; }
+.page-title { font-size: 25px; font-weight: 700; margin: 0; }
 .actions { display: flex; gap: 9px; flex-wrap: wrap; }
 .btn {
   border: 1px solid var(--line);
@@ -819,25 +818,23 @@ textarea.form-control { resize: vertical; min-height: 75px; }
 /* 移动端导航抽屉 */
 .mobile-menu-btn { display:none; }
 @media (max-width:720px) {
-  .page-header .page-heading {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px;width:100%}
-  .page-heading .mobile-menu-btn {display:grid;place-items:center;border:0;background:transparent;width:44px;height:44px;padding:0;margin-left:-4px;border-radius:11px;grid-row:1 / 3;align-self:start}
+  .page-header .page-heading {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;width:100%}
+  .page-heading .mobile-menu-btn {display:grid;place-items:center;border:0;background:transparent;width:44px;height:44px;padding:0;margin-right:-6px;border-radius:11px;color:var(--text)}
   .page-heading .mobile-menu-btn:active {transform:scale(.95)}
   .page-heading .mobile-menu-btn:focus-visible {outline:2px solid var(--primary)}
-  .page-heading .page-description {margin-top:3px}
   .page-heading .page-title {margin:0;overflow-wrap:anywhere}
-  .page-heading .page-description {grid-column:2;overflow-wrap:anywhere;line-height:1.6}
   .page-header > .actions:empty {display:none}
 }
 .mobile-sidebar-backdrop { display:none; }
 @media (max-width:720px) {
-  .sidebar { position:fixed; z-index:1100; top:0; bottom:0; left:0; width:248px; height:100dvh; padding:22px 14px; transform:translateX(-100%); transition:transform .2s ease; overflow-y:auto; box-shadow:8px 0 30px rgba(0,0,0,.08); }
-  .sidebar.mobile-open { transform:translateX(0); }
+  .sidebar { position:fixed; z-index:1100; top:0; bottom:0; right:0; width:min(280px,84vw); border-right:0; border-left:1px solid var(--line); height:100dvh; padding:22px 14px; transform:translateX(100%); visibility:hidden; transition:transform .2s ease, visibility .2s; overflow-y:auto; }
+  .sidebar.mobile-open { transform:translateX(0); visibility:visible; box-shadow:-8px 0 30px rgba(0,0,0,.08); }
   .brand { justify-content:flex-start; padding:0 10px 24px; }
   .brand-text, .nav-label, .nav-item span:not(.nav-icon), .nav-count { display:initial; }
   .nav-label { display:block; }
   .nav-item { justify-content:flex-start; padding:12px 11px; }
   .mobile-sidebar-backdrop.active { display:block; position:fixed; z-index:1090; inset:0; background:rgba(15,23,42,.35); }
-  .mobile-menu-btn { display:block; }
+  .sidebar#sidebar {padding-left:14px; padding-right:calc(14px + env(safe-area-inset-right,0px));}
   .main { width:100%; min-width:0; padding:16px 14px 40px; }
   .page-header { gap:14px; }
   .page-title { font-size:22px; }
@@ -910,9 +907,14 @@ textarea.form-control { resize: vertical; min-height: 75px; }
 .brand-logo { width:45px; height:45px; display:block; flex:none; }
 .system-nav-label { margin-top:12px; padding-top:20px; border-top:1px solid var(--line); }
 .sidebar-group .nav-label { padding-top:0; }
+.about-wuji { margin-top:16px; border-top:1px solid var(--line); padding-top:10px; }
+.about-wuji summary { list-style:none; cursor:pointer; }
+.about-wuji summary::-webkit-details-marker { display:none; }
+.about-wuji summary::after { content:""; width:7px; height:7px; margin-left:auto; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
+.about-wuji[open] summary::after { transform:rotate(225deg); }
+.about-content { display:grid; gap:12px; padding:6px 11px 12px; font-size:13px; }
 .sidebar { display:flex; flex-direction:column; overflow:hidden; height:100dvh; }
 .sidebar-scroll { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
-.sidebar-install { flex:none; border-top:1px solid var(--line); padding-top:10px; }
 @media (display-mode: standalone), (max-width: 720px) {
   html { background:#fff; }
   body { padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px); background:#fff; }
@@ -971,7 +973,7 @@ textarea.form-control { resize: vertical; min-height: 75px; }
 <div class="app">
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-scroll">
-      <a class="brand" href="#home" aria-label="物迹首页" onclick="navigate('home');return false;">
+      <a class="brand" href="#home" aria-label="物迹首页" onclick="closeMobileSidebar();navigate('home');return false;">
         <img class="brand-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%224%204%2088%2088%22%20role%3D%22img%22%20aria-labelledby%3D%22title%22%3E%0A%20%20%3Ctitle%20id%3D%22title%22%3E%E7%89%A9%E8%BF%B9%3C%2Ftitle%3E%0A%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235577f2%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233454d1%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2225%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M25%2034.5%2048%2023l23%2011.5v28L48%2074%2025%2062.5z%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M25%2034.5%2048%2046l23-11.5M48%2046v28%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2270%22%20cy%3D%2270%22%20r%3D%228%22%20fill%3D%22%23b9f2d0%22%20stroke%3D%22%233454d1%22%20stroke-width%3D%223%22%2F%3E%0A%3C%2Fsvg%3E%0A" alt="物迹 Logo">
         <span class="brand-text">物迹</span>
       </a>
@@ -990,9 +992,13 @@ textarea.form-control { resize: vertical; min-height: 75px; }
         <button class="nav-item" data-page="settings"><span>本地数据</span></button>
         <button class="nav-item" data-page="sync"><span>云端同步</span></button>
       </div>
-    </div>
-    <div class="sidebar-install">
-      <button class="nav-item" id="installApp" type="button"><span>安装物迹</span></button>
+      <details class="about-wuji">
+        <summary class="nav-item">关于物迹</summary>
+        <div class="about-content">
+          <span class="muted">物迹 · 个人物品管理</span>
+          <button class="btn" id="installApp" type="button">安装物迹</button>
+        </div>
+      </details>
     </div>
   </aside>
 
@@ -1057,7 +1063,10 @@ function showInstallHelp(){
   openModal("安装物迹",`<p style="line-height:1.8">${instructions}</p><div id="offlineStatus" class="sync-note">${offlineStatus}</div>`, '<button class="btn primary" id="installDone">知道了</button>');
   document.getElementById("installDone").onclick=closeModal;
 }
-document.getElementById("installApp").onclick=async()=>{
+document.querySelector(".about-wuji").addEventListener("toggle", event => {
+  if (event.target.open) event.target.scrollIntoView({block:"nearest"});
+});
+document.getElementById("installApp").onclick = async () => {
   closeMobileSidebar();
   if(!installEvent) return showInstallHelp();
   const event=installEvent;
@@ -1066,7 +1075,6 @@ document.getElementById("installApp").onclick=async()=>{
     await event.prompt();
     await event.userChoice;
   } catch { showInstallHelp(); }
-
 };
 let offlineStatus="离线功能需要 HTTPS 或 localhost。";
 function reportOffline(message){
@@ -1389,13 +1397,14 @@ function render() {
   bindPageEvents();
 }
 
-function renderPageHeader(title, description, action = "") {
+function renderPageHeader(title, action = "") {
   return `
     <div class="page-header">
       <div class="page-heading">
-        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-controls="sidebar" aria-label="打开侧边导航栏" title="打开侧边导航栏"><img src="${document.querySelector('.brand-logo').src}" width="36" height="36" alt=""></button>
         <h1 class="page-title">${title}</h1>
-        <p class="page-description">${description}</p>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="打开侧边导航栏">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+        </button>
       </div>
       <div class="actions">${action}</div>
     </div>
@@ -1436,7 +1445,7 @@ function renderHome() {
   const pending = db.items.filter(x => [1, 2, 3].includes(x.status));
 
   return `
-    ${renderPageHeader("总览", "查看和管理所有系统中的物品",
+    ${renderPageHeader("总览",
       `<button class="btn" id="addSystemBtn">新建系统</button><button class="btn primary" id="homeAddBtn">新增物品</button>`)}
     ${renderStats()}
     <section class="panel">
@@ -1540,7 +1549,7 @@ function renderSystemPage() {
   `;
 
   return `
-    ${renderPageHeader(escapeHTML(system.name), escapeHTML(system.description || "管理当前系统中的物品"), action)}
+    ${renderPageHeader(escapeHTML(system.name), action)}
     ${renderStats(system.id)}
     ${renderCategoryStrip(system.id)}
     <section class="panel">
@@ -1733,7 +1742,7 @@ function renderCategoryTree(systemId, selectedId = null) {
 
 function renderTagsPage() {
   return `
-    ${renderPageHeader("标签管理", "创建和维护标签，用于灵活标记物品",
+    ${renderPageHeader("标签管理",
       `<button class="btn primary" id="addTagBtn">＋ 新建标签</button>`)}
     <section class="panel">
       <div class="panel-header"><div class="panel-title">全部标签（${db.tagDefinitions.length}）</div></div>
@@ -1765,7 +1774,7 @@ function renderAttributesPage() {
     BOOLEAN: "布尔", SELECT: "单选", MULTI_SELECT: "多选"
   };
   return `
-    ${renderPageHeader("属性管理", "定义物品的扩展信息，不同系统和分类可以使用不同属性",
+    ${renderPageHeader("属性管理",
       `<button class="btn primary" id="addAttributeBtn">＋ 新建属性</button>`)}
     <section class="panel">
       <div class="panel-header"><div class="panel-title">属性定义（${db.attributeDefinitions.length}）</div></div>
@@ -1964,7 +1973,7 @@ function renderSyncPage() {
   const config = getSupabaseConfig();
   const configured = !!(config.url && config.key);
   return `
-    ${renderPageHeader("云端同步", "通过 Supabase 在手机和电脑之间共享物迹数据")}
+    ${renderPageHeader("云端同步")}
     <section class="panel">
       <div class="panel-header"><div class="panel-title">Supabase 连接配置</div><span class="muted" id="syncBadge" style="font-size:12px">${connectedTarget===targetOf(config)?"已连接":configured?"已配置":"未连接"}</span></div>
       <div class="panel-body">
@@ -1996,7 +2005,7 @@ function renderSyncPage() {
 
 function renderSettingsPage() {
   return `
-    ${renderPageHeader("本地数据", "查看数据概况，管理本地备份与重置操作")}
+    ${renderPageHeader("本地数据")}
     <section class="panel">
       <div class="panel-header"><div class="panel-title">当前数据概况</div></div>
       <div class="panel-body detail-grid">
@@ -2032,6 +2041,7 @@ function bindPageEvents() {
   on("addSystemBtn", "click", () => openSystemModal());
   const mobileMenuBtn = document.getElementById("mobileMenuBtn");
   if (mobileMenuBtn) mobileMenuBtn.onclick = () => {
+    mobileMenuBtn.setAttribute("aria-expanded","true");
     document.getElementById("sidebar")?.classList.add("mobile-open");
     document.getElementById("mobileSidebarBackdrop")?.classList.add("active");
   };
@@ -2172,7 +2182,16 @@ function bindItemSelectionEvents() {
     el.onclick = () => openItemDetail(el.dataset.selectItem);
   });
 }
+// 在编辑或删除对话框打开前收起菜单，外部点击仍交给原控件处理。
+document.addEventListener("click", event => {
+  const menu = document.querySelector(".system-actions-menu[open]");
+  if (menu && (!menu.contains(event.target) || event.target.closest(".system-menu-action"))) {
+    menu.open = false;
+  }
+}, true);
+
 function closeMobileSidebar() {
+  document.getElementById("mobileMenuBtn")?.setAttribute("aria-expanded","false");
   document.getElementById("sidebar")?.classList.remove("mobile-open");
   document.getElementById("mobileSidebarBackdrop")?.classList.remove("active");
 }
@@ -3338,6 +3357,17 @@ document.addEventListener("click", function(event) {
 
 document.addEventListener("keydown", function(event) {
     if (event.key === "Escape") {
+        const menu = document.querySelector(".system-actions-menu[open]");
+        if (menu) {
+            menu.open = false;
+            menu.querySelector("summary").focus();
+            return;
+        }
+        if (document.querySelector(".sidebar.mobile-open")) {
+            closeMobileSidebar();
+            document.getElementById("mobileMenuBtn")?.focus();
+            return;
+        }
         closeItemDetail();
     }
 });

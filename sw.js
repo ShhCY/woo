@@ -1,6 +1,6 @@
 const base = self.registration.scope;
 const prefix = 'wuji:' + base + ':';
-const cacheName = prefix + 'white-r4';
+const cacheName = prefix + 'navigation-r5';
 const home = new URL('index.html',base).href;
 const assets = ['manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'].map(x=>new URL(x,base).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
