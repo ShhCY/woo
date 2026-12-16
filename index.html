@@ -275,7 +275,7 @@ button { cursor: pointer; }
   vertical-align: middle;
 }
 .item-table tr.item-row { cursor: pointer; }
-.item-table tr.item-row:hover { background: #fafbfc; }
+
 .item-name-cell { display: flex; align-items: center; gap: 11px; min-width: 180px; }
 .item-name { font-weight: 550; }
 .muted { color: var(--muted); }
@@ -1002,7 +1002,6 @@ button.stat-card { text-align:left; color:inherit; min-width:0; transition:borde
 /* 快捷修改与批量选择 */
 .quick { position:relative; display:inline-flex; align-items:center; min-height:32px; padding:0 6px; border:0; background:transparent; color:inherit; font:inherit; font-weight:400; cursor:pointer; border-radius:6px }
 .quick:hover,.quick:focus-within { background:#eef2ff; color:var(--primary) }
-.quick-status select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
 .quick-status::after { content:"▾"; font-size:10px; margin-left:4px; color:#8793a5 }
 .stepper,.batch-bar { display:flex; align-items:center; gap:10px }
 .stepper { justify-content:center }
@@ -1011,7 +1010,6 @@ button.stat-card { text-align:left; color:inherit; min-width:0; transition:borde
 .batch-bar label { margin-right:auto }
 .batch-bar input,[data-pick] { accent-color:var(--primary); width:17px; height:17px; vertical-align:middle; flex:none }
 .batch-bar button:disabled { opacity:.5; cursor:default }
-.item-card:has(:checked),.item-row:has(:checked) { background:#f4f7ff }
 #duplicates:not(:empty) { margin-top:8px; padding:10px; background:#fff6df; color:#79500f; font-size:13px; border-radius:8px; overflow-wrap:anywhere }
 #duplicates details { margin-top:6px }
 .recent-main { text-align:left; background:none; border:0; color:inherit; font:inherit; padding:0; cursor:pointer }
@@ -1022,6 +1020,38 @@ button.stat-card { text-align:left; color:inherit; min-width:0; transition:borde
   .item-detail-footer .detail-btn { padding:0 7px; font-size:13px }
   .batch-bar label { width:100% }
   .batch-bar #pickedCount { margin-right:auto }
+}
+.status-0 { color:#596474; background:#eef1f5 }
+.recent-row,.item-card,.item-table tr.item-row { background:white; transition:background-color .15s }
+.item-card:has(:checked),.item-table tr.item-row:has(:checked) { background:#eaf0ff }
+@media (hover:hover) {
+  .recent-row:hover,.item-card:hover,.item-table tr.item-row:hover { background:#f1f4f9 }
+  .item-card:has(:checked):hover,.item-table tr.item-row:has(:checked):hover { background:#dfe8ff }
+}
+.list-tools { display:flex; align-items:stretch; gap:8px }
+.list-tools .btn,.item-sort { white-space:nowrap; font-size:13px; cursor:pointer }
+.choice-popup.system-actions-popover { position:fixed; right:auto; z-index:10000; width:176px; overflow:auto; overscroll-behavior:contain }
+.choice-popup [role=group]+div,.choice-popup .danger { border-top:1px solid var(--line); margin-top:4px }
+.choice-popup [role=menuitemradio]::before { content:""; display:inline-block; width:21px }
+.choice-popup [aria-checked=true],#batchValue label:has(:checked) { color:var(--primary); background:var(--primary-light) }
+.choice-popup [aria-checked=true]::before { content:"✓" }
+.choice-popup button:focus:not(:focus-visible) { outline:none }
+.batch-tree summary { cursor:pointer; padding:9px }
+.batch-tree > div { margin-left:14px; border-left:1px solid var(--line); padding-left:8px }
+#batchValue input { accent-color:var(--primary) }
+#batchValue .tag-filter-option { padding:11px }
+#statusFilterMenu .tag-filter-options { max-height:none }
+#itemStatusButton { text-align:left; cursor:pointer }
+@media(max-width:720px) {
+  .toolbar { display:grid; grid-template-columns:1fr 1fr auto; gap:6px; padding:12px 10px }
+  .toolbar-spacer { display:none }
+  .toolbar .search,.list-tools { grid-column:1/-1; min-width:0 }
+  .list-tools { justify-content:space-between; gap:4px }
+  .toolbar .item-sort { width:auto }
+  .toolbar .btn,.toolbar .field:not(.search),.toolbar .view-toggle button { padding:0 6px; font-size:12px; min-width:0 }
+  .tag-filter-menu { min-width:0 }
+  .tag-filter-menu summary { overflow:hidden; text-overflow:ellipsis; display:block; line-height:34px }
+  #tagFilterMenu .tag-filter-popover { left:50%; transform:translateX(-50%); min-width:min(210px,70vw) }
 }
 </style>
 </head>
@@ -1120,7 +1150,7 @@ document.getElementById("aboutWuji").onclick = () => {
   openModal("关于物迹", `
     <div class="about-brand">
       <img src="${document.querySelector('.brand-logo').src}" width="54" height="54" alt="">
-      <div><strong>物迹 <small class="muted app-version">v1.2.0</small></strong><span class="muted">作者 · ShhCY</span></div>
+      <div><strong>物迹 <small class="muted app-version">v1.2.1</small></strong><span class="muted">作者 · ShhCY</span></div>
     </div>
     <p>按系统和分类整理个人物品，用标签和自定义属性记录细节，随时查看哪些物品需要添置、更换或丢弃，哪些仍在闲置。</p>
     <p>支持离线使用、JSON 备份和 Supabase 多设备同步。</p>`,
@@ -1176,7 +1206,7 @@ const DATA_VERSION = 1;
 const STORAGE_KEY = "wuji_inventory_storage_v1";
 
 const STATUS = {
-  0: { name: "默认", className: "" },
+  0: { name: "使用中", className: "status-0" },
   1: { name: "待添置", className: "status-1" },
   2: { name: "待丢弃", className: "status-2" },
   3: { name: "待更换", className: "status-3" },
@@ -1427,9 +1457,88 @@ function sortItems(items, sort=state.sort) {
     return sign*(x-y);
   });
 }
+let activePopup = null;
+function dismissPopup(restoreFocus=false) {
+  if (!activePopup) return;
+  const {anchor,menu} = activePopup;
+  activePopup = null;
+  menu.remove();
+  anchor.setAttribute("aria-expanded","false");
+  if (restoreFocus) anchor.focus({preventScroll:true});
+}
+function popup(anchor, groups, choose) {
+  const same = activePopup?.anchor === anchor;
+  dismissPopup();
+  if (same) return;
+  const menu = document.createElement("div");
+  menu.className = "system-actions-popover choice-popup";
+  menu.setAttribute("role","menu");
+  menu.setAttribute("aria-label",anchor.getAttribute("aria-label") || anchor.textContent);
+  for (const {title,entries,current} of groups) {
+    const section = document.createElement("div");
+    section.setAttribute("role","group");
+    if (title) {
+      section.setAttribute("aria-label",title);
+      section.innerHTML = `<div class="tag-filter-heading">${title}</div>`;
+    }
+    for (const [value,label] of entries) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "system-menu-action"+(value==="delete"?" danger":"");
+      button.dataset.choice = value;
+      button.textContent = label;
+      button.setAttribute("role",current==null?"menuitem":"menuitemradio");
+      if (current!=null) button.setAttribute("aria-checked",value===String(current));
+      button.onclick = () => { dismissPopup(true); choose(value); };
+      section.append(button);
+    }
+    menu.append(section);
+  }
+  document.body.append(menu);
+
+  anchor.setAttribute("aria-expanded","true");
+  const rect = anchor.getBoundingClientRect();
+  activePopup = {anchor,menu,rect};
+  const below = innerHeight-rect.bottom-14, above = rect.top-14;
+  const up = menu.offsetHeight>below && above>below;
+  menu.style.maxHeight = Math.max(0,up?above:below)+"px";
+  menu.style.left = Math.max(8,Math.min(rect.left,innerWidth-menu.offsetWidth-8))+"px";
+  menu.style.top = (up ? rect.top-menu.offsetHeight-6 : rect.bottom+6)+"px";
+  const buttons = [...menu.querySelectorAll("button")];
+  menu.onkeydown = e=>{
+    if (e.key==="Tab") return dismissPopup(true);
+    const index = buttons.indexOf(document.activeElement);
+    const next = {ArrowDown:index+1,ArrowUp:index-1,Home:0,End:buttons.length-1}[e.key];
+    if (typeof next!=="number") return;
+    e.preventDefault();
+    buttons[(next+buttons.length)%buttons.length].focus();
+  };
+  (menu.querySelector('[aria-checked="true"]') || buttons[0]).focus({preventScroll:true});
+}
+document.addEventListener("click",e=>{
+  if (activePopup && !activePopup.menu.contains(e.target) && !activePopup.anchor.contains(e.target)) dismissPopup();
+},true);
+document.addEventListener("keydown",e=>{
+  if (activePopup && e.key==="Escape") {
+    e.stopImmediatePropagation();
+    dismissPopup(true);
+  }
+},true);
+window.addEventListener("resize",()=>dismissPopup());
+window.addEventListener("scroll",e=>{
+  if (!activePopup || activePopup.menu.contains(e.target)) return;
+  const {anchor,rect} = activePopup;
+  const current = anchor.getBoundingClientRect();
+  if (Math.abs(current.top-rect.top)>1 || Math.abs(current.left-rect.left)>1) dismissPopup();
+},true);
+
+const statusChoices = [0,4,1,3,2].map(id=>[String(id),STATUS[id].name]);
+function statusPopup(anchor,current,choose) {
+  popup(anchor,[{entries:statusChoices,current}],value=>choose(Number(value)));
+}
 function sortControl() {
-  return `<select class="field item-sort" aria-label="物品排序">${Array.from(SORT_OPTIONS,([key,label])=>
-    `<option value="${key}" ${state.sort===key?"selected":""}>${label}</option>`).join("")}</select>`;
+  return `<button type="button" class="field item-sort" aria-haspopup="menu" aria-expanded="false"
+    title="${SORT_OPTIONS.get(state.sort)}" aria-label="物品排序，${SORT_OPTIONS.get(state.sort)}">排序 ▾</button>`;
 }
 function matchesItem(item, query) {
   const terms=query.trim().toLowerCase().split(/\s+/);
@@ -1468,7 +1577,7 @@ function restorePage(page,systemId) {
   state.categoryTreeMode=!!saved.categoryTreeMode;
   state.expandedCategories=new Set(Array.isArray(saved.expanded)?saved.expanded.filter(inSystem):[]);
   state.keyword=typeof saved.keyword==="string"?saved.keyword:"";
-  state.status=["1","2","3","4"].includes(saved.status)?saved.status:"";
+  state.status=["0","1","2","3","4"].includes(saved.status)?saved.status:"";
   state.tagIds=Array.isArray(saved.tagIds)?saved.tagIds.filter(id=>getTag(id)):[];
   state.tagMatch=saved.tagMatch==="AND"?"AND":"OR";
   state.overviewList=["all","quantity","pending","recent","1","2","3","4"].includes(saved.overviewList)?saved.overviewList:"";
@@ -1680,7 +1789,6 @@ function renderSystemPage() {
 
   const items = getFilteredItems(system.id);
   const action = `
-    <button class="btn" id="toggleBatch">${selection?"退出批量":"批量操作"}</button>
     <details class="system-actions-menu">
       <summary class="btn">系统设置</summary>
       <div class="system-actions-popover">
@@ -1703,8 +1811,8 @@ function renderSystemPage() {
           <div class="tag-filter-popover status-filter-popover">
             <div class="tag-filter-options">
               <label class="tag-filter-option"><input type="radio" name="filterStatus" value="" ${!state.status ? "checked" : ""}>全部状态</label>
-              ${Object.entries(STATUS).filter(([k]) => k !== "0").map(([k, v]) =>
-                `<label class="tag-filter-option"><input type="radio" name="filterStatus" value="${k}" ${state.status === k ? "checked" : ""}>${escapeHTML(v.name)}</label>`
+              ${statusChoices.map(([k, label]) =>
+                `<label class="tag-filter-option"><input type="radio" name="filterStatus" value="${k}" ${state.status === k ? "checked" : ""}>${escapeHTML(label)}</label>`
               ).join("")}
             </div>
           </div>
@@ -1725,10 +1833,13 @@ function renderSystemPage() {
         </details>
         <button class="btn small" id="clearFiltersBtn">清除筛选</button>
         <div class="toolbar-spacer"></div>
-        ${sortControl()}
-        <div class="view-toggle">
-          <button class="${state.view === "list" ? "active" : ""}" data-view="list">列表</button>
-          <button class="${state.view === "card" ? "active" : ""}" data-view="card">卡片</button>
+        <div class="list-tools">
+          <button class="btn" id="toggleBatch">${selection?"退出批量":"批量操作"}</button>
+          ${sortControl()}
+          <div class="view-toggle">
+            <button class="${state.view === "list" ? "active" : ""}" data-view="list">列表</button>
+            <button class="${state.view === "card" ? "active" : ""}" data-view="card">卡片</button>
+          </div>
         </div>
       </div>
       <div id="itemListRoot">
@@ -1809,12 +1920,8 @@ function quickFields(item, field) {
   if (field === "quantity") {
     return `<button type="button" class="quick" data-quantity aria-label="修改数量，当前 ${escapeHTML(item.quantity)}">× ${escapeHTML(item.quantity)}</button>`;
   }
-  return `<span class="quick quick-status">${statusHTML(item.status) || '<span class="muted">默认</span>'}
-    <select aria-label="修改状态">${statusOptions(item.status)}</select></span>`;
-}
-function statusOptions(selected) {
-  return Object.entries(STATUS).map(([id,s]) =>
-    `<option value="${id}" ${Number(id)===Number(selected)?"selected":""}>${s.name}</option>`).join("");
+  return `<button type="button" class="quick quick-status" aria-haspopup="menu" aria-expanded="false"
+    aria-label="修改状态，当前${STATUS[item.status]?.name}">${statusHTML(item.status)}</button>`;
 }
 
 function bindRow(el, id) {
@@ -1829,8 +1936,8 @@ function bindRow(el, id) {
       openQuantity(getItem(id));
     } else if (!event.target.closest(".quick-status")) openItemDetail(id);
   };
-  const select = el.querySelector(".quick-status select");
-  if (select) select.onchange = () => applyItems([getItem(id)], "status", Number(select.value));
+  const status = el.querySelector(".quick-status");
+  if (status) status.onclick = () => statusPopup(status,getItem(id).status,value=>applyItems([getItem(id)],"status",value));
 }
 
 function openQuantity(item) {
@@ -1858,7 +1965,7 @@ function batchBar(items) {
   return `<div class="batch-bar">
     <label><input type="checkbox" id="pickAll"> 全选当前结果</label>
     <span id="pickedCount" aria-live="polite"></span>
-    <button class="btn small primary" id="applyBatch">批量修改</button>
+    <button class="btn small primary" id="applyBatch" aria-haspopup="menu" aria-expanded="false">批量修改</button>
     <button class="btn small" id="exitBatch">退出</button></div>`;
 }
 function pickBox(item) {
@@ -1894,45 +2001,39 @@ function bindBatch() {
   document.getElementById("applyBatch").onclick = openBatch;
   updateSelection();
 }
-function openBatch() {
+const batchActions = {status:"修改状态",categoryId:"移动分类",add:"添加标签",remove:"移除标签",delete:"删除物品"};
+function openBatch(event) {
   const items = getFilteredItems(state.systemId).filter(i=>selection.has(i.id));
   if (!items.length) return;
-  openModal("批量修改 · "+items.length+" 项", `
-    <select class="form-control" id="batchType" aria-label="操作">
-      <option value="status">修改状态</option><option value="categoryId">移动分类</option>
-      <option value="add">添加标签</option><option value="remove">移除标签</option>
-      <option value="delete">删除物品</option>
-    </select><div id="batchValue" style="margin-top:16px"></div>`,
-    '<button class="btn" id="cancelBatch">取消</button><button class="btn primary" id="confirmBatch">确定</button>');
-  const type = document.getElementById("batchType");
-  const root = document.getElementById("batchValue");
-  const submit = document.getElementById("confirmBatch");
-  type.onchange = () => {
-    const op = type.value;
-    submit.className = op==="delete" ? "btn danger" : "btn primary";
-    submit.textContent = op==="delete" ? "删除 "+items.length+" 项" : "确定";
-    if (op==="delete") root.textContent = "将永久删除选中的物品及关联数据，此操作不可撤销。";
-    else if (op==="status" || op==="categoryId") {
-      root.innerHTML = `<select aria-label="目标值" class="form-control"><option value="">请选择</option>
-        ${op==="status" ? statusOptions(-1) : categoryOptions(state.systemId)}</select>`;
-    } else {
-      root.innerHTML = '<div class="checkbox-list">'+(db.tagDefinitions.map(t=>
-        `<label class="checkbox-chip"><input type="checkbox" value="${escapeHTML(t.id)}">${escapeHTML(t.name)}</label>`).join("") || "暂无标签")+'</div>';
-    }
-  };
-  type.onchange();
+  popup(event.currentTarget,[{entries:Object.entries(batchActions)}],op=>batchDialog(items,op));
+}
+function batchDialog(items,op) {
+  function radio(value,label) {
+    return `<label class="tag-filter-option"><input type="radio" name="target" value="${escapeHTML(value)}">${escapeHTML(label)}</label>`;
+  }
+  function branches(parentId) {
+    return getCategoryChildren(parentId).filter(c=>c.systemId===state.systemId).map(c=>{
+      const children = branches(c.id);
+      return children ? `<details open class="batch-tree"><summary>${escapeHTML(c.name)}</summary>
+        <div>${radio(c.id,"选择「"+c.name+"」")}${children}</div></details>` : radio(c.id,c.name);
+    }).join("");
+  }
+  let content;
+  if (op==="status") content=statusChoices.map(([id,label])=>radio(id,label)).join("");
+  else if (op==="categoryId") content=branches(null) || "暂无分类";
+  else if (op==="delete") content="将永久删除选中的物品及关联数据，此操作不可撤销。";
+  else content='<div class="checkbox-list">'+(db.tagDefinitions.map(t=>
+    `<label class="checkbox-chip"><input type="checkbox" value="${escapeHTML(t.id)}">${escapeHTML(t.name)}</label>`).join("") || "暂无标签")+'</div>';
+  openModal(batchActions[op]+" · 已选 "+items.length+" 项",`<div id="batchValue">${content}</div>`,
+    `<button class="btn" id="cancelBatch">取消</button>
+     <button class="btn ${op==="delete"?"danger":"primary"}" id="confirmBatch">${op==="delete"?"删除 "+items.length+" 项":"确定"}</button>`);
   document.getElementById("cancelBatch").onclick = closeModal;
-  submit.onclick = () => {
-    const op = type.value;
-    let value = root.querySelector("select")?.value;
-    if (value==="") return alert("请选择目标值");
-    if (op==="status") value = Number(value);
-    if (op==="add" || op==="remove") {
-      value = [...root.querySelectorAll("input:checked")].map(x=>x.value);
-      if (!value.length) return alert("请至少选择一个标签");
-    }
-    if (op==="delete" && !confirm("确定永久删除这 "+items.length+" 条物品记录吗？")) return;
-    applyItems(items,op,value);
+  document.getElementById("confirmBatch").onclick = () => {
+    const values = [...document.querySelectorAll("#batchValue input:checked")].map(x=>x.value);
+    if (op==="delete") {
+      if (!confirm("确定永久删除这 "+items.length+" 条物品记录吗？")) return;
+    } else if (!values.length) return alert("请至少选择一项");
+    applyItems(items,op,op==="status"?Number(values[0]):op==="categoryId"?values[0]:values);
   };
 }
 
@@ -2400,15 +2501,21 @@ function bindPageEvents() {
   if (state.page==="system") bindListControls();
   function bindListControls(){
     const select=document.querySelector(".item-sort");
-    if(select) select.onchange=()=>{
-      state.sort=select.value;
-      if(state.page==="system") refreshSystemPage();
-      else {
-        document.getElementById("overviewBody").innerHTML=renderOverviewBody();
-        bindOverviewActions();
-      }
-      document.querySelector(".item-sort")?.focus({preventScroll:true});
-      queueViewSave();
+    if(select) select.onclick=()=>{
+      const [field,direction] = state.sort.split("-");
+      popup(select,[
+        {title:"排序依据",current:field,entries:[["updatedAt","更新时间"],["createdAt","创建时间"],["name","物品名称"],["quantity","物品数量"]]},
+        {title:"排序方式",current:direction,entries:[["asc","升序"],["desc","降序"]]}
+      ],value=>{
+        state.sort = ["asc","desc"].includes(value) ? field+"-"+value : value+"-"+direction;
+        if(state.page==="system") refreshSystemPage();
+        else {
+          document.getElementById("overviewBody").innerHTML=renderOverviewBody();
+          bindOverviewActions();
+        }
+        document.querySelector(".item-sort")?.focus({preventScroll:true});
+        queueViewSave();
+      });
     };
     document.querySelectorAll("[data-stat]").forEach(btn=>{
       btn.onclick=()=>{
@@ -2910,7 +3017,8 @@ function openItemModal(defaultSystemId = null, defaultCategoryId = null, itemId 
             ${field("所属系统", systemSelect, true)}
             ${field("所属分类", categorySelect, true)}
             ${field("数量", `<input class="form-control" id="itemQuantity" type="number" min="1" step="1" value="${copyId ? 1 : item?.quantity ?? 1}">`, true)}
-            ${field("状态", `<select class="form-control" id="itemStatus">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${Number(item?.status ?? 0) === Number(k) ? "selected" : ""}>${v.name}</option>`).join("")}</select>`)}
+            ${field("状态", `<input type="hidden" id="itemStatus" value="${Number(item?.status ?? 0)}">
+              <button type="button" class="form-control" aria-haspopup="menu" aria-expanded="false" id="itemStatusButton">${STATUS[item?.status]?.name || STATUS[0].name} ▾</button>`)}
           </div>
         </div>
         <div class="form-section">
@@ -2941,6 +3049,12 @@ function openItemModal(defaultSystemId = null, defaultCategoryId = null, itemId 
     true
   );
 
+  const statusInput = document.getElementById("itemStatus");
+  const statusButton = document.getElementById("itemStatusButton");
+  statusButton.onclick = () => statusPopup(statusButton,statusInput.value,value=>{
+    statusInput.value = value;
+    statusButton.textContent = STATUS[value].name+" ▾";
+  });
   const avatarEl = document.getElementById("itemAvatar");
   // 允许正常输入/粘贴/输入法组合；离开输入框时再截取首个字符，保存时也会再次规范化。
   avatarEl.addEventListener("blur", () => {
@@ -3463,16 +3577,6 @@ function renderItemDetail(item) {
         x => x.id === item.categoryId
     );
 
-    const statusNames = {
-        0: "默认",
-        1: "待添置",
-        2: "待丢弃",
-        3: "待更换",
-        4: "闲置"
-    };
-
-    // 状态 HTML
-
     // 标签
     const itemTagRelations = db.itemTags.filter(
         x => x.itemId === item.id
@@ -3562,7 +3666,7 @@ function renderItemDetail(item) {
 
                 ${renderInfoItem(
                     "当前状态",
-                    statusNames[item.status] || "未知"
+                    STATUS[item.status]?.name || "未知"
                 )}
 
             </div>
@@ -3790,7 +3894,7 @@ document.addEventListener("keydown", function(event) {
             document.querySelector(window.matchMedia("(max-width:720px)").matches ? "#mobileMenuBtn" : "#aboutWuji")?.focus();
             return;
         }
-        if (document.querySelector("#qty, #batchType")) return closeModal();
+        if (document.querySelector("#qty, #batchValue")) return closeModal();
         const menu = document.querySelector(".system-actions-menu[open],.tag-filter-menu[open]");
         if (menu) {
             menu.open = false;
