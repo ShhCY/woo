@@ -174,21 +174,41 @@ button { cursor: pointer; }
 }
 .panel-title { font-size: 15px; font-weight: 650; }
 .panel-body { padding: 18px 20px; }
+.system-grid-wrap { container: systems / inline-size; }
 .system-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 12px;
+  display:grid;
+  grid-template-columns:repeat(var(--columns,2),minmax(0,1fr));
+  grid-auto-rows:1fr;
+  gap:12px;
 }
+@container systems (min-width:410px) { .system-grid { --columns:3; } }
+@container systems (min-width:635px) { .system-grid { --columns:4; } }
+@container systems (min-width:890px) { .system-grid { --columns:5; } }
+@container systems (min-width:1160px) { .system-grid { --columns:6; } }
+@media (pointer:coarse) and (orientation:portrait) and (min-width:721px),
+       (pointer:coarse) and (orientation:landscape) and (max-height:500px) {
+  @container systems (min-width:410px) { .system-grid { --columns:3; } }
+}
+@media (pointer:coarse) and (orientation:landscape) and (min-height:501px) {
+  @container systems (min-width:635px) { .system-grid { --columns:4; } }
+}
+.system-grid .empty { grid-column:1/-1; }
 .system-card {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 16px;
-  cursor: pointer;
-  transition: .15s;
+  display:grid;
+  align-content:center;
+  gap:8px;
+  min-width:0;
+  text-align:left;
+  color:inherit;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:16px;
+  transition:background .15s,border-color .15s;
 }
-.system-card:hover { border-color: #b8c5fa; background: #fafbff; }
-.system-card-name { font-weight: 600; margin-bottom: 8px; }
-.system-card-count { color: var(--muted); font-size: 12px; }
+.system-card:hover,.system-card:focus-visible { border-color:#b8c5fa; background:#fafbff; }
+.system-card-name { font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.system-card-count { color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
 .recent-list { display: flex; flex-direction: column; }
 .recent-row {
   display: flex;
@@ -803,12 +823,6 @@ textarea.form-control { resize: vertical; min-height: 75px; }
     }
 }
 
-/* 系统卡片操作 */
-.system-card-header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-.system-card-name { min-width:0; overflow-wrap:anywhere; margin-bottom:0; }
-.system-card-actions { display:flex; gap:5px; opacity:0; pointer-events:none; transition:opacity .15s ease; }
-.system-card:hover .system-card-actions, .system-card:focus-within .system-card-actions { opacity:1; pointer-events:auto; }
-.system-card-description { margin-top:8px; color:var(--muted); font-size:12px; line-height:1.5; }
 
 /* 详情弹窗删除按钮 */
 .detail-btn-danger { height:36px; padding:0 16px; border:1px solid #f1d5d5; border-radius:8px; background:#fff; color:var(--red); font-size:13px; font-weight:500; cursor:pointer; }
@@ -843,10 +857,7 @@ textarea.form-control { resize: vertical; min-height: 75px; }
   .stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
   .stat-card { padding:14px; }
   .stat-value { font-size:23px; }
-  .system-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .system-card { min-width:0; padding:13px; }
-  .system-card-actions { opacity:1; pointer-events:auto; }
-  .system-card-actions .btn { padding:5px 7px; font-size:11px; }
   .toolbar { align-items:stretch; }
   .toolbar .field, .toolbar select, .toolbar .search { width:100%; max-width:none; }
   .item-cards { grid-template-columns:1fr; padding:12px; }
@@ -868,7 +879,6 @@ textarea.form-control { resize: vertical; min-height: 75px; }
   .detail-btn, .detail-btn-danger { padding:0 11px; }
 }
 @media (max-width:380px) {
-  .system-grid { grid-template-columns:1fr; }
   .detail-item-main { flex-direction:column; }
   .item-detail-footer { gap:6px; }
 }
@@ -911,6 +921,7 @@ textarea.form-control { resize: vertical; min-height: 75px; }
 .modal.about-card { width:min(420px,100%); }
 .about-brand { display:flex; gap:14px; align-items:center; }
 .about-brand strong { display:block; font-size:21px; margin-bottom:4px; }
+.app-version { font-size:13px; font-weight:400; }
 .about-card p { line-height:1.8; margin:18px 0 0; }
 .about-card .btn { width:100%; }
 .sidebar { display:flex; flex-direction:column; overflow:hidden; height:100dvh; }
@@ -956,9 +967,6 @@ textarea.form-control { resize: vertical; min-height: 75px; }
 .category-tree-row .category-tree-filter { flex:1; width:auto; }
 .category-tree-children { display:flex; flex-direction:column; gap:5px; }
 .category-tree-children[hidden] { display:none; }
-@media (hover:none) {
-  .system-card-actions { opacity:1; pointer-events:auto; }
-}
 .emoji-avatar,.detail-item-icon,#itemAvatar {
   font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",emoji,sans-serif;
   font-variant-emoji:emoji;
@@ -976,14 +984,7 @@ button.stat-card { text-align:left; color:inherit; min-width:0; transition:borde
 .recent-main,.recent-name,.recent-meta { display:block; overflow-wrap:anywhere; }
 .recent-end { display:grid; justify-items:end; gap:4px; font-size:12px; flex:none; }
 .list-link { border:0; padding:5px 0; background:none; color:var(--primary); font-size:13px; }
-.card-more { display:none; }
 @media(max-width:720px) {
-  .system-card-actions { display:none; }
-  .card-more { display:block; position:relative; flex:none; }
-  .card-more summary { list-style:none; padding:8px; margin:-4px; color:var(--muted); font-size:13px; }
-  .card-more summary::-webkit-details-marker { display:none; }
-  .card-more > div { position:absolute; right:0; top:calc(100% + 5px); z-index:32; width:112px; padding:5px; border-radius:10px; border:1px solid var(--line); background:white; box-shadow:0 5px 18px #1924401a; }
-  .card-more button { padding:12px; }
   .recent-list { padding:10px 14px; }
   .recent-row { gap:8px; }
 }
@@ -1084,7 +1085,7 @@ document.getElementById("aboutWuji").onclick = () => {
   openModal("关于物迹", `
     <div class="about-brand">
       <img src="${document.querySelector('.brand-logo').src}" width="54" height="54" alt="">
-      <div><strong>物迹 <small class="muted">v1.0.1</small></strong><span class="muted">作者 · ShhCY</span></div>
+      <div><strong>物迹 <small class="muted app-version">v1.0.2</small></strong><span class="muted">作者 · ShhCY</span></div>
     </div>
     <p>按系统和分类整理个人物品，用标签和自定义属性记录细节，随时查看哪些物品需要添置、更换或丢弃，哪些仍在闲置。</p>
     <p>支持离线使用、JSON 备份和 Supabase 多设备同步。</p>`,
@@ -1500,27 +1501,13 @@ function renderHome() {
         <div class="panel-title">物品系统</div>
         <span class="muted" style="font-size:12px">${systems.length} 个系统</span>
       </div>
-      <div class="panel-body">
+      <div class="panel-body system-grid-wrap">
         <div class="system-grid">
           ${systems.map(system => `
-            <div class="system-card" data-open-system="${system.id}">
-              <div class="system-card-header">
-                <div class="system-card-name">${escapeHTML(system.name)}</div>
-                <details class="card-more">
-                  <summary aria-label="${escapeHTML(system.name)}的更多操作">更多</summary>
-                  <div>
-                    <button class="system-menu-action" data-edit-system="${system.id}">编辑</button>
-                    <button class="system-menu-action danger" data-delete-system="${system.id}">删除</button>
-                  </div>
-                </details>
-                <div class="system-card-actions">
-                  <button class="btn small" data-edit-system="${system.id}">编辑</button>
-                  <button class="btn small danger" data-delete-system="${system.id}">删除</button>
-                </div>
-              </div>
-              <div class="system-card-count">${itemCount(system.id)} 条物品记录</div>
-              ${system.description ? `<div class="system-card-description">${escapeHTML(system.description)}</div>` : ""}
-            </div>
+            <button type="button" class="system-card" data-open-system="${escapeHTML(system.id)}" title="${escapeHTML(system.name)}">
+              <span class="system-card-name">${escapeHTML(system.name)}</span>
+              <span class="system-card-count">${itemCount(system.id)} 条物品记录</span>
+            </button>
           `).join("") || `<div class="empty">还没有物品系统</div>`}
         </div>
       </div>
@@ -2086,9 +2073,6 @@ function bindPageEvents() {
       document.getElementById("itemListRoot")?.closest(".panel")?.scrollIntoView({block:"start"});
     };
   });
-  document.querySelectorAll(".card-more").forEach(menu=>{
-    menu.onclick=event=>event.stopPropagation();
-  });
   on("homeAddBtn", "click", () => openItemModal());
   on("addItemBtn", "click", () => openItemModal(state.systemId, state.categoryId));
   on("addSystemBtn", "click", () => openSystemModal());
@@ -2103,18 +2087,6 @@ function bindPageEvents() {
   on("editCurrentSystemBtn", "click", () => openSystemModal(state.systemId));
   on("deleteCurrentSystemBtn", "click", () => deleteSystem(state.systemId));
 
-  document.querySelectorAll("[data-edit-system]").forEach(el => {
-    el.onclick = event => {
-      event.stopPropagation();
-      openSystemModal(el.dataset.editSystem);
-    };
-  });
-  document.querySelectorAll("[data-delete-system]").forEach(el => {
-    el.onclick = event => {
-      event.stopPropagation();
-      deleteSystem(el.dataset.deleteSystem);
-    };
-  });
   on("manageCategoriesBtn", "click", () => openCategoryManager(state.systemId));
   on("categoryTreeModeToggle", "change", event => {
     state.categoryTreeMode = event.target.checked;
@@ -2235,15 +2207,13 @@ function bindItemSelectionEvents() {
     el.onclick = () => openItemDetail(el.dataset.selectItem);
   });
 }
-// 在编辑或删除对话框打开前收起菜单，外部点击仍交给原控件处理。
+// 先关闭外部菜单，再让点击事件继续触发目标控件。
 document.addEventListener("click", event => {
-  document.querySelectorAll(".card-more[open]").forEach(details=>{
-    if (!details.contains(event.target) || event.target.closest("button")) details.open=false;
+  document.querySelectorAll(".system-actions-menu[open], .tag-filter-menu[open]").forEach(menu => {
+    if (!menu.contains(event.target) || event.target.closest(".system-menu-action")) {
+      menu.open = false;
+    }
   });
-  const menu = document.querySelector(".system-actions-menu[open]");
-  if (menu && (!menu.contains(event.target) || event.target.closest(".system-menu-action"))) {
-    menu.open = false;
-  }
 }, true);
 
 function closeMobileSidebar() {
@@ -3418,7 +3388,7 @@ document.addEventListener("keydown", function(event) {
             document.querySelector(window.matchMedia("(max-width:720px)").matches ? "#mobileMenuBtn" : "#aboutWuji")?.focus();
             return;
         }
-        const menu = document.querySelector(".system-actions-menu[open],.card-more[open]");
+        const menu = document.querySelector(".system-actions-menu[open],.tag-filter-menu[open]");
         if (menu) {
             menu.open = false;
             menu.querySelector("summary").focus();
