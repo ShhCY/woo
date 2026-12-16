@@ -967,18 +967,38 @@ textarea.form-control { resize: vertical; min-height: 75px; }
 .sync-sql {background:#1f2937;color:#f1f5f9;padding:14px;border-radius:8px;font:12px/1.7 monospace;overflow:auto;max-width:100%;margin:0;user-select:text}
 .sync-copy {font-size:12px;padding:6px 10px;white-space:nowrap}
 .sync-status {overflow-wrap:anywhere}
+button.stat-card { text-align:left; color:inherit; min-width:0; transition:border-color .15s,background .15s; }
+.stat-card span { display:block; overflow-wrap:anywhere; }
+.stat-card:hover,.stat-card[aria-pressed="true"] { border-color:var(--primary); background:var(--primary-light); }
+.recent-row { width:100%; background:transparent; color:inherit; text-align:left; border:0; border-bottom:1px solid var(--line); }
+.recent-row:hover .recent-name { color:var(--primary); }
+.recent-row .status { font-weight:400; }
+.recent-main,.recent-name,.recent-meta { display:block; overflow-wrap:anywhere; }
+.recent-end { display:grid; justify-items:end; gap:4px; font-size:12px; flex:none; }
+.list-link { border:0; padding:5px 0; background:none; color:var(--primary); font-size:13px; }
+.card-more { display:none; }
+@media(max-width:720px) {
+  .system-card-actions { display:none; }
+  .card-more { display:block; position:relative; flex:none; }
+  .card-more summary { list-style:none; padding:8px; margin:-4px; color:var(--muted); font-size:13px; }
+  .card-more summary::-webkit-details-marker { display:none; }
+  .card-more > div { position:absolute; right:0; top:calc(100% + 5px); z-index:32; width:112px; padding:5px; border-radius:10px; border:1px solid var(--line); background:white; box-shadow:0 5px 18px #1924401a; }
+  .card-more button { padding:12px; }
+  .recent-list { padding:10px 14px; }
+  .recent-row { gap:8px; }
+}
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-scroll">
-      <a class="brand" href="#home" aria-label="物迹首页" onclick="closeMobileSidebar();navigate('home');return false;">
+      <a class="brand" href="#home" aria-label="物迹总览" onclick="closeMobileSidebar();navigate('home');return false;">
         <img class="brand-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%224%204%2088%2088%22%20role%3D%22img%22%20aria-labelledby%3D%22title%22%3E%0A%20%20%3Ctitle%20id%3D%22title%22%3E%E7%89%A9%E8%BF%B9%3C%2Ftitle%3E%0A%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235577f2%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233454d1%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2225%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M25%2034.5%2048%2023l23%2011.5v28L48%2074%2025%2062.5z%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M25%2034.5%2048%2046l23-11.5M48%2046v28%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2270%22%20cy%3D%2270%22%20r%3D%228%22%20fill%3D%22%23b9f2d0%22%20stroke%3D%22%233454d1%22%20stroke-width%3D%223%22%2F%3E%0A%3C%2Fsvg%3E%0A" alt="物迹 Logo">
         <span class="brand-text">物迹</span>
       </a>
       <button class="nav-item active" data-page="home">
-        <span>首页</span>
+        <span>总览</span>
       </button>
       <div class="nav-label system-nav-label">系统</div>
       <div id="systemNav" class="system-nav"></div>
@@ -1064,7 +1084,7 @@ document.getElementById("aboutWuji").onclick = () => {
   openModal("关于物迹", `
     <div class="about-brand">
       <img src="${document.querySelector('.brand-logo').src}" width="54" height="54" alt="">
-      <div><strong>物迹</strong><span class="muted">作者 · ShhCY</span></div>
+      <div><strong>物迹 <small class="muted">v1.0.1</small></strong><span class="muted">作者 · ShhCY</span></div>
     </div>
     <p>按系统和分类整理个人物品，用标签和自定义属性记录细节，随时查看哪些物品需要添置、更换或丢弃，哪些仍在闲置。</p>
     <p>支持离线使用、JSON 备份和 Supabase 多设备同步。</p>`,
@@ -1338,6 +1358,7 @@ function categoryOptions(systemId, selectedId = "") {
 
 const state = {
   page: "home",
+  overviewList: "",
   systemId: null,
   categoryId: null,
   keyword: "",
@@ -1352,6 +1373,7 @@ const state = {
 };
 
 function navigate(page, systemId = null) {
+  state.overviewList = "";
   state.page = page;
   state.systemId = systemId;
   state.categoryId = null;
@@ -1422,47 +1444,57 @@ function renderPageHeader(title, action = "") {
   `;
 }
 function renderStats(systemId = null) {
-  return `
-    <div class="stats">
-      <div class="stat-card">
-        <div class="stat-label">物品记录数</div>
-        <div class="stat-value">${itemCount(systemId)}</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">物品总数量</div>
-        <div class="stat-value">${totalQuantity(systemId)}</div>
-      </div>
-      <div class="stat-card green">
-        <div class="stat-label">待添置</div>
-        <div class="stat-value">${statusCount(1, systemId)}</div>
-      </div>
-      <div class="stat-card red">
-        <div class="stat-label">待丢弃</div>
-        <div class="stat-value">${statusCount(2, systemId)}</div>
-      </div>
-      <div class="stat-card cyan">
-        <div class="stat-label">待更换</div>
-        <div class="stat-value">${statusCount(3, systemId)}</div>
-      </div>
-      <div class="stat-card yellow">
-        <div class="stat-label">闲置</div>
-        <div class="stat-value">${statusCount(4, systemId)}</div>
-      </div>
+  const cards = [
+    ["all", "物品记录数", itemCount(systemId), ""],
+    ["quantity", "物品总数量", totalQuantity(systemId), ""],
+    ...["green","red","cyan","yellow"].map((color,i) =>
+      [String(i+1), STATUS[i+1].name, statusCount(i+1,systemId), color])
+  ];
+  const active = systemId ? state.status : state.overviewList;
+  return `<div class="stats">${cards.map(([key,label,value,color]) => `
+    <button type="button" class="stat-card ${color}" data-stat="${key}" aria-pressed="${key===active}">
+      <span class="stat-label">${label}</span>
+      <span class="stat-value">${value}</span>
+    </button>`).join("")}</div>`;
+}
+
+const OVERVIEW_LIMIT = 6;
+function overviewPanel(key,items,expanded=false) {
+  const title = {all:"全部物品",quantity:"物品数量明细",recent:"最近更新",pending:"待办事项"}[key] || STATUS[key]?.name;
+  const rows = expanded ? items : items.slice(0,OVERVIEW_LIMIT);
+  const action = expanded ? '<button class="list-link" id="backToOverview">返回总览</button>' :
+    items.length > OVERVIEW_LIMIT ? `<button class="list-link" data-more="${key}" aria-label="查看全部${title}">查看全部</button>` : "";
+  return `<section class="panel" data-overview="${key}">
+    <div class="panel-header">
+      <div class="panel-title">${title} <span class="muted">（${items.length}）</span></div>${action}
     </div>
-  `;
+    <div class="panel-body recent-list">
+      ${rows.map(item=>`
+        <button class="recent-row" type="button" data-open-item="${escapeHTML(item.id)}">
+          <span class="item-avatar emoji-avatar">${escapeHTML(item.avatar || "📦")}</span>
+          <span class="recent-main">
+            <span class="recent-name">${escapeHTML(item.name)}</span>
+            <span class="recent-meta">${escapeHTML(getSystem(item.systemId)?.name || "未知系统")} · ${escapeHTML(getCategoryPath(item.categoryId) || "未分类")}${key==="recent" ? " · "+formatDate(item.updatedAt) : ""}</span>
+          </span>
+          <span class="recent-end">${statusHTML(item.status)}<span class="muted">× ${escapeHTML(String(item.quantity))}</span></span>
+        </button>`).join("") || `<div class="empty">${key==="pending" ? "暂无待办事项" : "暂无符合条件的物品"}</div>`}
+    </div>
+  </section>`;
 }
 
 function renderHome() {
   const systems = db.systems.slice().sort(compareOrder);
-  const recent = db.items.slice()
-    .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
-    .slice(0, 6);
-  const pending = db.items.filter(x => [1, 2, 3].includes(x.status));
-
-  return `
-    ${renderPageHeader("总览",
-      `<button class="btn" id="addSystemBtn">新建系统</button><button class="btn primary" id="homeAddBtn">新增物品</button>`)}
-    ${renderStats()}
+  const recent = db.items.slice().sort((a,b)=>new Date(b.updatedAt)-new Date(a.updatedAt));
+  const pending = recent.filter(x=>[1,2,3].includes(x.status));
+  const key = state.overviewList;
+  const header = `${renderPageHeader("总览",
+    `<button class="btn" id="addSystemBtn">新建系统</button><button class="btn primary" id="homeAddBtn">新增物品</button>`)}
+    ${renderStats()}`;
+  if (key) {
+    const rows = key==="pending" ? pending : STATUS[key] ? recent.filter(x=>x.status===Number(key)) : recent;
+    return header + overviewPanel(key,rows,true);
+  }
+  return `${header}
     <section class="panel">
       <div class="panel-header">
         <div class="panel-title">物品系统</div>
@@ -1474,6 +1506,13 @@ function renderHome() {
             <div class="system-card" data-open-system="${system.id}">
               <div class="system-card-header">
                 <div class="system-card-name">${escapeHTML(system.name)}</div>
+                <details class="card-more">
+                  <summary aria-label="${escapeHTML(system.name)}的更多操作">更多</summary>
+                  <div>
+                    <button class="system-menu-action" data-edit-system="${system.id}">编辑</button>
+                    <button class="system-menu-action danger" data-delete-system="${system.id}">删除</button>
+                  </div>
+                </details>
                 <div class="system-card-actions">
                   <button class="btn small" data-edit-system="${system.id}">编辑</button>
                   <button class="btn small danger" data-delete-system="${system.id}">删除</button>
@@ -1487,36 +1526,8 @@ function renderHome() {
       </div>
     </section>
     <div class="detail-grid">
-      <section class="panel">
-        <div class="panel-header"><div class="panel-title">最近更新</div></div>
-        <div class="panel-body recent-list">
-          ${recent.map(item => `
-            <div class="recent-row" data-open-item="${item.id}">
-              <div class="item-avatar emoji-avatar">${escapeHTML(item.avatar || "📦")}</div>
-              <div class="recent-main">
-                <div class="recent-name">${escapeHTML(item.name)} ${statusHTML(item.status)}</div>
-                <div class="recent-meta">${escapeHTML(getSystem(item.systemId)?.name || "未知系统")} · ${escapeHTML(getCategoryPath(item.categoryId) || "未分类")} · ${formatDate(item.updatedAt)}</div>
-              </div>
-              <div class="muted">× ${item.quantity}</div>
-            </div>
-          `).join("") || `<div class="empty">暂无物品</div>`}
-        </div>
-      </section>
-      <section class="panel">
-        <div class="panel-header"><div class="panel-title">待办事项</div></div>
-        <div class="panel-body recent-list">
-          ${pending.map(item => `
-            <div class="recent-row" data-open-item="${item.id}">
-              <div class="item-avatar emoji-avatar">${escapeHTML(item.avatar || "📦")}</div>
-              <div class="recent-main">
-                <div class="recent-name">${escapeHTML(item.name)}</div>
-                <div class="recent-meta">${escapeHTML(getSystem(item.systemId)?.name || "")}</div>
-              </div>
-              ${statusHTML(item.status)}
-            </div>
-          `).join("") || `<div class="empty">暂无待办事项</div>`}
-        </div>
-      </section>
+      ${overviewPanel("recent",recent)}
+      ${overviewPanel("pending",pending)}
     </div>
   `;
 }
@@ -2051,6 +2062,33 @@ function bindPageEvents() {
     if (el) el.addEventListener(event, handler);
   };
 
+  function showOverviewList(key) {
+    state.overviewList = key;
+    render();
+    const panel = document.querySelector("[data-overview]");
+    if (key && panel) panel.scrollIntoView({block:"start"});
+    else window.scrollTo(0,0);
+  }
+  on("backToOverview","click",()=>showOverviewList(""));
+  document.querySelectorAll("[data-more]").forEach(btn=>{
+    btn.onclick=()=>showOverviewList(btn.dataset.more);
+  });
+  document.querySelectorAll("[data-stat]").forEach(btn=>{
+    btn.onclick=()=>{
+      const key=btn.dataset.stat;
+      if (state.page==="home") return showOverviewList(key);
+      state.status=STATUS[key] ? key : "";
+      state.categoryId=null;
+      state.keyword="";
+      state.tagIds=[];
+      state.tagMatch="OR";
+      refreshSystemPage();
+      document.getElementById("itemListRoot")?.closest(".panel")?.scrollIntoView({block:"start"});
+    };
+  });
+  document.querySelectorAll(".card-more").forEach(menu=>{
+    menu.onclick=event=>event.stopPropagation();
+  });
   on("homeAddBtn", "click", () => openItemModal());
   on("addItemBtn", "click", () => openItemModal(state.systemId, state.categoryId));
   on("addSystemBtn", "click", () => openSystemModal());
@@ -2199,6 +2237,9 @@ function bindItemSelectionEvents() {
 }
 // 在编辑或删除对话框打开前收起菜单，外部点击仍交给原控件处理。
 document.addEventListener("click", event => {
+  document.querySelectorAll(".card-more[open]").forEach(details=>{
+    if (!details.contains(event.target) || event.target.closest("button")) details.open=false;
+  });
   const menu = document.querySelector(".system-actions-menu[open]");
   if (menu && (!menu.contains(event.target) || event.target.closest(".system-menu-action"))) {
     menu.open = false;
@@ -3377,7 +3418,7 @@ document.addEventListener("keydown", function(event) {
             document.querySelector(window.matchMedia("(max-width:720px)").matches ? "#mobileMenuBtn" : "#aboutWuji")?.focus();
             return;
         }
-        const menu = document.querySelector(".system-actions-menu[open]");
+        const menu = document.querySelector(".system-actions-menu[open],.card-more[open]");
         if (menu) {
             menu.open = false;
             menu.querySelector("summary").focus();
