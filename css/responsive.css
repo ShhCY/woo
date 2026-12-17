@@ -353,8 +353,11 @@
     padding: 0 7px;
     font-size: var(--font-md);
   }
+  .batch-bar {
+    gap: 4px;
+  }
   .batch-bar label {
-    width: 100%;
+    margin-right: 0;
   }
   .batch-bar #pickedCount {
     margin-right: auto;
@@ -498,10 +501,7 @@
 .inventory-search button {
   white-space: nowrap;
 }
-.inventory-display .item-sort,
-.inventory-results .btn {
-  border: 0;
-  background: transparent;
+.inventory-display .item-sort {
   width: auto;
 }
 .inventory-results {
@@ -553,6 +553,7 @@
 @media (max-width: 767px) {
   .inventory-tools {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 4px;
     padding-bottom: 0;
   }

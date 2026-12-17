@@ -58,7 +58,7 @@ export function renderSystemPage() {
         <form method="dialog">
           <header><strong id="filterTitle">筛选</strong><button class="btn" value="cancel" aria-label="关闭">×</button></header>
           <fieldset><legend>物品状态</legend><div class="filter-options">
-            ${[["", "全部"], ...statusChoices].map(([id, label]) => `<label class="tag-filter-option"><input type="radio" name="filterStatus" value="${id}" ${id === state.status ? "checked" : ""}>${id ? statusHTML(id) : label}</label>`).join("")}
+            ${[["", "全部"], ...statusChoices].map(([id, label]) => `<label class="tag-filter-option"><input type="radio" name="filterStatus" value="${id}" ${id === state.status ? "checked" : ""}>${id ? statusHTML(id) : `<span class="status status-0">${label}</span>`}</label>`).join("")}
           </div></fieldset>
           <fieldset><legend>标签</legend><div class="checkbox-list">${tagChoices("filterTag", state.tagIds)}</div></fieldset>
           <fieldset><legend>标签匹配</legend><div class="filter-options">

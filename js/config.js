@@ -1,11 +1,11 @@
-export const APP_VERSION = "1.2.10";
+export const APP_VERSION = "1.2.11";
 export const APP_NAME = "物迹";
 export const APP_AUTHOR = "ShhCY";
 export const DATA_VERSION = 1;
 export const STORAGE_KEY = "wuji_inventory_storage_v1";
 
 export const STATUS = {
-  0: { name: "使用中", className: "status-0" },
+  0: { name: "使用", className: "status-0" },
   1: { name: "待添置", className: "status-1" },
   2: { name: "待丢弃", className: "status-2" },
   3: { name: "待更换", className: "status-3" },
