@@ -47,6 +47,7 @@ export function bindMobileNavigation() {
       mobileMenuBtn.setAttribute("aria-expanded", "true");
       document.getElementById("sidebar")?.classList.add("mobile-open");
       document.getElementById("mobileSidebarBackdrop")?.classList.add("active");
+      document.querySelector("#sidebar .nav-item.active, #sidebar .nav-item")?.focus({ preventScroll: true });
     };
   const mobileBackdrop = document.getElementById("mobileSidebarBackdrop");
   if (mobileBackdrop) mobileBackdrop.onclick = closeMobileSidebar;

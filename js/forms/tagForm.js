@@ -1,3 +1,4 @@
+import { ask, reportError } from "../components/feedback.js";
 import { field } from "../components/fields.js";
 import { closeModal, openModal } from "../components/modal.js";
 import { showToast } from "../components/toast.js";
@@ -17,7 +18,10 @@ export function openTagModal(tagId = null, callback = null) {
 
   const restoreParentModal = () => {
     root.innerHTML = "";
-    if (parentModal) root.appendChild(parentModal);
+    if (parentModal) {
+      root.appendChild(parentModal);
+      parentModal.querySelector("#createTagFromItem")?.focus({ preventScroll: true });
+    }
   };
 
   openModal(
@@ -37,15 +41,14 @@ export function openTagModal(tagId = null, callback = null) {
     else closeModal();
   };
   document.getElementById("modalCloseBtn").onclick = closeTagDialog;
-  document.getElementById("modalBackdrop").addEventListener("click", (event) => {
-    if (event.target.id === "modalBackdrop") closeTagDialog();
-  });
+
   document.getElementById("cancelModal").onclick = closeTagDialog;
   document.getElementById("saveTagBtn").onclick = () => {
     const name = document.getElementById("tagName").value.trim();
     const color = document.getElementById("tagColor").value;
-    if (!name) return alert("请输入标签名称");
-    if (db.tagDefinitions.some((x) => x.name === name && x.id !== tagId)) return alert("标签名称不能重复");
+    if (!name) return reportError("请输入标签名称", "tagName");
+    if (db.tagDefinitions.some((x) => x.name === name && x.id !== tagId))
+      return reportError("标签名称不能重复", "tagName");
     saveTag(tagId, name, color);
     closeTagDialog();
     if (callback) callback();
@@ -54,9 +57,10 @@ export function openTagModal(tagId = null, callback = null) {
   };
 }
 
-export function deleteTag(tagId) {
+export async function deleteTag(tagId) {
   const tag = getTag(tagId);
-  if (!tag || !confirm(`确定删除标签“${tag.name}”吗？删除后只解除标签关联，不删除物品。`)) return;
+  if (!tag || !(await ask(`确定删除标签「${tag.name}」吗？删除后只解除标签关联，不删除物品。`, "删除", true)))
+    return;
   removeTag(tagId);
   render();
   showToast("标签已删除");

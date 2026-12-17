@@ -1,3 +1,4 @@
+import { reportError } from "../components/feedback.js";
 import { categoryOptions } from "../components/categoryTree.js";
 import { field } from "../components/fields.js";
 import { closeModal, openModal } from "../components/modal.js";
@@ -80,7 +81,7 @@ export function openItemModal(
           <div class="checkbox-list" id="itemTagList">
             ${tagChoices("itemTag", selectedTags)}
           </div>
-          <button type="button" class="btn small" id="createTagFromItem" style="margin-top:10px">＋ 创建标签</button>
+          <button type="button" class="btn small" id="createTagFromItem" style="margin-top:10px">新建标签</button>
         </div>
         <div class="form-section">
           <div class="form-section-title">自定义属性</div>
@@ -94,7 +95,7 @@ export function openItemModal(
         </div>
       </form>
     `,
-    `<button class="btn" id="cancelModal">取消</button><button class="btn primary" id="saveItemBtn">保存物品</button>`,
+    `<button class="btn" id="cancelModal">取消</button><button class="btn primary" id="saveItemBtn">保存</button>`,
     true,
   );
 
@@ -191,21 +192,29 @@ export function openItemModal(
     const categoryId = categoryEl.value;
     const quantity = Number(document.getElementById("itemQuantity").value);
     const status = Number(document.getElementById("itemStatus").value);
-    if (!name) return alert("请输入物品名称");
-    if (!systemId) return alert("请选择所属系统");
-    if (!categoryId) return alert("请选择所属分类");
-    if (!Number.isInteger(quantity) || quantity < 1) return alert("数量必须为大于 0 的整数");
+    if (!name) return reportError("请输入物品名称", "itemName");
+    if (!systemId) return reportError("请选择所属系统", "itemSystem");
+    if (!categoryId) return reportError("请选择所属分类", "itemCategory");
+    if (!Number.isInteger(quantity) || quantity < 1)
+      return reportError("数量必须为大于 0 的整数", "itemQuantity");
 
     const attributes = getApplicableAttributes(systemId, categoryId);
     const values = collectAttributeInputs();
     for (const attr of attributes) {
       const value = values[attr.id];
       if (attr.required && (value === "" || value === undefined || value === null)) {
-        return alert(`请填写必填属性：${attr.name}`);
+        return reportError(
+          `请填写必填属性：${attr.name}`,
+          document.querySelector(`[data-attr="${CSS.escape(attr.id)}"]`),
+        );
       }
       if (value !== "" && value !== undefined && value !== null) {
         const error = validateAttributeValue(attr, value);
-        if (error) return alert(`${attr.name}：${error}`);
+        if (error)
+          return reportError(
+            `${attr.name}：${error}`,
+            document.querySelector(`[data-attr="${CSS.escape(attr.id)}"]`),
+          );
       }
     }
 

@@ -22,3 +22,62 @@ button {
 .muted {
   color: var(--muted);
 }
+
+/* 触屏和高对比模式保留系统滚动条。 */
+html {
+  scrollbar-gutter: stable;
+}
+html:has(.modal-backdrop, .item-detail-overlay.active, dialog[open], .sidebar.mobile-open) {
+  overflow: hidden;
+}
+.modal-body,
+.item-detail-body,
+.choice-popup,
+.tag-filter-popover,
+.sync-sql {
+  overscroll-behavior: contain;
+}
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  :root {
+    --thumb: #c8cfd9;
+    --thumb-hover: #9ca6b5;
+    --thumb-down: #7d8899;
+  }
+  .sync-sql {
+    --thumb: #ffffff70;
+    --thumb-hover: #ffffff99;
+    --thumb-down: #ffffffbc;
+  }
+  @supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    html::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-button {
+      display: none;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--thumb);
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--thumb-hover);
+    }
+    ::-webkit-scrollbar-thumb:active {
+      background: var(--thumb-down);
+    }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--thumb) transparent;
+    }
+  }
+}

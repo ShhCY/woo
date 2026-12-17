@@ -1,3 +1,4 @@
+import { reportError } from "./feedback.js";
 import { nextOrder, orderOf } from "../core/model.js";
 
 export function field(label, control, required = false, hint = "") {
@@ -19,6 +20,6 @@ export function validOrder(id) {
   const input = document.getElementById(id);
   if (Number.isSafeInteger(input.valueAsNumber)) return true;
   input.focus();
-  alert("排序值需要填写整数");
+  reportError("排序值需要填写整数", input);
   return false;
 }

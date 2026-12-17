@@ -21,7 +21,7 @@ export function categoryRows(categories, selected, expanded, mode = "pick") {
           ${
             children
               ? `<button type="button" class="category-tree-toggle" data-toggle-category="${id}"
-            aria-expanded="${open}" aria-label="展开或折叠${name}">${open ? "▾" : "▸"}</button>`
+            aria-expanded="${open}" aria-label="展开或折叠${name}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${open ? "M3 5l4 4 4-4" : "M5 3l4 4-4 4"}"/></svg></button>`
               : '<span class="category-tree-toggle-placeholder"></span>'
           }
           <button type="button" class="btn small category-tree-filter" ${target}="${id}" aria-pressed="${selected === c.id}">

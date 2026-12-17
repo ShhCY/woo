@@ -1,3 +1,5 @@
+import { formatDetailDate } from "../utils/date.js";
+import { ask } from "../components/feedback.js";
 import { renderPageHeader } from "../components/pageHeader.js";
 import { showToast } from "../components/toast.js";
 import { db, replaceDB } from "../core/database.js";
@@ -80,7 +82,7 @@ async function checkSupabaseRemote() {
     if (!remote.exists) return setSupabaseStatus("云端尚无物迹数据。可以将当前本地数据首次上传。", "warning");
     const changed = meta.updatedAt && meta.updatedAt !== remote.updatedAt;
     setSupabaseStatus(
-      `云端数据读取成功。\n更新时间：${new Date(remote.updatedAt).toLocaleString("zh-CN")}\n与上次同步相比：${changed ? "云端数据已变化" : meta.updatedAt ? "云端数据未变化" : "尚无同步基线"}`,
+      `云端数据读取成功。\n更新时间：${formatDetailDate(remote.updatedAt)}\n与上次同步相比：${changed ? "云端数据已变化" : meta.updatedAt ? "云端数据未变化" : "尚无同步基线"}`,
       changed ? "warning" : "success",
     );
   } catch (error) {
@@ -93,11 +95,15 @@ async function downloadSupabaseData() {
     const remote = await readSupabaseSnapshot();
     if (!remote.exists) throw new Error("云端没有物迹数据，请先上传本地数据。");
     if (
-      !confirm(
+      !(await ask(
         "下载「" +
           (getSupabaseConfig().data_namespace || "default") +
-          "」将覆盖当前浏览器中的全部物迹数据。建议先导出 JSON 备份。确定继续吗？",
-      )
+          "」（云端版本 " +
+          formatDetailDate(remote.updatedAt) +
+          "）将覆盖当前浏览器中的全部物迹数据。建议先导出 JSON 备份。确定继续吗？",
+        "下载并覆盖",
+        true,
+      ))
     )
       return setSupabaseStatus("已取消下载。", "warning");
     replaceDB(deepClone(remote.data));
@@ -118,34 +124,43 @@ async function uploadSupabaseData() {
     const meta = checkUpload(config, remote);
     if (remote.exists && !meta.updatedAt && JSON.stringify(remote.data) !== JSON.stringify(db)) {
       if (
-        !confirm(
+        !(await ask(
           "命名空间「" +
             (config.data_namespace || "default") +
             "」已存在数据，但本机没有同步基线。上传会覆盖云端数据，建议先下载或备份。仍要继续吗？",
-        )
+          "上传本机数据",
+          true,
+        ))
       )
         return setSupabaseStatus("已取消上传。", "warning");
     }
     if (
       !remote.exists &&
-      !confirm(
+      !(await ask(
         "命名空间「" +
           (config.data_namespace || "default") +
           "」尚无数据。确定将当前本地数据作为初始数据上传吗？",
-      )
+        "上传本机数据",
+        false,
+      ))
     )
       return setSupabaseStatus("已取消首次上传。", "warning");
     if (
       remote.exists &&
       meta.updatedAt &&
-      !confirm("确认用本机数据更新命名空间「" + (config.data_namespace || "default") + "」吗？")
+      !(await ask(
+        "确认用本机数据更新命名空间「" +
+          (config.data_namespace || "default") +
+          "」（当前云端版本 " +
+          formatDetailDate(remote.updatedAt) +
+          "）吗？",
+        "上传本机数据",
+        true,
+      ))
     )
       return setSupabaseStatus("已取消上传。");
     const updatedAt = await writeSnapshot(config, remote);
-    setSupabaseStatus(
-      `本机数据已上传至 Supabase。\n云端更新时间：${new Date(updatedAt).toLocaleString("zh-CN")}`,
-      "success",
-    );
+    setSupabaseStatus(`本机数据已上传至 Supabase。\n云端更新时间：${formatDetailDate(updatedAt)}`, "success");
     showToast("云端数据上传成功");
   } catch (error) {
     setSupabaseStatus("上传失败：" + error.message, "error");
@@ -162,12 +177,12 @@ export function renderSyncPage() {
       <div class="panel-body">
         <p class="muted" style="margin-top:0;line-height:1.7">所有设备填写相同的 Project URL 和 Publishable Key，使用相同命名空间同步同一份数据。不同命名空间的云端数据互不影响。</p>
         <div class="sync-grid">
-          <div class="sync-field full"><label for="supabaseUrl">Project URL</label><input id="supabaseUrl" type="url" placeholder="https://xxxx.supabase.co" value="${escapeHTML(config.url || "")}"></div>
-          <div class="sync-field full"><label for="supabaseKey">Publishable key / anon key</label><input id="supabaseKey" type="password" autocomplete="off" placeholder="sb_publishable_... 或 anon key" value="${escapeHTML(config.key || "")}"></div>
-          <div class="sync-field full"><label for="supabaseNamespace">数据命名空间（可选，同一项目内区分多份数据）</label><input id="supabaseNamespace" maxlength="128" placeholder="default" value="${escapeHTML(config.data_namespace || "default")}"></div>
+          <div class="sync-field full"><label for="supabaseUrl">Project URL</label><input class="form-control" id="supabaseUrl" type="url" placeholder="https://xxxx.supabase.co" value="${escapeHTML(config.url || "")}"></div>
+          <div class="sync-field full"><label for="supabaseKey">Publishable key / anon key</label><input class="form-control" id="supabaseKey" type="password" autocomplete="off" placeholder="sb_publishable_... 或 anon key" value="${escapeHTML(config.key || "")}"></div>
+          <div class="sync-field full"><label for="supabaseNamespace">数据命名空间（可选，同一项目内区分多份数据）</label><input class="form-control" id="supabaseNamespace" maxlength="128" placeholder="default" value="${escapeHTML(config.data_namespace || "default")}"></div>
         </div>
         <div class="sync-actions" style="margin-top:12px"><button class="btn primary" id="saveSupabaseConfigBtn">保存并连接</button></div>
-        <div class="sync-status ${supabaseStatusType}" id="supabaseSyncStatus" style="margin-top:13px">${escapeHTML(supabaseStatusMessage)}</div>
+        <div class="sync-status ${supabaseStatusType}" role="status" id="supabaseSyncStatus" style="margin-top:13px">${escapeHTML(supabaseStatusMessage)}</div>
         <div class="sync-actions" style="margin-top:14px">
           <button class="btn" id="checkSupabaseBtn" ${configured ? "" : "disabled"}>检查云端版本</button>
           <button class="btn" id="downloadSupabaseBtn" ${configured ? "" : "disabled"}>下载云端数据</button>
@@ -209,17 +224,23 @@ export function bindSyncPage() {
       setSupabaseStatus("请先保存并连接。切换命名空间不会自动替换本机数据。");
     });
   const visibleTarget = targetOf(getSupabaseConfig());
-  const runSync = (task) => async () => {
+  const runSync = (task) => async (event) => {
+    const button = event.currentTarget;
     if (task !== configureSupabase && visibleTarget !== targetOf(getSupabaseConfig()))
       return setSupabaseStatus("其他窗口已切换同步目标，请刷新页面。", "warning");
     const controls = [...fields, ...actions, "saveSupabaseConfigBtn"].map((id) =>
       document.getElementById(id),
     );
+    const original = button.textContent;
+    button.textContent = "处理中…";
+    button.setAttribute("aria-busy", "true");
     const previous = controls.map((el) => el.disabled);
     controls.forEach((el) => (el.disabled = true));
     try {
       await task();
     } finally {
+      button.textContent = original;
+      button.removeAttribute("aria-busy");
       controls.forEach((el, i) => (el.disabled = previous[i]));
     }
   };

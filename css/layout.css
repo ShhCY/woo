@@ -24,7 +24,7 @@
 .brand-icon {
   width: 30px;
   height: 30px;
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   background: var(--primary);
   color: white;
   display: grid;
@@ -32,7 +32,7 @@
 }
 .nav-label {
   color: #9aa1ab;
-  font-size: 11px;
+  font-size: var(--font-sm);
   letter-spacing: 0.08em;
   padding: 17px 10px 7px;
 }
@@ -50,9 +50,7 @@
   margin: 2px 0;
 }
 .nav-item.active {
-  background: var(--primary-light);
   color: var(--primary);
-  font-weight: 600;
 }
 .nav-icon {
   width: 18px;

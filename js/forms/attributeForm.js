@@ -1,3 +1,4 @@
+import { ask, reportError } from "../components/feedback.js";
 import { categoryOptions } from "../components/categoryTree.js";
 import { field, orderField, validOrder } from "../components/fields.js";
 import { closeModal, openModal } from "../components/modal.js";
@@ -91,7 +92,7 @@ export function openAttributeModal(attributeId = null) {
   };
 
   document.getElementById("cancelModal").onclick = closeModal;
-  document.getElementById("saveAttributeBtn").onclick = () => {
+  document.getElementById("saveAttributeBtn").onclick = async () => {
     if (!validOrder("attrSort")) return;
     const name = document.getElementById("attrName").value.trim();
     const dataType = typeEl.value;
@@ -102,12 +103,13 @@ export function openAttributeModal(attributeId = null) {
       .value.split("\n")
       .map((x) => x.trim())
       .filter(Boolean);
-    if (!name) return alert("请输入属性名称");
-    if (categoryId && !systemId) return alert("选择分类范围时，必须同时指定系统");
-    if (categoryId && getCategory(categoryId)?.systemId !== systemId) return alert("分类必须属于所选系统");
+    if (!name) return reportError("请输入属性名称", "attrName");
+    if (categoryId && !systemId) return reportError("选择分类范围时，必须同时指定系统", "attrSystem");
+    if (categoryId && getCategory(categoryId)?.systemId !== systemId)
+      return reportError("分类必须属于所选系统", "attrCategory");
     if (["SELECT", "MULTI_SELECT"].includes(dataType) && !options.length)
-      return alert("请至少设置一个枚举选项");
-    if (new Set(options).size !== options.length) return alert("枚举选项不能重复");
+      return reportError("请至少设置一个枚举选项", "attrOptions");
+    if (new Set(options).size !== options.length) return reportError("枚举选项不能重复", "attrOptions");
 
     const data = {
       name,
@@ -125,7 +127,7 @@ export function openAttributeModal(attributeId = null) {
       if (
         used &&
         attr.dataType !== dataType &&
-        !confirm("该属性已有物品使用，修改数据类型可能导致已有值不兼容，仍要继续吗？")
+        !(await ask("该属性已有物品使用，修改数据类型可能导致已有值不兼容，仍要继续吗？", "继续修改", false))
       )
         return;
     }
@@ -135,9 +137,10 @@ export function openAttributeModal(attributeId = null) {
     showToast("属性已保存");
   };
 }
-export function deleteAttribute(attributeId) {
+export async function deleteAttribute(attributeId) {
   const attr = getAttribute(attributeId);
-  if (!attr || !confirm(`确定删除属性“${attr.name}”吗？关联的物品属性值也会被删除。`)) return;
+  if (!attr || !(await ask(`确定删除属性「${attr.name}」吗？关联的物品属性值也会被删除。`, "删除", true)))
+    return;
   removeAttribute(attributeId);
   render();
   showToast("属性已删除");

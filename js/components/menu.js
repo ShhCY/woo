@@ -44,6 +44,7 @@ export function popup(anchor, groups, choose, tree = null) {
     }
     menu.append(section);
   }
+  if (!anchor.closest(".modal, .item-detail-modal")) menu.style.zIndex = "200";
   document.body.append(menu);
 
   anchor.setAttribute("aria-expanded", "true");
@@ -84,7 +85,7 @@ document.addEventListener(
 document.addEventListener(
   "keydown",
   (e) => {
-    if (activePopup && e.key === "Escape") {
+    if (activePopup && !e.isComposing && e.key === "Escape") {
       e.stopImmediatePropagation();
       dismissPopup(true);
     }
@@ -115,3 +116,44 @@ document.addEventListener(
   },
   true,
 );
+
+// details 保留浏览器的展开语义，按触发点位置限制浮层，内部只保留一层滚动。
+document.addEventListener(
+  "toggle",
+  (event) => {
+    const details = event.target;
+    if (!details.matches(".tag-filter-menu, .system-actions-menu") || !details.open) return;
+    const anchor = details.querySelector("summary");
+    const panel = anchor.nextElementSibling;
+    const rect = anchor.getBoundingClientRect();
+    const below = innerHeight - rect.bottom - 16;
+    const above = rect.top - 16;
+    const up = below < panel.scrollHeight && above > below;
+    const left = Math.max(
+      8,
+      Math.min(rect.left, document.documentElement.clientWidth - panel.offsetWidth - 8),
+    );
+    Object.assign(panel.style, {
+      left: left - details.getBoundingClientRect().left + "px",
+      right: "auto",
+      transform: "none",
+      top: up ? "auto" : "calc(100% + 6px)",
+      bottom: up ? "calc(100% + 6px)" : "auto",
+      maxHeight: Math.max(0, Math.min(330, up ? above : below)) + "px",
+      overflowY: "auto",
+    });
+    const selected = panel.querySelector("input:checked");
+    if (selected)
+      panel.scrollTop =
+        selected.getBoundingClientRect().top -
+        panel.getBoundingClientRect().top +
+        panel.scrollTop -
+        panel.clientHeight / 2;
+  },
+  true,
+);
+window.addEventListener("resize", () => {
+  document
+    .querySelectorAll(".tag-filter-menu[open],.system-actions-menu[open]")
+    .forEach((menu) => (menu.open = false));
+});

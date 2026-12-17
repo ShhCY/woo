@@ -3,6 +3,7 @@ import { DEFAULT_DB, deepClone } from "./model.js";
 import { validateImportedDB } from "./validation.js";
 import { writeJSON } from "../utils/storage.js";
 
+export let loadWarning = "";
 function loadDB() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -16,7 +17,7 @@ function loadDB() {
     return parsed;
   } catch (error) {
     console.error(error);
-    alert("读取本地数据失败，将使用初始化数据。原数据不会被主动覆盖，请先检查浏览器存储。");
+    loadWarning = "读取本地数据失败，将使用初始化数据。原数据不会被主动覆盖，请先检查浏览器存储。";
     return deepClone(DEFAULT_DB);
   }
 }

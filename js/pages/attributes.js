@@ -16,7 +16,7 @@ export function renderAttributesPage() {
     MULTI_SELECT: "多选",
   };
   return `
-    ${renderPageHeader("属性管理", `<button class="btn primary" id="addAttributeBtn">＋ 新建属性</button>`)}
+    ${renderPageHeader("属性管理", `<button class="btn primary" id="addAttributeBtn">新建属性</button>`)}
     <section class="panel">
       <div class="panel-header"><div class="panel-title">属性定义（${db.attributeDefinitions.length}）</div></div>
       <div class="panel-body management-list">
@@ -46,7 +46,8 @@ export function renderAttributesPage() {
             </div>
           `;
             })
-            .join("") || `<div class="empty">暂无自定义属性</div>`
+            .join("") ||
+          `<div class="empty">暂无自定义属性<button class="btn" data-empty="addAttributeBtn">新建属性</button></div>`
         }
       </div>
     </section>

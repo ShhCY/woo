@@ -33,6 +33,7 @@ export const ASSETS = [
   "js/components/systemPicker.js",
   "js/components/tagPicker.js",
   "js/components/toast.js",
+  "js/components/feedback.js",
   "js/config.js",
   "js/core/database.js",
   "js/core/model.js",

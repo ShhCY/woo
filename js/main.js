@@ -1,3 +1,5 @@
+import { loadWarning } from "./core/database.js";
+import { reportError } from "./components/feedback.js";
 import { closeItemDetail } from "./components/itemDetail.js";
 import { closeModal } from "./components/modal.js";
 import { bindMobileNavigation, closeMobileSidebar, renderSidebar } from "./components/sidebar.js";
@@ -51,7 +53,7 @@ document.addEventListener("keydown", (event) => {
     event.isComposing
   )
     return;
-  if (document.querySelector(".modal,.item-detail-overlay.active")) return;
+  if (document.querySelector("dialog[open],.modal,.item-detail-overlay.active")) return;
   event.preventDefault();
   closeMobileSidebar();
   if (state.page !== "home") navigate("home");
@@ -61,15 +63,17 @@ document.addEventListener("keydown", (event) => {
   input.scrollIntoView({ block: "center" });
 });
 document.addEventListener("keydown", function (event) {
-  if (event.key === "Escape") {
+  if (document.querySelector("dialog[open]")) return;
+  if (event.key === "Escape" && !event.isComposing) {
+    event.preventDefault();
     if (document.querySelector(".about-card, #installDone")) {
       closeModal();
       document
-        .querySelector(window.matchMedia("(max-width:720px)").matches ? "#mobileMenuBtn" : "#aboutWuji")
+        .querySelector(window.matchMedia("(max-width:1023px)").matches ? "#mobileMenuBtn" : "#aboutWuji")
         ?.focus();
       return;
     }
-    if (document.querySelector("#qty, #batchValue")) return closeModal();
+    if (document.getElementById("modalCloseBtn")) return document.getElementById("modalCloseBtn").click();
     const menu = document.querySelector(".system-actions-menu[open],.tag-filter-menu[open]");
     if (menu) {
       menu.open = false;
@@ -89,3 +93,36 @@ const initialScroll = restoreLastPage();
 drawApp();
 window.scrollTo(0, initialScroll);
 registerOffline();
+if (loadWarning) reportError(loadWarning);
+
+document.addEventListener("click", (event) => {
+  const action = event.target.closest("[data-empty]");
+  if (action?.dataset.empty === "backToOverview") {
+    const input = document.getElementById("globalSearch");
+    input.value = "";
+    input.dispatchEvent(new Event("input"));
+    input.focus();
+  } else if (action) document.getElementById(action.dataset.empty)?.click();
+});
+const desktop = matchMedia("(min-width:1024px)");
+desktop.addEventListener("change", () => {
+  if (desktop.matches) closeMobileSidebar();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.defaultPrevented || event.key !== "Tab" || document.querySelector("dialog[open], .choice-popup"))
+    return;
+  const panel =
+    document.querySelector(".modal") ||
+    document.querySelector(".item-detail-overlay.active, .sidebar.mobile-open");
+  if (!panel) return;
+  const controls = [
+    ...panel.querySelectorAll('button,input,select,textarea,summary,a[href],[tabindex="0"]'),
+  ].filter((el) => !el.disabled && el.getClientRects().length);
+  const first = controls[0],
+    last = controls.at(-1);
+  if (!first) return;
+  if (!panel.contains(document.activeElement) || document.activeElement === (event.shiftKey ? first : last)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
+});

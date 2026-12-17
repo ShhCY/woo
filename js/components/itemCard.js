@@ -16,7 +16,7 @@ export function renderItemCard(item) {
           </div>
           <div class="item-card-name" title="${escapeHTML(item.name)}">${escapeHTML(item.name)}</div>
           <div class="item-card-bottom">
-            <span class="item-card-meta" title="${path}">${path}</span>
+            <span class="item-card-meta" title="${path}"><bdi>${path}</bdi></span>
             ${state.selection ? "× " + escapeHTML(item.quantity) : quickFields(item, "quantity")}
           </div>
         </div>

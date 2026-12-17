@@ -2,7 +2,7 @@ import { db } from "../core/database.js";
 import { escapeHTML } from "../utils/format.js";
 
 export function tagHTML(tag) {
-  return `<span class="tag"><i class="tag-dot" style="background:${escapeHTML(tag.color || "#999")}"></i>${escapeHTML(tag.name)}</span>`;
+  return `<span class="tag" title="${escapeHTML(tag.name)}"><i class="tag-dot" style="background:${escapeHTML(tag.color || "#999")}"></i><span class="tag-text">${escapeHTML(tag.name)}</span></span>`;
 }
 export function tagChoices(name, selected = []) {
   return (

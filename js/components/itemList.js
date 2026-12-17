@@ -12,7 +12,12 @@ export function renderItemList(items) {
   return batchBar(items) + renderItemRows(items);
 }
 function renderItemRows(items) {
-  if (!items.length) return `<div class="empty">没有找到符合条件的物品</div>`;
+  if (!items.length) {
+    const filtered = state.keyword || state.status || state.categoryId || state.tagIds.length;
+    return filtered
+      ? '<div class="empty">未找到符合条件的物品<button class="btn" data-empty="clearFiltersBtn">清除筛选</button></div>'
+      : '<div class="empty">暂无物品<button class="btn" data-empty="addItemBtn">新增物品</button></div>';
+  }
 
   if (state.view === "card") {
     return `<div class="item-cards">
@@ -35,13 +40,13 @@ ${items.map(renderItemCard).join("")}
                 <div class="item-name-cell">
                   ${pickBox(item)}
                   <div class="item-avatar emoji-avatar">${escapeHTML(item.avatar || "📦")}</div>
-                  <div><div class="item-name">${escapeHTML(item.name)}</div></div>
+                  <div><div class="item-name" title="${escapeHTML(item.name)}">${escapeHTML(item.name)}</div></div>
                 </div>
               </td>
               <td>${state.selection ? statusHTML(item.status) || "—" : quickFields(item, "status")}</td>
-              <td class="muted">${escapeHTML(getCategoryPath(item.categoryId) || "未分类")}</td>
+              <td class="muted"><span class="path-tail" title="${escapeHTML(getCategoryPath(item.categoryId))}"><bdi>${escapeHTML(getCategoryPath(item.categoryId) || "未分类")}</bdi></span></td>
               <td>${state.selection ? "× " + escapeHTML(item.quantity) : quickFields(item, "quantity")}</td>
-              <td>${getItemTags(item.id).slice(0, 3).map(tagHTML).join("")}</td>
+              <td>${visibleTags(getItemTags(item.id))}</td>
               <td class="muted">${formatDate(item.updatedAt)}</td>
             </tr>
           `,
@@ -57,4 +62,8 @@ export function bindItemSelectionEvents() {
   document.querySelectorAll("[data-select-item]").forEach((el) => {
     bindRow(el, el.dataset.selectItem);
   });
+}
+
+function visibleTags(tags) {
+  return tags.slice(0, 3).map(tagHTML).join("") + (tags.length > 3 ? " +" + (tags.length - 3) : "");
 }

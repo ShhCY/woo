@@ -1,3 +1,4 @@
+import { ask, reportError } from "../components/feedback.js";
 import { renderCategoryTree } from "../components/categoryTree.js";
 import { field, orderField, validOrder } from "../components/fields.js";
 import { closeModal, openModal } from "../components/modal.js";
@@ -131,9 +132,9 @@ function openCategoryModal(systemId, categoryId = null, parentId = null, callbac
     if (!validOrder("categorySort")) return;
     const name = document.getElementById("categoryName").value.trim();
     const newParentId = document.getElementById("categoryParent").value || null;
-    if (!name) return alert("请输入分类名称");
+    if (!name) return reportError("请输入分类名称", "categoryName");
     if (newParentId && blocked.has(newParentId)) {
-      return alert("不能将分类移动到自身或其子分类下");
+      return reportError("不能将分类移动到自身或其子分类下", "categoryParent");
     }
     if (
       db.categories.some(
@@ -141,7 +142,7 @@ function openCategoryModal(systemId, categoryId = null, parentId = null, callbac
           x.systemId === systemId && x.parentId === newParentId && x.name === name && x.id !== categoryId,
       )
     )
-      return alert("同一上级分类下不能存在同名分类");
+      return reportError("同一上级分类下不能存在同名分类", "categoryName");
 
     const data = {
       systemId,
@@ -159,13 +160,14 @@ function openCategoryModal(systemId, categoryId = null, parentId = null, callbac
   };
 }
 
-function deleteCategory(categoryId, callback = null) {
+async function deleteCategory(categoryId, callback = null) {
   const ids = getDescendantCategoryIds(categoryId);
   const relatedItems = db.items.filter((x) => ids.includes(x.categoryId));
   if (relatedItems.length) {
-    return alert(`该分类及其子分类下还有 ${relatedItems.length} 条物品记录。请先移动或删除这些物品。`);
+    return reportError(`该分类及其子分类下还有 ${relatedItems.length} 条物品记录。请先移动或删除这些物品。`);
   }
-  if (!confirm(`确定删除分类“${getCategory(categoryId)?.name}”及其所有子分类吗？`)) return;
+  if (!(await ask(`确定删除分类「${getCategory(categoryId)?.name}」及其所有子分类吗？`, "删除", true)))
+    return;
   removeCategories(ids);
   if (callback) callback();
   else render();

@@ -1,3 +1,4 @@
+import { reportError } from "./feedback.js";
 import { applyItems, updateSelection } from "./batch.js";
 import { openItemDetail } from "./itemDetail.js";
 import { closeModal, openModal } from "./modal.js";
@@ -17,6 +18,15 @@ export function quickFields(item, field) {
 
 export function bindRow(el, id) {
   const check = el.querySelector("[data-pick]");
+  if (!check && !el.querySelector(".recent-main")) {
+    el.tabIndex = 0;
+    el.onkeydown = (event) => {
+      if (event.target === el && ["Enter", " "].includes(event.key)) {
+        event.preventDefault();
+        el.click();
+      }
+    };
+  }
   el.onclick = (event) => {
     if (check) {
       if (event.target !== check) check.checked = !check.checked;
@@ -48,7 +58,7 @@ function openQuantity(item) {
   document.getElementById("cancelQty").onclick = closeModal;
   document.getElementById("saveQty").onclick = () => {
     const n = input.valueAsNumber;
-    if (!Number.isSafeInteger(n) || n < 1) return alert("数量必须为正整数");
+    if (!Number.isSafeInteger(n) || n < 1) return reportError("数量必须为正整数", "qty");
     applyItems([item], "quantity", n);
   };
   input.onkeydown = (e) => {

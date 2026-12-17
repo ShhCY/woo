@@ -45,7 +45,7 @@ function overviewPanel(key, items, expanded = false) {
         <div class="recent-row" data-open-item="${escapeHTML(item.id)}">
           <span class="item-avatar emoji-avatar">${escapeHTML(item.avatar || "📦")}</span>
           <button type="button" class="recent-main">
-            <span class="recent-name">${escapeHTML(item.name)}</span>
+            <span class="recent-name" title="${escapeHTML(item.name)}">${escapeHTML(item.name)}</span>
             <span class="recent-meta">${escapeHTML(getSystem(item.systemId)?.name || "未知系统")}${key === "recent" || key === "pending" ? "" : " · " + escapeHTML(getCategoryPath(item.categoryId) || "未分类")}</span>
           </button>
           <span class="recent-end">${
@@ -55,7 +55,8 @@ function overviewPanel(key, items, expanded = false) {
           }</span>
         </div>`,
           )
-          .join("") || `<div class="empty">${key === "pending" ? "暂无待办事项" : "暂无符合条件的物品"}</div>`
+          .join("") ||
+        `<div class="empty">${key === "pending" ? "暂无待办事项" : "未找到符合条件的物品"}${key === "search" ? '<button class="btn" data-empty="backToOverview">清除筛选</button>' : ""}</div>`
       }
     </div>
   </section>`;
@@ -108,7 +109,8 @@ function renderOverviewBody() {
             </button>
           `,
               )
-              .join("") || `<div class="empty">还没有物品系统</div>`
+              .join("") ||
+            `<div class="empty">还没有物品系统<button class="btn" data-empty="addSystemBtn">新建系统</button></div>`
           }
         </div>
       </div>

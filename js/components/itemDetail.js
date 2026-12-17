@@ -1,3 +1,4 @@
+import { ask } from "./feedback.js";
 import { statusHTML } from "./statusPicker.js";
 import { tagHTML } from "./tagPicker.js";
 import { showToast } from "./toast.js";
@@ -29,7 +30,9 @@ export function openItemDetail(itemId) {
   renderItemDetail(item);
 
   const overlay = document.getElementById("itemDetailOverlay");
+  overlay.opener = document.activeElement;
   overlay.classList.add("active");
+  overlay.querySelector(".detail-close-btn").focus({ preventScroll: true });
 
   document.body.style.overflow = "hidden";
 }
@@ -40,7 +43,9 @@ export function openItemDetail(itemId) {
 export function closeItemDetail() {
   const overlay = document.getElementById("itemDetailOverlay");
 
+  if (!overlay.classList.contains("active")) return;
   overlay.classList.remove("active");
+  overlay.opener?.focus({ preventScroll: true });
 
   document.body.style.overflow = "";
 
@@ -221,11 +226,11 @@ function renderItemDetail(item) {
   };
 
   // 删除物品及其关联的标签关系、自定义属性值。
-  document.getElementById("detailDeleteBtn").onclick = () => {
+  document.getElementById("detailDeleteBtn").onclick = async () => {
     const id = currentDetailItemId;
     const current = getItem(id);
     if (!current) return closeItemDetail();
-    if (!confirm(`确定删除物品“${current.name}”吗？此操作不可撤销。`)) return;
+    if (!(await ask(`确定删除物品「${current.name}」吗？此操作不可撤销。`, "删除", true))) return;
 
     deleteItem(id);
     state.selectedItemId = null;

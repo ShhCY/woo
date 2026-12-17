@@ -165,6 +165,9 @@ export function bindSystemPage() {
     }
   });
   document.querySelectorAll('input[name="filterStatus"]').forEach((input) => {
+    input.onclick = () => {
+      input.closest("details").open = false;
+    };
     input.onchange = () => {
       state.status = input.value;
       refreshSystemPage();

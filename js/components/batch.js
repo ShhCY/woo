@@ -1,3 +1,4 @@
+import { ask, reportError } from "./feedback.js";
 import { bindCategoryPicker, categoryRows } from "./categoryTree.js";
 import { popup } from "./menu.js";
 import { closeModal, openModal } from "./modal.js";
@@ -92,12 +93,12 @@ function batchDialog(items, op) {
   if (op === "categoryId")
     bindCategoryPicker(document.getElementById("batchValue"), (id) => (categoryId = id));
   document.getElementById("cancelBatch").onclick = closeModal;
-  document.getElementById("confirmBatch").onclick = () => {
+  document.getElementById("confirmBatch").onclick = async () => {
     const values = [...document.querySelectorAll("#batchValue input:checked")].map((x) => x.value);
     if (categoryId) values.push(categoryId);
     if (op === "delete") {
-      if (!confirm("确定永久删除这 " + items.length + " 条物品记录吗？")) return;
-    } else if (!values.length) return alert("请至少选择一项");
+      if (!(await ask("确定永久删除这 " + items.length + " 条物品记录吗？", "删除", true))) return;
+    } else if (!values.length) return reportError("请至少选择一项");
     applyItems(items, op, op === "status" ? Number(values[0]) : op === "categoryId" ? values[0] : values);
   };
 }
@@ -108,7 +109,7 @@ export function applyItems(items, op, value) {
     changed = applyBatch(items, op, value);
   } catch (error) {
     render();
-    return alert(error.message);
+    return reportError(error.message);
   }
   if (op === "delete" && items.some((item) => item.id === state.selectedItemId)) state.selectedItemId = null;
   state.selection = null;

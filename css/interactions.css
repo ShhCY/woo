@@ -7,10 +7,26 @@
   --over: var(--hover);
   --down: var(--pressed);
 }
-:is(.btn, .nav-item, .icon-btn, .detail-btn, .detail-close-btn, .quick,
-    .system-menu-action, .tag-filter-option, .tag-filter-mode label,
-    .category-tree-toggle, .checkbox-chip, .view-toggle button, .item-sort,
-    .scope-picker, :where(#itemStatusButton), .tag-filter-summary, .list-link, .mobile-menu-btn) {
+:is(
+  .btn,
+  .nav-item,
+  .icon-btn,
+  .detail-btn,
+  .detail-close-btn,
+  .quick,
+  .system-menu-action,
+  .tag-filter-option,
+  .tag-filter-mode label,
+  .category-tree-toggle,
+  .checkbox-chip,
+  .view-toggle button,
+  .item-sort,
+  .scope-picker,
+  :where(#itemStatusButton),
+  .tag-filter-summary,
+  .list-link,
+  .mobile-menu-btn
+) {
   --over: var(--control-hover);
   --down: var(--pressed);
 }
@@ -25,10 +41,19 @@
 }
 
 /* 选中项在指针移入后仍保留蓝色。 */
-:is(.nav-item.active, .view-toggle button.active, .category-tree-filter[aria-pressed=true],
-    .btn.primary[data-category-filter], .system-menu-action[aria-checked=true],
-    .checkbox-chip:has(:checked), .tag-filter-option:has(:checked), .tag-filter-mode label:has(:checked),
-    .stat-card[aria-pressed=true], .item-card:has(:checked), .item-row:has(:checked)) {
+:is(
+  .nav-item.active,
+  .view-toggle button.active,
+  .category-tree-filter[aria-pressed="true"],
+  .btn.primary[data-category-filter],
+  .system-menu-action[aria-checked="true"],
+  .checkbox-chip:has(:checked),
+  .tag-filter-option:has(:checked),
+  .tag-filter-mode label:has(:checked),
+  .stat-card[aria-pressed="true"],
+  .item-card:has(:checked),
+  .item-row:has(:checked)
+) {
   --over: var(--selected-hover);
   --down: var(--selected-pressed);
   background-color: var(--selected);
@@ -36,34 +61,118 @@
 .btn.primary[data-category-filter] {
   color: var(--primary);
 }
-.item-card:has(:checked), .stat-card[aria-pressed=true] {
+.item-card:has(:checked),
+.stat-card[aria-pressed="true"] {
   border-color: var(--primary);
 }
 
-:is(button, summary, .item-card, .item-row, .recent-row, .checkbox-chip, .tag-filter-option, .tag-filter-mode label) {
-  transition: background-color 150ms, border-color 150ms, color 150ms;
+:is(
+  button,
+  summary,
+  .item-card,
+  .item-row,
+  .recent-row,
+  .checkbox-chip,
+  .tag-filter-option,
+  .tag-filter-mode label
+) {
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    color 150ms;
 }
 @media (hover: hover) {
-  :is(button, summary, .item-card, .item-row, .recent-row, .checkbox-chip, .tag-filter-option, .tag-filter-mode label):hover:not(:disabled, [aria-disabled=true], :has(input:disabled), .recent-main) {
+  :is(
+      button,
+      summary,
+      .item-card,
+      .item-row,
+      .recent-row,
+      .checkbox-chip,
+      .tag-filter-option,
+      .tag-filter-mode label
+    ):hover:not(:disabled, [aria-disabled="true"], :has(input:disabled), .recent-main) {
     background-color: var(--over, var(--control-hover));
   }
-  :is(.stat-card, .system-card, .item-card):hover:not(:disabled, [aria-disabled=true], [aria-pressed=true], :has(:checked)) {
+  :is(.stat-card, .system-card, .item-card):hover:not(
+      :disabled,
+      [aria-disabled="true"],
+      [aria-pressed="true"],
+      :has(:checked)
+    ) {
     border-color: var(--card-hover-border);
   }
 }
-:is(button, summary, .item-card, .item-row, .recent-row, .checkbox-chip, .tag-filter-option, .tag-filter-mode label):active:not(:disabled, [aria-disabled=true], :has(input:disabled), .recent-main) {
+:is(
+    button,
+    summary,
+    .item-card,
+    .item-row,
+    .recent-row,
+    .checkbox-chip,
+    .tag-filter-option,
+    .tag-filter-mode label
+  ):active:not(:disabled, [aria-disabled="true"], :has(input:disabled), .recent-main) {
   background-color: var(--down, var(--pressed));
 }
 :is(button, summary, input, select, textarea, a):focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
-:is(button, input, select, textarea):disabled, [aria-disabled=true] {
-  opacity: .5;
+:is(button, input, select, textarea):disabled,
+[aria-disabled="true"] {
+  opacity: 0.5;
   cursor: not-allowed;
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(button, summary, .item-card, .item-row, .recent-row, .checkbox-chip, .tag-filter-option, .tag-filter-mode label) {
+  :is(
+    button,
+    summary,
+    .item-card,
+    .item-row,
+    .recent-row,
+    .checkbox-chip,
+    .tag-filter-option,
+    .tag-filter-mode label
+  ) {
     transition: none;
   }
+}
+.item-card,
+.system-card {
+  border-radius: var(--radius);
+}
+.icon-btn,
+.detail-close-btn {
+  display: inline-grid;
+  place-items: center;
+}
+.category-tree-toggle svg {
+  pointer-events: none;
+}
+:is(.tag-filter-option, .tag-filter-mode label):has(input[type="radio"]) {
+  position: relative;
+  color: var(--text);
+}
+:is(.tag-filter-option, .tag-filter-mode label) input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+}
+:is(.tag-filter-option, .tag-filter-mode label):has(input[type="radio"]:checked) {
+  color: var(--primary);
+}
+:is(.tag-filter-option, .tag-filter-mode label):has(input[type="radio"]:checked)::after {
+  content: "✓";
+  margin-left: auto;
+}
+:is(.tag-filter-option, .tag-filter-mode label):has(:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.btn.primary[data-category-filter].category-tree-filter::after {
+  margin-left: auto;
+}
+.modal-body :is(input, textarea, select, button).form-control[aria-invalid="true"] {
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px var(--red-bg);
 }

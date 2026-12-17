@@ -6,7 +6,7 @@ import { escapeHTML } from "../utils/format.js";
 
 export function renderTagsPage() {
   return `
-    ${renderPageHeader("标签管理", `<button class="btn primary" id="addTagBtn">＋ 新建标签</button>`)}
+    ${renderPageHeader("标签管理", `<button class="btn primary" id="addTagBtn">新建标签</button>`)}
     <section class="panel">
       <div class="panel-header"><div class="panel-title">全部标签（${db.tagDefinitions.length}）</div></div>
       <div class="panel-body management-list">
@@ -29,7 +29,8 @@ export function renderTagsPage() {
           </div>
         `,
             )
-            .join("") || `<div class="empty">暂无标签</div>`
+            .join("") ||
+          `<div class="empty">暂无标签<button class="btn" data-empty="addTagBtn">新建标签</button></div>`
         }
       </div>
     </section>

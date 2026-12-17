@@ -20,3 +20,5 @@
 - 运行 `node --test tests/*.test.mjs` 与 `git diff --check`。按改动执行 [浏览器检查](docs/开发规范.md)，说明实际验证范围及未验证项。
 - 新增、移动、删除应用静态文件时同步更新 `js/pwa/assets.js` 和引用。保持 PWA 启动路径、离线能力以及失败时保留旧版本的行为。禁止缓存 Supabase 请求。
 - 发布时更新 `js/config.js` 的 `APP_VERSION` 和 `CHANGELOG.md`，更新受影响的文档。页面和 Service Worker 共用版本号。检查工作树，只提交与任务有关的改动。
+
+- 修改界面前阅读 [UI 规范索引](docs/UI设计规范.md) 和对应分册，优先复用公共组件。涉及存储和覆盖时检查 [数据安全规范](docs/数据安全规范.md)。

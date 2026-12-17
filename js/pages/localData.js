@@ -1,3 +1,4 @@
+import { ask, reportError } from "../components/feedback.js";
 import { renderPageHeader } from "../components/pageHeader.js";
 import { showToast } from "../components/toast.js";
 import { DATA_VERSION } from "../config.js";
@@ -46,27 +47,32 @@ export function importJSON(event) {
   const file = event.target.files?.[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     try {
       const imported = JSON.parse(reader.result);
       validateImportedDB(imported);
-      if (!confirm("导入将覆盖当前浏览器中的全部数据，建议先导出备份。确定继续吗？")) return;
+      if (!(await ask("导入将覆盖当前浏览器中的全部数据，建议先导出备份。确定继续吗？", "导入并覆盖", true)))
+        return;
       replaceDB(imported);
       resetNavigation();
       render();
       showToast("数据导入成功");
     } catch (error) {
-      alert("导入失败：" + error.message);
+      reportError("导入失败：" + error.message);
     } finally {
       event.target.value = "";
     }
   };
+  reader.onerror = () => {
+    event.target.value = "";
+    reportError("文件读取失败，请检查文件后重试。");
+  };
   reader.readAsText(file, "utf-8");
 }
 
-function resetData() {
-  if (!confirm("确定清空当前数据并重新初始化吗？此操作不可撤销。")) return;
-  if (!confirm("再次确认：当前所有系统、分类、物品、标签和属性都会被清空。")) return;
+async function resetData() {
+  if (!(await ask("确定清空当前数据并重新初始化吗？此操作不可撤销。", "清空数据", true))) return;
+  if (!(await ask("再次确认：当前所有系统、分类、物品、标签和属性都会被清空。", "清空数据", true))) return;
   replaceDB(deepClone(DEFAULT_DB));
   resetNavigation();
   render();

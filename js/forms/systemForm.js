@@ -1,3 +1,4 @@
+import { ask, reportError } from "../components/feedback.js";
 import { field, orderField, validOrder } from "../components/fields.js";
 import { closeModal, openModal } from "../components/modal.js";
 import { showToast } from "../components/toast.js";
@@ -29,8 +30,9 @@ export function openSystemModal(systemId = null) {
   document.getElementById("saveSystemBtn").onclick = () => {
     if (!validOrder("systemSort")) return;
     const name = document.getElementById("systemName").value.trim();
-    if (!name) return alert("请输入系统名称");
-    if (db.systems.some((x) => x.name === name && x.id !== systemId)) return alert("系统名称不能重复");
+    if (!name) return reportError("请输入系统名称", "systemName");
+    if (db.systems.some((x) => x.name === name && x.id !== systemId))
+      return reportError("系统名称不能重复", "systemName");
     const data = {
       name,
       description: document.getElementById("systemDescription").value.trim(),
@@ -46,7 +48,7 @@ export function openSystemModal(systemId = null) {
 /**
  * 删除系统。存在分类、物品或系统级属性定义时禁止删除，避免悬空引用。
  */
-export function deleteSystem(systemId) {
+export async function deleteSystem(systemId) {
   const system = getSystem(systemId);
   if (!system) return showToast("系统不存在或已删除");
 
@@ -57,11 +59,13 @@ export function deleteSystem(systemId) {
     if (categoryCount) details.push(`${categoryCount} 个分类`);
     if (itemCountInSystem) details.push(`${itemCountInSystem} 条物品记录`);
     if (attributeCount) details.push(`${attributeCount} 个属性定义`);
-    alert(`无法删除系统“${system.name}”。\n\n该系统仍存在：\n${details.join("\n")}\n\n请先处理关联数据。`);
+    reportError(
+      `无法删除系统「${system.name}」。\n\n该系统仍存在：\n${details.join("\n")}\n\n请先处理关联数据。`,
+    );
     return;
   }
 
-  if (!confirm(`确定删除系统“${system.name}”吗？此操作不可撤销。`)) return;
+  if (!(await ask(`确定删除系统「${system.name}」吗？此操作不可撤销。`, "删除", true))) return;
 
   removeSystem(systemId);
   if (state.systemId === systemId) {

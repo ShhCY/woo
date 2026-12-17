@@ -6,7 +6,7 @@
   --muted: #7b8491;
   --line: #e8ebef;
   --primary: #4263eb;
-  --primary-light: #edf1ff;
+  --primary-light: var(--selected);
   --green: #16845b;
   --green-bg: #e8f6ef;
   --red: #c94b4b;
@@ -16,6 +16,8 @@
   --yellow: #9a7415;
   --yellow-bg: #fff7df;
   --radius: 12px;
+  --radius-xl: 16px;
+  --space-panel: 20px;
   --sidebar-width: 248px;
   font-family:
     Inter,
