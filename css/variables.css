@@ -1,0 +1,41 @@
+:root {
+  --bg: #f7f8fa;
+  --surface: #fff;
+  --surface-2: #f3f5f7;
+  --text: #20242b;
+  --muted: #7b8491;
+  --line: #e8ebef;
+  --primary: #4263eb;
+  --primary-light: #edf1ff;
+  --green: #16845b;
+  --green-bg: #e8f6ef;
+  --red: #c94b4b;
+  --red-bg: #fff0f0;
+  --cyan: #16899b;
+  --cyan-bg: #e8f7fa;
+  --yellow: #9a7415;
+  --yellow-bg: #fff7df;
+  --radius: 12px;
+  --sidebar-width: 248px;
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --hover: #f1f4f9;
+  --selected: #eaf0ff;
+  --selected-hover: #dfe8ff;
+  --font-sm: 12px;
+  --font-base: 14px;
+  --font-md: 13px;
+}

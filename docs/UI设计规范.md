@@ -1,6 +1,12 @@
 # 物迹 UI 设计规范
 
-从 v1.2.2 开始，相同对象沿用同一套外观和操作。新页面优先复用 `index.html` 中的渲染函数。页面根据任务取舍字段，避免为展示更多信息而压缩间距。
+从 v1.2.2 开始，相同对象沿用同一套外观和操作。新页面优先复用 `js/components/` 中的渲染函数。页面根据任务取舍字段，避免为展示更多信息而压缩间距。
+
+## 组件位置
+
+- 基础颜色、字号、圆角、间距在 `css/variables.css` 中定义。共用控件、物品和响应式规则分别维护在 `components.css`、`items.css`、`responsive.css`。
+- 标签、分类、系统和状态选择分别使用 `tagPicker.js`、`categoryTree.js`、`systemPicker.js` 和 `statusPicker.js`。通用浮层见 `menu.js` 和 `modal.js`。
+- 卡片、列表和详情分别见 `itemCard.js`、`itemList.js` 和 `itemDetail.js`。总览与搜索结果由 `js/pages/overview.js` 组合，快捷操作共用 `quickEdit.js`。
 
 ## 物品信息
 

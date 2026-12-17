@@ -1,0 +1,24 @@
+import { pickBox } from "./batch.js";
+import { quickFields } from "./quickEdit.js";
+import { statusHTML } from "./statusPicker.js";
+import { getCategoryPath } from "../core/query.js";
+import { state } from "../state.js";
+import { escapeHTML } from "../utils/format.js";
+
+export function renderItemCard(item) {
+  const path = escapeHTML(getCategoryPath(item.categoryId) || "未分类");
+  return `
+        <div class="item-card" data-select-item="${escapeHTML(item.id)}">
+          <div class="item-card-top">
+            ${pickBox(item)}
+            <div class="item-avatar emoji-avatar">${escapeHTML(item.avatar || "📦")}</div>
+            ${state.selection ? statusHTML(item.status) : quickFields(item, "status")}
+          </div>
+          <div class="item-card-name" title="${escapeHTML(item.name)}">${escapeHTML(item.name)}</div>
+          <div class="item-card-bottom">
+            <span class="item-card-meta" title="${path}">${path}</span>
+            ${state.selection ? "× " + escapeHTML(item.quantity) : quickFields(item, "quantity")}
+          </div>
+        </div>
+`;
+}

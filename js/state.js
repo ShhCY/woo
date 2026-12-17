@@ -1,0 +1,16 @@
+export const state = {
+  page: "home",
+  overviewList: "",
+  systemId: null,
+  categoryId: null,
+  keyword: "",
+  status: "",
+  tagIds: [],
+  tagMatch: "OR",
+  view: "list",
+  sort: "updatedAt-desc",
+  selectedItemId: null,
+  expandedCategories: new Set(),
+  categoryTreeMode: false,
+  selection: null,
+};

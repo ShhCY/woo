@@ -1,0 +1,113 @@
+import { validateImportedDB } from "../core/validation.js";
+import { now } from "../utils/date.js";
+import { SUPABASE_CONFIG_KEY, SUPABASE_SYNC_META_KEY } from "../config.js";
+import { db } from "../core/database.js";
+import { readJSON, writeJSON } from "../utils/storage.js";
+
+export const targetOf = (c) => JSON.stringify([c.url, c.data_namespace || "default"]);
+export function getSupabaseConfig() {
+  return readJSON(SUPABASE_CONFIG_KEY, {});
+}
+export function saveSupabaseConfig(config) {
+  writeJSON(SUPABASE_CONFIG_KEY, config);
+}
+export function getSupabaseSyncMeta() {
+  return readJSON(SUPABASE_SYNC_META_KEY + targetOf(getSupabaseConfig()), {});
+}
+export function saveSupabaseSyncMeta(meta) {
+  writeJSON(SUPABASE_SYNC_META_KEY + targetOf(getSupabaseConfig()), meta);
+}
+
+export async function inventoryRequest(config, method = "GET", version = null) {
+  const { url, key } = config;
+  if (!url || !key) throw new Error("请先保存连接配置。");
+  let valid = /^sb_publishable_[A-Za-z0-9_-]+$/.test(key);
+  try {
+    const parts = key.split(".");
+    if (parts.length === 3)
+      valid = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/"))).role === "anon";
+  } catch {}
+  if (!valid) throw new Error("仅支持 Publishable key 或 anon key。");
+  const endpoint = new URL(url);
+  if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password || endpoint.origin !== url)
+    throw new Error("请输入完整的 HTTPS 项目根地址。");
+  endpoint.pathname = "/rest/v1/wuji_inventory_data";
+  endpoint.searchParams.set("select", method === "GET" ? "data,updated_at" : "updated_at");
+  if (method !== "POST")
+    endpoint.searchParams.set("data_namespace", "eq." + (config.data_namespace || "default"));
+  if (method === "PATCH") endpoint.searchParams.set("updated_at", "eq." + version);
+  const headers = { apikey: key };
+  if (!key.startsWith("sb_publishable_")) headers.Authorization = "Bearer " + key;
+  const options = { method, headers, cache: "no-store", redirect: "error" };
+  if (method !== "GET") {
+    headers.Prefer = "return=representation";
+    headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(
+      method === "POST" ? { data_namespace: config.data_namespace || "default", data: db } : { data: db },
+    );
+  }
+  const response = await fetch(endpoint, options);
+  if (response.status === 404)
+    throw new Error("找不到 wuji_inventory_data 表，请检查项目地址并运行初始化 SQL。");
+  if (response.status === 409) throw new Error("云端已有新数据，请先下载。");
+  if (!response.ok) throw new Error("请求失败（" + response.status + "），请检查 Key 和表权限。");
+  const rows = await response.json();
+  if (!Array.isArray(rows)) throw new Error("云端响应格式异常。");
+  if (method !== "GET" && !rows.length) throw new Error("云端版本已变化或无写入权限，请重新检查。");
+  return rows[0];
+}
+
+export const setupSQL = `begin;
+create table if not exists public.wuji_inventory_data (
+  data_namespace text primary key default 'default' check (char_length(data_namespace) between 1 and 128),
+  data jsonb not null,
+  updated_at timestamptz not null default clock_timestamp()
+);
+alter table public.wuji_inventory_data enable row level security;
+revoke all on public.wuji_inventory_data from public, anon, authenticated;
+grant select, insert (data_namespace, data), update (data) on public.wuji_inventory_data to anon;
+drop policy if exists wuji_read on public.wuji_inventory_data;
+create policy wuji_read on public.wuji_inventory_data for select to anon using (true);
+drop policy if exists wuji_insert on public.wuji_inventory_data;
+create policy wuji_insert on public.wuji_inventory_data for insert to anon with check (true);
+drop policy if exists wuji_update on public.wuji_inventory_data;
+create policy wuji_update on public.wuji_inventory_data for update to anon using (true) with check (true);
+create or replace function public.wuji_inventory_stamp() returns trigger language plpgsql as $$
+begin
+  new.updated_at := greatest(clock_timestamp(), old.updated_at + interval '1 microsecond');
+  return new;
+end;
+$$;
+drop trigger if exists wuji_stamp on public.wuji_inventory_data;
+create trigger wuji_stamp before update on public.wuji_inventory_data
+for each row execute function public.wuji_inventory_stamp();
+commit;`;
+
+export async function fetchSnapshot(config) {
+  const data = await inventoryRequest(config);
+  if (targetOf(config) !== targetOf(getSupabaseConfig())) throw new Error("同步目标已变更，请重试。");
+  if (!data) return { exists: false, data: null, updatedAt: null };
+  validateImportedDB(data.data);
+  return { exists: true, data: data.data, updatedAt: data.updated_at };
+}
+
+// 没有同步基线时由页面请求确认；已有基线且远端变化时阻止上传。
+export function checkUpload(config, remote) {
+  if (targetOf(config) !== targetOf(getSupabaseConfig())) throw new Error("项目已切换，请重试。");
+  const meta = getSupabaseSyncMeta();
+  if (remote.exists && meta.updatedAt && remote.updatedAt !== meta.updatedAt) {
+    throw new Error(
+      "检测到云端数据在上次同步后已发生变化。为避免覆盖其他设备的修改，本次上传已阻止。请先下载云端数据或确认如何处理冲突。",
+    );
+  }
+  return meta;
+}
+
+export async function writeSnapshot(config, remote) {
+  const saved = await inventoryRequest(config, remote.exists ? "PATCH" : "POST", remote.updatedAt);
+  if (targetOf(config) !== targetOf(getSupabaseConfig()))
+    throw new Error("已写入原命名空间，请重新检查当前项目。");
+  const updatedAt = saved.updated_at;
+  saveSupabaseSyncMeta({ updatedAt, syncedAt: now() });
+  return updatedAt;
+}
