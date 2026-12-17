@@ -337,7 +337,8 @@
 }
 @media (max-width: 720px) {
   .recent-list {
-    padding: 10px 14px;
+    --row-inset: 14px;
+    padding: 10px 0;
   }
   .recent-row {
     gap: var(--space-sm);
@@ -366,17 +367,6 @@
   }
   .batch-bar #pickedCount {
     margin-right: auto;
-  }
-}
-@media (hover: hover) {
-  .recent-row:hover,
-  .item-card:hover,
-  .item-table tr.item-row:hover {
-    background: var(--hover);
-  }
-  .item-card:has(:checked):hover,
-  .item-table tr.item-row:has(:checked):hover {
-    background: var(--selected-hover);
   }
 }
 @media (max-width: 720px) {

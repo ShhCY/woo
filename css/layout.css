@@ -49,9 +49,6 @@
   text-align: left;
   margin: 2px 0;
 }
-.nav-item:hover {
-  background: var(--surface-2);
-}
 .nav-item.active {
   background: var(--primary-light);
   color: var(--primary);

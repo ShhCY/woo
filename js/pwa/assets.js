@@ -10,6 +10,7 @@ export const ASSETS = [
   "assets/images/tag.svg",
   "css/base.css",
   "css/components.css",
+  "css/interactions.css",
   "css/items.css",
   "css/layout.css",
   "css/pages.css",

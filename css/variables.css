@@ -32,9 +32,17 @@
   --space-md: 12px;
   --space-lg: 16px;
   --space-xl: 24px;
+  --card-hover: #fafbff;
+  --card-hover-border: #b8c5fa;
+  --control-hover: #f3f5f7;
+  --primary-hover: #3454d1;
+  --pressed: #e2e8f0;
+  --primary-pressed: #2845b6;
+  --danger-pressed: #ffdfdf;
   --hover: #f1f4f9;
   --selected: #eaf0ff;
   --selected-hover: #dfe8ff;
+  --selected-pressed: #cddaff;
   --font-sm: 12px;
   --font-base: 14px;
   --font-md: 13px;

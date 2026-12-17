@@ -49,9 +49,6 @@
   padding: var(--space-lg);
   cursor: pointer;
 }
-.item-card:hover {
-  border-color: #b8c5fa;
-}
 .item-card-top {
   display: flex;
   align-items: center;
@@ -146,10 +143,6 @@
   line-height: 1;
 
   cursor: pointer;
-}
-.detail-close-btn:hover {
-  background: #f3f4f6;
-  color: #374151;
 }
 /* 内容区 */
 .item-detail-body {
@@ -362,15 +355,9 @@
   background: #ffffff;
   border-color: #e5e7eb;
 }
-.detail-btn-secondary:hover {
-  background: #f9fafb;
-}
 .detail-btn-primary {
   color: #ffffff;
-  background: #2563eb;
-}
-.detail-btn-primary:hover {
-  background: #1d4ed8;
+  background: var(--primary);
 }
 /* 详情弹窗删除按钮 */
 .detail-btn-danger {
@@ -383,9 +370,6 @@
   font-size: var(--font-md);
   font-weight: 500;
   cursor: pointer;
-}
-.detail-btn-danger:hover {
-  background: var(--red-bg);
 }
 .detail-footer-right {
   display: flex;
@@ -401,6 +385,8 @@
 }
 /* 总览与搜索结果 */
 .recent-list {
+  --row-inset: 20px;
+  padding-inline: 0;
   display: flex;
   flex-direction: column;
 }
@@ -434,9 +420,6 @@
   text-align: left;
   border: 0;
   border-bottom: 1px solid var(--line);
-}
-.recent-row:hover .recent-name {
-  color: var(--primary);
 }
 .recent-row .status {
   font-weight: 400;
@@ -475,11 +458,6 @@
   font-weight: 400;
   cursor: pointer;
   border-radius: var(--radius-sm);
-}
-.quick:hover,
-.quick:focus-within {
-  background: #eef2ff;
-  color: var(--primary);
 }
 .quick-status::after {
   content: "▾";
@@ -557,10 +535,7 @@
   background: white;
   transition: background-color 0.15s;
 }
-.item-card:has(:checked),
-.item-table tr.item-row:has(:checked) {
-  background: var(--selected);
-}
+
 .quick-status:focus-visible::after {
   opacity: 1;
 }
@@ -581,7 +556,7 @@
   margin-top: 5px;
 }
 .recent-row {
-  padding: 15px 0;
+  padding: 15px var(--row-inset);
 }
 .recent-name,
 .recent-meta,

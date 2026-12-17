@@ -45,11 +45,6 @@
     background 0.15s,
     border-color 0.15s;
 }
-.system-card:hover,
-.system-card:focus-visible {
-  border-color: #b8c5fa;
-  background: #fafbff;
-}
 .system-card-name {
   font-weight: 600;
   white-space: nowrap;
