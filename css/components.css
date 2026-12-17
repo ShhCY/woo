@@ -1,4 +1,9 @@
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.5;
+  vertical-align: middle;
   border: 1px solid var(--line);
   background: white;
   color: #424a55;
@@ -565,19 +570,10 @@ button.stat-card {
   border-top: 1px solid var(--line);
   margin-top: var(--space-xs);
 }
-.choice-popup [role="menuitemradio"]::after {
-  content: "";
-  display: inline-block;
-  width: 14px;
-  margin-left: auto;
-}
 .choice-popup [aria-checked="true"],
 .checkbox-chip:has(:checked) {
   color: var(--primary);
   background: var(--primary-light);
-}
-.choice-popup [aria-checked="true"]::after {
-  content: "✓";
 }
 .choice-popup button:focus:not(:focus-visible) {
   outline: none;
@@ -634,10 +630,6 @@ button.stat-card {
   min-height: 34px;
   white-space: normal;
   overflow-wrap: anywhere;
-}
-.category-tree-filter[aria-pressed="true"]::after {
-  content: "✓";
-  margin-left: auto;
 }
 #categoryTree {
   display: grid;
@@ -819,10 +811,6 @@ button.stat-card {
   align-items: center;
   gap: 8px;
   overflow-wrap: anywhere;
-}
-.btn.primary[data-category-filter]::after {
-  content: "✓";
-  margin-left: 8px;
 }
 .btn.primary[data-category-filter] {
   border-color: var(--line);

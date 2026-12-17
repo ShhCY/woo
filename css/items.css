@@ -9,6 +9,7 @@
   flex-shrink: 0;
 }
 .item-table {
+  min-width: 760px;
   width: 100%;
   border-collapse: collapse;
 }
@@ -644,4 +645,18 @@
   flex: none;
   width: 8px;
   height: 8px;
+}
+
+.item-table-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  max-width: 100%;
+}
+.item-table-scroll:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.item-table th,
+.item-table td:last-child {
+  white-space: nowrap;
 }

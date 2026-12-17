@@ -26,7 +26,7 @@ ${items.map(renderItemCard).join("")}
   }
 
   return `
-    <div style="overflow-x:auto">
+    <div class="item-table-scroll" tabindex="0" role="region" aria-label="物品列表，可横向滚动">
       <table class="item-table">
         <thead><tr>
           <th>物品</th><th>状态</th><th>分类</th><th>数量</th><th>标签</th><th>更新时间</th>

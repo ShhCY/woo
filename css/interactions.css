@@ -161,16 +161,9 @@
 :is(.tag-filter-option, .tag-filter-mode label):has(input[type="radio"]:checked) {
   color: var(--primary);
 }
-:is(.tag-filter-option, .tag-filter-mode label):has(input[type="radio"]:checked)::after {
-  content: "✓";
-  margin-left: auto;
-}
 :is(.tag-filter-option, .tag-filter-mode label):has(:focus-visible) {
   outline: 2px solid var(--primary);
   outline-offset: -2px;
-}
-.btn.primary[data-category-filter].category-tree-filter::after {
-  margin-left: auto;
 }
 .modal-body :is(input, textarea, select, button).form-control[aria-invalid="true"] {
   border-color: var(--red);

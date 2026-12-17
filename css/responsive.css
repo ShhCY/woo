@@ -56,12 +56,6 @@
   .detail-grid {
     grid-template-columns: 1fr;
   }
-  .item-table th:nth-child(3),
-  .item-table td:nth-child(3),
-  .item-table th:nth-child(5),
-  .item-table td:nth-child(5) {
-    display: none;
-  }
 }
 /* 移动端 */
 @media (max-width: 600px) {
@@ -219,9 +213,6 @@
   .item-cards {
     grid-template-columns: 1fr;
     padding: var(--space-md);
-  }
-  .item-table {
-    min-width: 0;
   }
   .category-layout {
     grid-template-columns: 1fr;
@@ -464,36 +455,8 @@
 .sidebar {
   overflow: hidden;
 }
-@media (max-width: 900px) {
-  .item-table :is(th, td):nth-child(5) {
-    display: none;
-  }
-}
 @media (max-width: 767px) {
-  .item-table :is(th, td):nth-child(6) {
-    display: none;
-  }
   .item-table :is(th, td) {
-    padding: 8px 4px;
-  }
-  .item-table :is(th, td):first-child {
-    padding-left: 12px;
-    width: 100%;
-  }
-  .item-table :is(th, td):not(:first-child) {
-    white-space: nowrap;
-  }
-  .item-name-cell {
-    min-width: 0;
-    gap: 4px;
-  }
-  .item-name-cell > div:last-child {
-    width: 0;
-    flex: 1;
-  }
-}
-@media (max-width: 380px) {
-  .item-name-cell:has([data-pick]) .item-avatar {
-    display: none;
+    padding: var(--space-md);
   }
 }
