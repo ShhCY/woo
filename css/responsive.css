@@ -460,3 +460,120 @@
     padding: var(--space-md);
   }
 }
+
+.inventory-tools,
+.inventory-search,
+.inventory-display,
+.inventory-results,
+#inventoryFilters header,
+#inventoryFilters footer,
+.filter-options {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.inventory-tools,
+.inventory-results {
+  padding: 8px var(--space-lg);
+}
+.inventory-tools,
+.inventory-display,
+#inventoryFilters header,
+#inventoryFilters footer {
+  justify-content: space-between;
+}
+.inventory-search {
+  min-width: 0;
+  flex: 1;
+  max-width: 34rem;
+}
+.inventory-search input {
+  min-width: 0;
+  flex: 1;
+}
+.inventory-search :is(input, button) {
+  height: 40px;
+  min-height: 40px;
+}
+.inventory-search button {
+  white-space: nowrap;
+}
+.inventory-display .item-sort,
+.inventory-results .btn {
+  border: 0;
+  background: transparent;
+  width: auto;
+}
+.inventory-results {
+  flex-wrap: wrap;
+  font-size: var(--font-md);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+.inventory-results #toggleBatch {
+  margin-left: auto;
+}
+.inventory-results [data-remove-filter] {
+  background: var(--selected);
+  color: var(--primary);
+}
+#inventoryFilters {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  width: min(360px, 96vw);
+  max-height: calc(100dvh - 16px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  box-shadow: 0 8px 24px #14203226;
+}
+#inventoryFilters::backdrop {
+  background: transparent;
+}
+#inventoryFilters form {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+}
+#inventoryFilters fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+#inventoryFilters legend {
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.filter-options {
+  flex-wrap: wrap;
+}
+@media (max-width: 767px) {
+  .inventory-tools {
+    display: grid;
+    gap: 4px;
+    padding-bottom: 0;
+  }
+  .inventory-search {
+    max-width: none;
+  }
+  .inventory-results {
+    padding-block: 0;
+  }
+  .inventory-results [data-remove-filter] {
+    display: none;
+  }
+  #inventoryFilters {
+    inset: auto 0 0 !important;
+    width: 100%;
+    max-width: none;
+    max-height: 85dvh;
+    border-radius: 16px 16px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  #inventoryFilters::backdrop {
+    background: #0f172a59;
+  }
+}

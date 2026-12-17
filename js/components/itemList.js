@@ -1,15 +1,32 @@
+import { STATUS } from "../config.js";
 import { batchBar, bindBatch, pickBox } from "./batch.js";
 import { renderItemCard } from "./itemCard.js";
 import { bindRow, quickFields } from "./quickEdit.js";
 import { statusHTML } from "./statusPicker.js";
 import { tagHTML } from "./tagPicker.js";
-import { getCategoryPath, getItemTags } from "../core/query.js";
+import { getCategoryPath, getItemTags, getTag } from "../core/query.js";
 import { state } from "../state.js";
 import { formatDate } from "../utils/date.js";
 import { escapeHTML } from "../utils/format.js";
 
 export function renderItemList(items) {
-  return batchBar(items) + renderItemRows(items);
+  const chips = [];
+  if (state.status)
+    chips.push(`<button class="btn" data-remove-filter="status">${STATUS[state.status].name} ×</button>`);
+  for (const id of state.tagIds) {
+    const tag = getTag(id);
+    if (tag)
+      chips.push(
+        `<button class="btn" data-remove-filter="tag" data-tag="${escapeHTML(id)}">${tagHTML(tag)} ×</button>`,
+      );
+  }
+  const resultBar = state.selection
+    ? batchBar(items)
+    : `<div class="inventory-results">
+    <span>${items.length} 条物品</span>${chips.join("")}
+    ${chips.length ? '<button class="btn" data-remove-filter="all">清除</button>' : ""}
+    <button class="btn" id="toggleBatch">批量操作</button></div>`;
+  return resultBar + renderItemRows(items);
 }
 function renderItemRows(items) {
   if (!items.length) {

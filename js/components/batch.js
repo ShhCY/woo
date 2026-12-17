@@ -17,9 +17,9 @@ export function batchBar(items) {
   if (!state.selection) return "";
   state.selection = new Set(items.filter((i) => state.selection.has(i.id)).map((i) => i.id));
   return `<div class="batch-bar">
-    <label><input type="checkbox" id="pickAll"> 全选当前结果</label>
+    <label><input type="checkbox" id="pickAll"> 全选</label>
     <span id="pickedCount" aria-live="polite"></span>
-    <button class="btn small primary" id="applyBatch" aria-haspopup="menu" aria-expanded="false">批量修改</button>
+    <button class="btn small primary" id="applyBatch" aria-haspopup="menu" aria-expanded="false">批量操作 ▾</button>
     <button class="btn small" id="exitBatch">退出</button></div>`;
 }
 export function pickBox(item) {
@@ -38,7 +38,7 @@ export function updateSelection() {
   document.getElementById("applyBatch").disabled = !count;
 }
 export function bindBatch() {
-  const toggle = document.getElementById("toggleBatch");
+  const toggle = document.getElementById("toggleBatch") || document.getElementById("exitBatch");
   if (!toggle) return;
   toggle.onclick = () => {
     state.selection = state.selection ? null : new Set();

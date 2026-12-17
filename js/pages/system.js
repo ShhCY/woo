@@ -24,6 +24,7 @@ export function renderSystemPage() {
   if (!system) return `<div class="empty">系统不存在或已删除</div>`;
 
   const items = getFilteredItems(system.id);
+  const filterCount = Number(Boolean(state.status)) + state.tagIds.length;
   const action = `
     <details class="system-actions-menu">
       <summary class="btn">系统设置</summary>
@@ -40,45 +41,41 @@ export function renderSystemPage() {
     ${renderStats(system.id)}
     ${renderCategoryStrip(system.id)}
     <section class="panel">
-      <div class="toolbar">
-        <input class="field search" id="keywordInput" placeholder="搜索名称、描述、分类、标签或属性值" aria-label="系统内搜索" value="${escapeHTML(state.keyword)}">
-        <details class="tag-filter-menu status-filter-menu" id="statusFilterMenu">
-          <summary class="field tag-filter-summary">状态筛选${state.status ? `（${escapeHTML(STATUS[state.status]?.name || "已选")}）` : ""}</summary>
-          <div class="tag-filter-popover status-filter-popover">
-            <div class="tag-filter-options">
-              <label class="tag-filter-option"><input type="radio" name="filterStatus" value="" ${!state.status ? "checked" : ""}>全部状态</label>
-              ${statusChoices
-                .map(
-                  ([k]) =>
-                    `<label class="tag-filter-option"><input type="radio" name="filterStatus" value="${k}" ${state.status === k ? "checked" : ""}>${statusHTML(k)}</label>`,
-                )
-                .join("")}
-            </div>
-          </div>
-        </details>
-        <details class="tag-filter-menu" id="tagFilterMenu">
-          <summary class="field tag-filter-summary">标签筛选${state.tagIds.length ? `（${state.tagIds.length}）` : ""}</summary>
-          <div class="tag-filter-popover">
-            <div class="tag-filter-heading">标签选择</div>
-            <div class="checkbox-list">${tagChoices("filterTag", state.tagIds)}</div>
-            <div class="tag-filter-heading">标签关系</div>
-            <div class="tag-filter-mode">
-              <label><input type="radio" name="tagMatch" value="AND" ${state.tagMatch === "AND" ? "checked" : ""}> 与（同时包含）</label>
-              <label><input type="radio" name="tagMatch" value="OR" ${state.tagMatch === "OR" ? "checked" : ""}> 或（包含任一）</label>
-            </div>
-          </div>
-        </details>
-        <button class="btn small" id="clearFiltersBtn">清除筛选</button>
-        <div class="toolbar-spacer"></div>
-        <div class="list-tools">
-          <button class="btn" id="toggleBatch">${state.selection ? "退出批量" : "批量操作"}</button>
-          ${sortControl()}
+      <div class="inventory-tools">
+        <div class="inventory-search">
+          <input class="field" id="keywordInput" placeholder="搜索物品…" aria-label="系统内搜索" value="${escapeHTML(state.keyword)}">
+          <button class="btn" id="openFilters" aria-haspopup="dialog">筛选${filterCount ? ` (${filterCount})` : ""}</button>
+        </div>
+        <div class="inventory-display">
+          ${sortControl(true)}
           <div class="view-toggle">
             <button class="${state.view === "list" ? "active" : ""}" data-view="list">列表</button>
             <button class="${state.view === "card" ? "active" : ""}" data-view="card">卡片</button>
           </div>
         </div>
       </div>
+      <dialog id="inventoryFilters" aria-labelledby="filterTitle">
+        <form method="dialog">
+          <header><strong id="filterTitle">筛选</strong><button class="btn" value="cancel" aria-label="关闭">×</button></header>
+          <fieldset><legend>物品状态</legend><div class="filter-options">
+            ${[["", "全部"], ...statusChoices].map(([id, label]) => `<label class="tag-filter-option"><input type="radio" name="filterStatus" value="${id}" ${id === state.status ? "checked" : ""}>${id ? statusHTML(id) : label}</label>`).join("")}
+          </div></fieldset>
+          <fieldset><legend>标签</legend><div class="checkbox-list">${tagChoices("filterTag", state.tagIds)}</div></fieldset>
+          <fieldset><legend>标签匹配</legend><div class="filter-options">
+          ${[
+            ["OR", "包含任一"],
+            ["AND", "同时包含"],
+          ]
+            .map(
+              ([id, label]) =>
+                `<label class="tag-filter-option"><input type="radio" name="tagMatch" value="${id}" ${state.tagMatch === id ? "checked" : ""}>${label}</label>`,
+            )
+            .join("")}
+          </div></fieldset>
+          <footer><button type="button" class="btn" id="resetFilterDraft">重置</button><button class="btn primary" value="apply">确定</button></footer>
+        </form>
+      </dialog>
+      <button id="clearFiltersBtn" hidden></button>
       <div id="itemListRoot">
         ${renderItemList(items)}
       </div>
@@ -164,26 +161,48 @@ export function bindSystemPage() {
       input.setSelectionRange(cursor, cursor);
     }
   });
-  document.querySelectorAll('input[name="filterStatus"]').forEach((input) => {
-    input.onclick = () => {
-      input.closest("details").open = false;
-    };
-    input.onchange = () => {
-      state.status = input.value;
-      refreshSystemPage();
-    };
+  const dialog = document.getElementById("inventoryFilters");
+  const trigger = document.getElementById("openFilters");
+  trigger.onclick = () => {
+    dialog.querySelector("form").reset();
+    dialog.returnValue = "";
+    dialog.showModal();
+    const bounds = trigger.getBoundingClientRect();
+    if (innerWidth >= 768) {
+      dialog.style.left = Math.max(8, Math.min(bounds.left, innerWidth - dialog.offsetWidth - 8)) + "px";
+      dialog.style.top =
+        Math.max(8, Math.min(bounds.bottom + 6, innerHeight - dialog.offsetHeight - 8)) + "px";
+    }
+  };
+  dialog.onclick = (event) => {
+    if (event.target === dialog) dialog.close();
+  };
+  on("resetFilterDraft", "click", () => {
+    dialog
+      .querySelectorAll("input")
+      .forEach(
+        (input) =>
+          (input.checked = input.value === "" || (input.name === "tagMatch" && input.value === "OR")),
+      );
   });
-  document.querySelectorAll('input[name="filterTag"]').forEach((input) => {
-    input.onchange = () => {
-      state.tagIds = [...document.querySelectorAll('input[name="filterTag"]:checked')].map((x) => x.value);
-      refreshSystemPage();
-    };
-  });
-  document.querySelectorAll('input[name="tagMatch"]').forEach((input) => {
-    input.onchange = () => {
-      state.tagMatch = input.value;
-      refreshSystemPage();
-    };
+  dialog.onclose = () => {
+    if (dialog.returnValue !== "apply") return;
+    state.status = dialog.querySelector("[name=filterStatus]:checked").value;
+    state.tagIds = [...dialog.querySelectorAll("[name=filterTag]:checked")].map((input) => input.value);
+    state.tagMatch = dialog.querySelector("[name=tagMatch]:checked").value;
+    refreshSystemPage();
+    document.getElementById("openFilters").focus({ preventScroll: true });
+  };
+  document.getElementById("itemListRoot").addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-remove-filter]");
+    if (!chip) return;
+    if (chip.dataset.removeFilter === "all") {
+      state.status = "";
+      state.tagIds = [];
+      state.tagMatch = "OR";
+    } else if (chip.dataset.removeFilter === "status") state.status = "";
+    else state.tagIds = state.tagIds.filter((id) => id !== chip.dataset.tag);
+    refreshSystemPage();
   });
   on("clearFiltersBtn", "click", () => {
     state.keyword = "";

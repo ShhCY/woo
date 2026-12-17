@@ -3,9 +3,9 @@ import { queueViewSave } from "../router.js";
 import { SORT_OPTIONS } from "../services/search.js";
 import { state } from "../state.js";
 
-export function sortControl() {
+export function sortControl(showCurrent = false) {
   return `<button type="button" class="field item-sort" aria-haspopup="menu" aria-expanded="false"
-    title="${SORT_OPTIONS.get(state.sort)}" aria-label="物品排序，${SORT_OPTIONS.get(state.sort)}">排序 ▾</button>`;
+    title="${SORT_OPTIONS.get(state.sort)}" aria-label="物品排序，${SORT_OPTIONS.get(state.sort)}">${showCurrent ? SORT_OPTIONS.get(state.sort) : "排序"} ▾</button>`;
 }
 export function bindSortPicker(refresh) {
   const select = document.querySelector(".item-sort");
