@@ -322,7 +322,7 @@ button { cursor: pointer; }
 .item-card .item-avatar { width: 42px; height: 42px; }
 .item-card-name { font-weight: 600; }
 .item-card-meta { color: var(--muted); font-size: 12px; margin-top: 5px; }
-.item-card-tags { margin-top: 14px; }
+
 .empty {
   text-align: center;
   color: var(--muted);
@@ -338,22 +338,6 @@ button { cursor: pointer; }
 .detail-field-value { font-weight: 500; overflow-wrap: anywhere; }
 .category-layout { display: grid; grid-template-columns: 300px 1fr; gap: 18px; }
 .tree { padding: 8px 0; }
-.tree-node {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 7px 8px;
-  border-radius: 7px;
-  cursor: pointer;
-}
-.tree-node:hover { background: var(--surface-2); }
-.tree-node.selected { color: var(--primary); background: var(--primary-light); }
-.tree-indent { flex-shrink: 0; }
-.tree-toggle {
-  width: 20px; border: 0; background: none; color: var(--muted);
-  padding: 0;
-}
-.tree-name { flex: 1; }
 .tree-count { color: var(--muted); font-size: 11px; }
 .management-list { display: flex; flex-direction: column; }
 .management-row {
@@ -557,8 +541,8 @@ textarea.form-control { resize: vertical; min-height: 75px; }
     width: 68px;
     height: 68px;
 
-    border-radius: 12px;
-    background: #f3f4f6;
+    border-radius: 9px;
+    background: var(--surface-2);
 
     font-size: 30px;
 }
@@ -1015,7 +999,7 @@ button.stat-card { text-align:left; color:inherit; min-width:0; transition:borde
 .recent-main { text-align:left; background:none; border:0; color:inherit; font:inherit; padding:0; cursor:pointer }
 .recent-end { gap:0 }
 .recent-end .quick { min-height:26px }
-.item-card-top > div:last-child { min-width:0; overflow-wrap:anywhere }
+
 @media(max-width:480px){
   .item-detail-footer .detail-btn { padding:0 7px; font-size:13px }
   .batch-bar label { width:100% }
@@ -1036,8 +1020,6 @@ button.stat-card { text-align:left; color:inherit; min-width:0; transition:borde
 .choice-popup [aria-checked=true],#batchValue label:has(:checked) { color:var(--primary); background:var(--primary-light) }
 .choice-popup [aria-checked=true]::before { content:"✓" }
 .choice-popup button:focus:not(:focus-visible) { outline:none }
-.batch-tree summary { cursor:pointer; padding:9px }
-.batch-tree > div { margin-left:14px; border-left:1px solid var(--line); padding-left:8px }
 #batchValue input { accent-color:var(--primary) }
 #batchValue .tag-filter-option { padding:11px }
 #statusFilterMenu .tag-filter-options { max-height:none }
@@ -1052,6 +1034,51 @@ button.stat-card { text-align:left; color:inherit; min-width:0; transition:borde
   .tag-filter-menu { min-width:0 }
   .tag-filter-menu summary { overflow:hidden; text-overflow:ellipsis; display:block; line-height:34px }
   #tagFilterMenu .tag-filter-popover { left:50%; transform:translateX(-50%); min-width:min(210px,70vw) }
+}
+/* 共用选择控件 */
+.checkbox-chip { cursor:pointer; max-width:100%; overflow-wrap:anywhere }
+.checkbox-chip .tag { padding:0; background:none; border:none; white-space:normal; min-width:0 }
+.checkbox-chip:hover,.category-tree-filter:hover { background:#f1f4f9 }
+.checkbox-chip:has(:checked),.category-tree-filter:is([aria-pressed=true],.primary) {
+  background:var(--primary-light); border-color:#b9c9ff; color:var(--primary)
+}
+.checkbox-chip input { accent-color:var(--primary) }
+.tag-dot { flex:none }
+#tagFilterMenu .checkbox-list { gap:6px; max-height:200px; overflow:auto; padding:4px }
+#tagFilterMenu .tag-filter-popover { width:min(300px,76vw) }
+.category-tree-filter { min-width:0; min-height:34px; white-space:normal; overflow-wrap:anywhere }
+.category-tree-filter[aria-pressed=true]::after { content:"✓"; margin-left:auto }
+#categoryTree { display:grid; gap:5px; grid-template-columns:minmax(0,1fr) }
+.choice-popup.tree-popup { width:min(340px,calc(100vw - 20px)) }
+.choice-popup button { overflow-wrap:anywhere }
+.scope-picker,#itemStatusButton { text-align:left; cursor:pointer; padding-right:26px; position:relative; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; background:white }
+.scope-picker::after,#itemStatusButton::after { content:"▾"; position:absolute; right:10px; color:var(--muted) }
+.form-group { min-width:0 }
+.form-control[hidden] { display:none }
+.scope-picker:focus-visible,#itemStatusButton:focus-visible { outline:2px solid var(--primary); outline-offset:2px }
+.quick-status::after { position:absolute; left:calc(100% - 4px); margin:0; opacity:0 }
+@media(hover:hover) { .quick-status:hover::after { opacity:1 } }
+.quick-status:focus-visible::after { opacity:1 }
+.status,.tag { font-size:12px; font-weight:400 }
+.recent-name,.item-card-name,.item-name { font-size:14px; font-weight:600 }
+.recent-meta,.item-card-meta,.recent-end { color:var(--muted); font-size:12px; font-weight:400 }
+.recent-meta { margin-top:5px }
+.recent-row { padding:15px 0 }
+.recent-name,.recent-meta,.item-card-name,.item-card-meta { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.item-card { display:grid; gap:14px; min-width:0; grid-template-columns:minmax(0,1fr) }
+.item-card-top,.item-card-bottom { display:flex; align-items:center; justify-content:space-between; gap:6px }
+.item-card .quick-status { margin-left:auto; padding:0 }
+.item-card-meta { margin:0; min-width:0 }
+.item-card-bottom,.quick[data-quantity] { color:var(--muted); font-size:13px; font-weight:400; white-space:nowrap }
+.item-card-bottom .quick { padding:0; flex:none }
+.item-card-top .item-avatar { flex:none }
+@media(max-width:720px) {
+  .item-cards { grid-template-columns:repeat(auto-fill,minmax(152px,1fr)); gap:10px; padding:10px }
+  .item-card { padding:12px; gap:12px }
+  .item-card .item-avatar { width:34px; height:34px }
+  .item-card-top .status { padding:3px 5px }
+  .item-cards:has([data-pick]) { grid-template-columns:repeat(auto-fill,minmax(175px,1fr)) }
+  #tagFilterMenu .tag-filter-popover { width:min(270px,72vw) }
 }
 </style>
 </head>
@@ -1150,7 +1177,7 @@ document.getElementById("aboutWuji").onclick = () => {
   openModal("关于物迹", `
     <div class="about-brand">
       <img src="${document.querySelector('.brand-logo').src}" width="54" height="54" alt="">
-      <div><strong>物迹 <small class="muted app-version">v1.2.1</small></strong><span class="muted">作者 · ShhCY</span></div>
+      <div><strong>物迹 <small class="muted app-version">v1.2.2</small></strong><span class="muted">作者 · ShhCY</span></div>
     </div>
     <p>按系统和分类整理个人物品，用标签和自定义属性记录细节，随时查看哪些物品需要添置、更换或丢弃，哪些仍在闲置。</p>
     <p>支持离线使用、JSON 备份和 Supabase 多设备同步。</p>`,
@@ -1402,6 +1429,116 @@ function statusHTML(status) {
 function tagHTML(tag) {
   return `<span class="tag"><i class="tag-dot" style="background:${escapeHTML(tag.color || "#999")}"></i>${escapeHTML(tag.name)}</span>`;
 }
+function shortDate(value) {
+  const date = new Date(value), today = new Date(), yesterday = new Date();
+  if (!value || !Number.isFinite(date.getTime())) return "—";
+  yesterday.setDate(today.getDate()-1);
+  if (date.toDateString()===today.toDateString()) return "今天";
+  if (date.toDateString()===yesterday.toDateString()) return "昨天";
+  return date.getFullYear()===today.getFullYear() ? (date.getMonth()+1)+"/"+date.getDate() : formatDate(value);
+}
+
+function tagChoices(name, selected=[]) {
+  return db.tagDefinitions.map(tag=>`
+    <label class="checkbox-chip">
+      <input type="checkbox" name="${name}" value="${escapeHTML(tag.id)}" ${selected.includes(tag.id)?"checked":""}>
+      ${tagHTML(tag)}
+    </label>`).join("") || '<span class="muted">暂无标签</span>';
+}
+
+function expandParents(id, expanded) {
+  for (let c=getCategory(id); c?.parentId; c=getCategory(c.parentId)) expanded.add(c.parentId);
+}
+
+// 选择、管理和筛选共享行结构，各自维护选中项及展开状态。
+function categoryRows(categories, selected, expanded, mode="pick") {
+  const target = {filter:"data-category-filter",manage:"data-tree-category",pick:"data-pick-category"}[mode];
+  function rows(parent,depth) {
+    return categories.filter(c=>(c.parentId || null)===parent).map(c=>{
+      const id=escapeHTML(c.id), name=escapeHTML(c.name);
+      const children=rows(c.id,depth+1);
+      const open=expanded.has(c.id);
+      const ids=mode==="manage" ? new Set(getDescendantCategoryIds(c.id)) : null;
+      return `<div class="category-tree-node">
+        <div class="category-tree-row" style="padding-left:${Math.min(depth*18,108)}px">
+          ${children ? `<button type="button" class="category-tree-toggle" data-toggle-category="${id}"
+            aria-expanded="${open}" aria-label="展开或折叠${name}">${open?"▾":"▸"}</button>`
+            : '<span class="category-tree-toggle-placeholder"></span>'}
+          <button type="button" class="btn small category-tree-filter" ${target}="${id}" aria-pressed="${selected===c.id}">
+            <span class="category-tree-label">${name}</span>
+            ${ids ? `<span class="tree-count">${db.items.filter(i=>ids.has(i.categoryId)).length}</span>` : ""}
+          </button>
+        </div>
+        ${children ? `<div class="category-tree-children" ${open?"":"hidden"}>${children}</div>` : ""}
+      </div>`;
+    }).join("");
+  }
+  return rows(null,0);
+}
+
+function bindCategoryPicker(root,choose) {
+  root.onclick = event=>{
+    const toggle=event.target.closest("[data-toggle-category]");
+    if (toggle) {
+      const children=toggle.parentElement.nextElementSibling;
+      children.hidden=!children.hidden;
+      toggle.textContent=children.hidden?"▸":"▾";
+      toggle.setAttribute("aria-expanded",String(!children.hidden));
+      return;
+    }
+    const option=event.target.closest("[data-pick-category]");
+    if (!option) return;
+    root.querySelectorAll("[data-pick-category]").forEach(el=>el.setAttribute("aria-pressed",String(el===option)));
+    choose(option.dataset.pickCategory);
+  };
+}
+
+// 保留表单的选项范围和 change 校验，统一可见的选择控件。
+function bindScopePickers(root) {
+  const controls = [];
+  for (const select of root.querySelectorAll("#itemSystem,#attrSystem,#itemCategory,#attrCategory,#categoryParent")) {
+    const system=select.id.endsWith("System");
+    const button=document.createElement("button");
+    button.id=select.id+"Button";
+    button.type="button";
+    button.className="form-control scope-picker";
+    button.setAttribute("aria-haspopup",system?"menu":"dialog");
+    button.setAttribute("aria-expanded","false");
+    select.hidden=true;
+    select.after(button);
+    const sync=()=>{
+      button.textContent=(!system && select.value ? getCategoryPath(select.value) : select.selectedOptions[0]?.textContent) || "请选择";
+      button.title=button.textContent;
+    };
+    controls.push(sync);
+    sync();
+    button.onclick=()=>{
+      const choose=value=>{
+        if (value===select.value) return;
+        select.value=value;
+        select.dispatchEvent(new Event("change",{bubbles:true}));
+      };
+      const options=[...select.options];
+      if (system) {
+        popup(button,[{entries:options.map(o=>[o.value,o.textContent]),current:select.value}],choose);
+        return;
+      }
+      const expanded=new Set();
+      expandParents(select.value,expanded);
+      const tree=document.createElement("div");
+      tree.className="category-tree-list";
+      const categories=options.slice(1).map(o=>getCategory(o.value)).filter(Boolean);
+      const empty=select.id==="itemCategory" ? "" :
+        `<button type="button" class="btn small category-tree-filter" data-pick-category="" aria-pressed="${!select.value}">${options[0].textContent}</button>`;
+      tree.innerHTML=empty+categoryRows(categories,select.value,expanded);
+      if (!tree.childElementCount) tree.innerHTML='<div class="muted">当前没有可选分类，请先选择系统或创建分类</div>';
+      bindCategoryPicker(tree,value=>{dismissPopup(true);choose(value);});
+      popup(button,[],choose,tree);
+    };
+  }
+  root.querySelector(".modal").addEventListener("change",()=>controls.forEach(sync=>sync()));
+}
+
 function categoryOptions(systemId, selectedId = "") {
   const categories = db.categories.filter(x => x.systemId === systemId);
   const output = [];
@@ -1466,7 +1603,7 @@ function dismissPopup(restoreFocus=false) {
   anchor.setAttribute("aria-expanded","false");
   if (restoreFocus) anchor.focus({preventScroll:true});
 }
-function popup(anchor, groups, choose) {
+function popup(anchor, groups, choose, tree=null) {
   const same = activePopup?.anchor === anchor;
   dismissPopup();
   if (same) return;
@@ -1474,7 +1611,12 @@ function popup(anchor, groups, choose) {
   menu.className = "system-actions-popover choice-popup";
   menu.setAttribute("role","menu");
   menu.setAttribute("aria-label",anchor.getAttribute("aria-label") || anchor.textContent);
-  for (const {title,entries,current} of groups) {
+  if (tree) {
+    menu.classList.add("tree-popup");
+    menu.setAttribute("role","dialog");
+    menu.append(tree);
+  }
+  for (const {title,entries,current,status} of groups) {
     const section = document.createElement("div");
     section.setAttribute("role","group");
     if (title) {
@@ -1486,7 +1628,8 @@ function popup(anchor, groups, choose) {
       button.type = "button";
       button.className = "system-menu-action"+(value==="delete"?" danger":"");
       button.dataset.choice = value;
-      button.textContent = label;
+      if (status) button.innerHTML=statusHTML(value);
+      else button.textContent = label;
       button.setAttribute("role",current==null?"menuitem":"menuitemradio");
       if (current!=null) button.setAttribute("aria-checked",value===String(current));
       button.onclick = () => { dismissPopup(true); choose(value); };
@@ -1500,20 +1643,27 @@ function popup(anchor, groups, choose) {
   const rect = anchor.getBoundingClientRect();
   activePopup = {anchor,menu,rect};
   const below = innerHeight-rect.bottom-14, above = rect.top-14;
-  const up = menu.offsetHeight>below && above>below;
+  const up = (tree || menu.offsetHeight>below) && above>below;
   menu.style.maxHeight = Math.max(0,up?above:below)+"px";
   menu.style.left = Math.max(8,Math.min(rect.left,innerWidth-menu.offsetWidth-8))+"px";
-  menu.style.top = (up ? rect.top-menu.offsetHeight-6 : rect.bottom+6)+"px";
+  if (up) {
+    menu.style.top="auto";
+    menu.style.bottom=(innerHeight-rect.top+6)+"px";
+  } else menu.style.top=(rect.bottom+6)+"px";
+  menu.tabIndex=-1;
   const buttons = [...menu.querySelectorAll("button")];
   menu.onkeydown = e=>{
     if (e.key==="Tab") return dismissPopup(true);
-    const index = buttons.indexOf(document.activeElement);
-    const next = {ArrowDown:index+1,ArrowUp:index-1,Home:0,End:buttons.length-1}[e.key];
-    if (typeof next!=="number") return;
+    const visible=buttons.filter(b=>b.getClientRects().length);
+    const index = visible.indexOf(document.activeElement);
+    const next = {ArrowDown:index+1,ArrowUp:index-1,Home:0,End:visible.length-1}[e.key];
+    if (typeof next!=="number" || !visible.length) return;
     e.preventDefault();
-    buttons[(next+buttons.length)%buttons.length].focus();
+    visible[(next+visible.length)%visible.length].focus();
   };
-  (menu.querySelector('[aria-checked="true"]') || buttons[0]).focus({preventScroll:true});
+  const focus=menu.querySelector('[aria-checked="true"],[aria-pressed="true"]') || buttons[0];
+  (focus || menu).focus({preventScroll:true});
+  if (focus) menu.scrollTop=Math.max(0,focus.offsetTop-menu.clientHeight/2);
 }
 document.addEventListener("click",e=>{
   if (activePopup && !activePopup.menu.contains(e.target) && !activePopup.anchor.contains(e.target)) dismissPopup();
@@ -1534,7 +1684,7 @@ window.addEventListener("scroll",e=>{
 
 const statusChoices = [0,4,1,3,2].map(id=>[String(id),STATUS[id].name]);
 function statusPopup(anchor,current,choose) {
-  popup(anchor,[{entries:statusChoices,current}],value=>choose(Number(value)));
+  popup(anchor,[{entries:statusChoices,current,status:true}],value=>choose(Number(value)));
 }
 function sortControl() {
   return `<button type="button" class="field item-sort" aria-haspopup="menu" aria-expanded="false"
@@ -1576,6 +1726,7 @@ function restorePage(page,systemId) {
   state.sort=SORT_OPTIONS.has(saved.sort)?saved.sort:"updatedAt-desc";
   state.categoryTreeMode=!!saved.categoryTreeMode;
   state.expandedCategories=new Set(Array.isArray(saved.expanded)?saved.expanded.filter(inSystem):[]);
+  expandParents(state.categoryId,state.expandedCategories);
   state.keyword=typeof saved.keyword==="string"?saved.keyword:"";
   state.status=["0","1","2","3","4"].includes(saved.status)?saved.status:"";
   state.tagIds=Array.isArray(saved.tagIds)?saved.tagIds.filter(id=>getTag(id)):[];
@@ -1710,9 +1861,10 @@ function overviewPanel(key,items,expanded=false) {
           <span class="item-avatar emoji-avatar">${escapeHTML(item.avatar || "📦")}</span>
           <button type="button" class="recent-main">
             <span class="recent-name">${escapeHTML(item.name)}</span>
-            <span class="recent-meta">${escapeHTML(getSystem(item.systemId)?.name || "未知系统")} · ${escapeHTML(getCategoryPath(item.categoryId) || "未分类")}${key==="recent" ? " · "+formatDate(item.updatedAt) : ""}</span>
+            <span class="recent-meta">${escapeHTML(getSystem(item.systemId)?.name || "未知系统")}${key==="recent" || key==="pending" ? "" : " · "+escapeHTML(getCategoryPath(item.categoryId) || "未分类")}</span>
           </button>
-          <span class="recent-end">${quickFields(item,"status")}${quickFields(item,"quantity")}</span>
+          <span class="recent-end">${key==="recent" ? `<time title="${formatDate(item.updatedAt)}">${shortDate(item.updatedAt)}</time>` :
+            quickFields(item,"status")+(key==="pending"?"":quickFields(item,"quantity"))}</span>
         </div>`).join("") || `<div class="empty">${key==="pending" ? "暂无待办事项" : "暂无符合条件的物品"}</div>`}
     </div>
   </section>`;
@@ -1811,8 +1963,8 @@ function renderSystemPage() {
           <div class="tag-filter-popover status-filter-popover">
             <div class="tag-filter-options">
               <label class="tag-filter-option"><input type="radio" name="filterStatus" value="" ${!state.status ? "checked" : ""}>全部状态</label>
-              ${statusChoices.map(([k, label]) =>
-                `<label class="tag-filter-option"><input type="radio" name="filterStatus" value="${k}" ${state.status === k ? "checked" : ""}>${escapeHTML(label)}</label>`
+              ${statusChoices.map(([k]) =>
+                `<label class="tag-filter-option"><input type="radio" name="filterStatus" value="${k}" ${state.status === k ? "checked" : ""}>${statusHTML(k)}</label>`
               ).join("")}
             </div>
           </div>
@@ -1821,9 +1973,7 @@ function renderSystemPage() {
           <summary class="field tag-filter-summary">标签筛选${state.tagIds.length ? `（${state.tagIds.length}）` : ""}</summary>
           <div class="tag-filter-popover">
             <div class="tag-filter-heading">标签选择</div>
-            <div class="tag-filter-options">
-              ${db.tagDefinitions.map(tag => `<label class="tag-filter-option"><input type="checkbox" name="filterTag" value="${tag.id}" ${state.tagIds.includes(tag.id) ? "checked" : ""}><i class="tag-dot" style="background:${escapeHTML(tag.color || "#999")}"></i>${escapeHTML(tag.name)}</label>`).join("") || `<span class="muted">暂无标签</span>`}
-            </div>
+            <div class="checkbox-list">${tagChoices("filterTag",state.tagIds)}</div>
             <div class="tag-filter-heading">标签关系</div>
             <div class="tag-filter-mode">
               <label><input type="radio" name="tagMatch" value="AND" ${state.tagMatch === "AND" ? "checked" : ""}> 与（同时包含）</label>
@@ -1855,36 +2005,12 @@ function renderCategoryStrip(systemId) {
     .sort(compareOrder);
   const roots = categories.filter(c => !c.parentId);
 
-  const renderTreeButtons = (parentId, depth = 0) => {
-    return categories
-      .filter(c => (c.parentId || null) === (parentId || null))
-      .map(category => {
-        const children = categories.filter(c => c.parentId === category.id);
-        const hasChildren = children.length > 0;
-        const expanded = state.expandedCategories.has(category.id);
-        return `
-          <div class="category-tree-node">
-            <div class="category-tree-row" style="padding-left:${depth * 18}px">
-              ${hasChildren
-                ? `<button type="button" class="category-tree-toggle" data-toggle-category="${category.id}" aria-label="${expanded ? "折叠" : "展开"}${escapeHTML(category.name)}" aria-expanded="${expanded}">${expanded ? "▾" : "▸"}</button>`
-                : `<span class="category-tree-toggle-placeholder"></span>`}
-              <button class="btn small category-tree-filter ${state.categoryId === category.id ? "primary" : ""}"
-                data-category-filter="${category.id}">
-                <span class="category-tree-label">${escapeHTML(category.name)}</span>
-              </button>
-            </div>
-            ${hasChildren ? `<div class="category-tree-children" ${expanded ? "" : "hidden"}>${renderTreeButtons(category.id, depth + 1)}</div>` : ""}
-          </div>
-        `;
-      }).join("");
-  };
-
   const categoryContent = state.categoryTreeMode
     ? `<div class="category-tree-list">
          <button class="btn small category-tree-filter ${!state.categoryId ? "primary" : ""}" data-category-filter="">
            <span class="category-tree-label">全部分类</span>
          </button>
-         ${renderTreeButtons(null, 0) || `<div class="muted" style="padding:10px 4px">暂无分类，请先创建分类</div>`}
+         ${categoryRows(categories,state.categoryId,state.expandedCategories,"filter") || `<div class="muted" style="padding:10px 4px">暂无分类，请先创建分类</div>`}
        </div>`
     : `<div class="category-strip-body">
          <button class="btn small ${!state.categoryId ? "primary" : ""}" data-category-filter="">全部分类</button>
@@ -2008,28 +2134,24 @@ function openBatch(event) {
   popup(event.currentTarget,[{entries:Object.entries(batchActions)}],op=>batchDialog(items,op));
 }
 function batchDialog(items,op) {
-  function radio(value,label) {
-    return `<label class="tag-filter-option"><input type="radio" name="target" value="${escapeHTML(value)}">${escapeHTML(label)}</label>`;
-  }
-  function branches(parentId) {
-    return getCategoryChildren(parentId).filter(c=>c.systemId===state.systemId).map(c=>{
-      const children = branches(c.id);
-      return children ? `<details open class="batch-tree"><summary>${escapeHTML(c.name)}</summary>
-        <div>${radio(c.id,"选择「"+c.name+"」")}${children}</div></details>` : radio(c.id,c.name);
-    }).join("");
-  }
   let content;
-  if (op==="status") content=statusChoices.map(([id,label])=>radio(id,label)).join("");
-  else if (op==="categoryId") content=branches(null) || "暂无分类";
+  if (op==="status") content=statusChoices.map(([id])=>
+    `<label class="tag-filter-option"><input type="radio" name="target" value="${id}">${statusHTML(id)}</label>`).join("");
+  else if (op==="categoryId") {
+    const categories=db.categories.filter(c=>c.systemId===state.systemId).sort(compareOrder);
+    content=`<div class="category-tree-list">${categoryRows(categories,null,new Set(categories.map(c=>c.id))) || "暂无分类"}</div>`;
+  }
   else if (op==="delete") content="将永久删除选中的物品及关联数据，此操作不可撤销。";
-  else content='<div class="checkbox-list">'+(db.tagDefinitions.map(t=>
-    `<label class="checkbox-chip"><input type="checkbox" value="${escapeHTML(t.id)}">${escapeHTML(t.name)}</label>`).join("") || "暂无标签")+'</div>';
+  else content=`<div class="checkbox-list">${tagChoices("batchTag")}</div>`;
   openModal(batchActions[op]+" · 已选 "+items.length+" 项",`<div id="batchValue">${content}</div>`,
     `<button class="btn" id="cancelBatch">取消</button>
      <button class="btn ${op==="delete"?"danger":"primary"}" id="confirmBatch">${op==="delete"?"删除 "+items.length+" 项":"确定"}</button>`);
+  let categoryId;
+  if (op==="categoryId") bindCategoryPicker(document.getElementById("batchValue"),id=>categoryId=id);
   document.getElementById("cancelBatch").onclick = closeModal;
   document.getElementById("confirmBatch").onclick = () => {
     const values = [...document.querySelectorAll("#batchValue input:checked")].map(x=>x.value);
+    if (categoryId) values.push(categoryId);
     if (op==="delete") {
       if (!confirm("确定永久删除这 "+items.length+" 条物品记录吗？")) return;
     } else if (!values.length) return alert("请至少选择一项");
@@ -2113,13 +2235,13 @@ function renderItemRows(items) {
           <div class="item-card-top">
             ${pickBox(item)}
             <div class="item-avatar emoji-avatar">${escapeHTML(item.avatar || "📦")}</div>
-            <div>
-              <div class="item-card-name">${escapeHTML(item.name)} ${selection ? statusHTML(item.status) : quickFields(item,"status")}</div>
-              <div class="item-card-meta">${escapeHTML(getCategoryPath(item.categoryId) || "未分类")}</div>
-            </div>
+            ${selection ? statusHTML(item.status) : quickFields(item,"status")}
           </div>
-          <div class="item-card-meta">数量 ${selection ? escapeHTML(item.quantity) : quickFields(item,"quantity")}</div>
-          <div class="item-card-tags">${getItemTags(item.id).map(tagHTML).join("")}</div>
+          <div class="item-card-name" title="${escapeHTML(item.name)}">${escapeHTML(item.name)}</div>
+          <div class="item-card-bottom">
+            <span class="item-card-meta" title="${escapeHTML(getCategoryPath(item.categoryId))}">${escapeHTML(getCategoryPath(item.categoryId) || "未分类")}</span>
+            ${selection ? "× "+escapeHTML(item.quantity) : quickFields(item,"quantity")}
+          </div>
         </div>
       `).join("")}
     </div>`;
@@ -2143,7 +2265,7 @@ function renderItemRows(items) {
               </td>
               <td>${selection ? statusHTML(item.status) || "—" : quickFields(item,"status")}</td>
               <td class="muted">${escapeHTML(getCategoryPath(item.categoryId) || "未分类")}</td>
-              <td>${selection ? escapeHTML(item.quantity) : quickFields(item,"quantity")}</td>
+              <td>${selection ? "× "+escapeHTML(item.quantity) : quickFields(item,"quantity")}</td>
               <td>${getItemTags(item.id).slice(0, 3).map(tagHTML).join("")}</td>
               <td class="muted">${formatDate(item.updatedAt)}</td>
             </tr>
@@ -2160,30 +2282,8 @@ function renderItemRows(items) {
  * ======================================================= */
 
 function renderCategoryTree(systemId, selectedId, managerExpanded) {
-  const roots = db.categories
-    .filter(x => x.systemId === systemId && !x.parentId)
-    .sort(compareOrder);
-
-  const renderNode = (node, depth) => {
-    const children = getCategoryChildren(node.id)
-      .sort(compareOrder);
-    const expanded = managerExpanded.has(node.id);
-    const count = db.items.filter(item =>
-      getDescendantCategoryIds(node.id).includes(item.categoryId)
-    ).length;
-
-    return `
-      <div class="tree-node ${selectedId === node.id ? "selected" : ""}" data-tree-category="${node.id}">
-        <span class="tree-indent" style="width:${depth * 17}px"></span>
-        <button class="tree-toggle" data-toggle-category="${node.id}">${children.length ? (expanded ? "⌄" : "›") : "·"}</button>
-        <span class="tree-name">${escapeHTML(node.name)}</span>
-        <span class="tree-count">${count}</span>
-      </div>
-      ${children.length && expanded ? children.map(child => renderNode(child, depth + 1)).join("") : ""}
-    `;
-  };
-
-  return roots.map(root => renderNode(root, 0)).join("") || `<div class="empty">暂无分类</div>`;
+  const categories=db.categories.filter(c=>c.systemId===systemId).sort(compareOrder);
+  return categoryRows(categories,selectedId,managerExpanded,"manage") || '<div class="empty">暂无分类</div>';
 }
 
 function renderTagsPage() {
@@ -2717,6 +2817,7 @@ function openModal(title, body, footer, wide = false) {
       </div>
     </div>
   `;
+  bindScopePickers(root);
   document.getElementById("modalCloseBtn").onclick = closeModal;
   document.getElementById("modalBackdrop").addEventListener("click", event => {
     if (event.target.id === "modalBackdrop") closeModal();
@@ -2861,7 +2962,7 @@ function openCategoryManager(systemId) {
         refreshTree();
       };
     });
-    document.querySelectorAll("[data-toggle-category]").forEach(el => {
+    document.querySelectorAll("#categoryTree [data-toggle-category]").forEach(el => {
       el.onclick = event => {
         event.stopPropagation();
         const id = el.dataset.toggleCategory;
@@ -3018,18 +3119,13 @@ function openItemModal(defaultSystemId = null, defaultCategoryId = null, itemId 
             ${field("所属分类", categorySelect, true)}
             ${field("数量", `<input class="form-control" id="itemQuantity" type="number" min="1" step="1" value="${copyId ? 1 : item?.quantity ?? 1}">`, true)}
             ${field("状态", `<input type="hidden" id="itemStatus" value="${Number(item?.status ?? 0)}">
-              <button type="button" class="form-control" aria-haspopup="menu" aria-expanded="false" id="itemStatusButton">${STATUS[item?.status]?.name || STATUS[0].name} ▾</button>`)}
+              <button type="button" class="form-control" aria-haspopup="menu" aria-expanded="false" id="itemStatusButton">${statusHTML(item?.status ?? 0)}</button>`)}
           </div>
         </div>
         <div class="form-section">
           <div class="form-section-title">标签</div>
           <div class="checkbox-list" id="itemTagList">
-            ${db.tagDefinitions.map(tag => `
-              <label class="checkbox-chip">
-                <input type="checkbox" name="itemTag" value="${tag.id}" ${selectedTags.includes(tag.id) ? "checked" : ""}>
-                <i class="tag-dot" style="background:${escapeHTML(tag.color)}"></i>${escapeHTML(tag.name)}
-              </label>
-            `).join("") || `<span class="muted">暂无标签，可先在标签管理中创建</span>`}
+            ${tagChoices("itemTag",selectedTags)}
           </div>
           <button type="button" class="btn small" id="createTagFromItem" style="margin-top:10px">＋ 创建标签</button>
         </div>
@@ -3053,7 +3149,7 @@ function openItemModal(defaultSystemId = null, defaultCategoryId = null, itemId 
   const statusButton = document.getElementById("itemStatusButton");
   statusButton.onclick = () => statusPopup(statusButton,statusInput.value,value=>{
     statusInput.value = value;
-    statusButton.textContent = STATUS[value].name+" ▾";
+    statusButton.innerHTML = statusHTML(value);
   });
   const avatarEl = document.getElementById("itemAvatar");
   // 允许正常输入/粘贴/输入法组合；离开输入框时再截取首个字符，保存时也会再次规范化。
@@ -3126,12 +3222,7 @@ function openItemModal(defaultSystemId = null, defaultCategoryId = null, itemId 
     openTagModal(null, () => {
       const current = [...document.querySelectorAll('input[name="itemTag"]:checked')].map(x => x.value);
       const tagContainer = document.getElementById("itemTagList");
-      tagContainer.innerHTML = db.tagDefinitions.map(tag => `
-        <label class="checkbox-chip">
-          <input type="checkbox" name="itemTag" value="${tag.id}" ${current.includes(tag.id) ? "checked" : ""}>
-          <i class="tag-dot" style="background:${escapeHTML(tag.color)}"></i>${escapeHTML(tag.name)}
-        </label>
-      `).join("");
+      tagContainer.innerHTML = tagChoices("itemTag",current);
     });
   };
 
@@ -3660,14 +3751,14 @@ function renderItemDetail(item) {
 
                 ${renderInfoItem("所属系统", system?.name)}
 
-                ${renderInfoItem("所属分类", category?.name)}
+                ${renderInfoItem("所属分类", getCategoryPath(item.categoryId))}
 
-                ${renderInfoItem("数量", item.quantity)}
+                ${renderInfoItem("数量", "× "+item.quantity)}
 
-                ${renderInfoItem(
-                    "当前状态",
-                    STATUS[item.status]?.name || "未知"
-                )}
+                <div class="detail-info-item">
+                  <div class="detail-info-label">当前状态</div>
+                  <div class="detail-info-value">${statusHTML(item.status)}</div>
+                </div>
 
             </div>
         </div>
