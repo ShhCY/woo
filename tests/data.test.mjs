@@ -20,13 +20,13 @@ const { matchesItem, sortItems } = await import("../js/services/search.js");
 const sync = await import("../js/services/supabase.js");
 beforeEach(() => database.replaceDB(deepClone(DEFAULT_DB)));
 
-test("V1 数据、原有键名和导入校验", () => {
+test("V2 数据、原有键名和导入校验", () => {
   assert.equal(STORAGE_KEY, "wuji_inventory_storage_v1");
-  assert.equal(DATA_VERSION, 1);
+  assert.equal(DATA_VERSION, 2);
   const saved = JSON.parse(storage.get(STORAGE_KEY));
   assert.deepEqual(saved, DEFAULT_DB);
   validateImportedDB(saved);
-  assert.throws(() => validateImportedDB({ ...saved, version: 2 }));
+  assert.throws(() => validateImportedDB({ ...saved, version: 3 }));
   assert.throws(() => validateImportedDB({ ...saved, itemTags: [{ itemId: "missing" }] }));
 });
 
@@ -42,13 +42,13 @@ test("物品写入、搜索、数量排序和关联清理", () => {
   assert.equal(getItem(item.id).quantity, 2);
   assert.equal(getAttributeValue(item.id, "attr-brand"), "TestBrand");
   deleteItem(item.id);
-  assert.equal(getItem(item.id), undefined);
-  assert.equal(getItemTags(item.id).length, 0);
-  assert.equal(getAttributeValue(item.id, "attr-brand"), "");
+  assert.ok(getItem(item.id).deletedAt);
+  assert.equal(getItemTags(item.id).length, 1);
+  assert.equal(getAttributeValue(item.id, "attr-brand"), "TestBrand");
   validateImportedDB(JSON.parse(storage.get(STORAGE_KEY)));
 });
 
-test("批量移动遇到必填属性时整批取消，删除同步清理关联", () => {
+test("批量移动遇到必填属性时整批取消，删除保留可恢复记录", () => {
   const items = database.db.items.filter((i) => i.systemId === "sys-digital");
   database.updateDB((draft) => {
     draft.attributeDefinitions.find((a) => a.id === "attr-brand").required = true;
@@ -57,7 +57,7 @@ test("批量移动遇到必填属性时整批取消，删除同步清理关联",
   assert.throws(() => applyBatch(items, "categoryId", "cat-phone"), /必填属性/);
   assert.equal(storage.get(STORAGE_KEY), saved);
   applyBatch(items, "delete");
-  assert.ok(items.every((i) => !getItem(i.id)));
+  assert.ok(items.every((i) => getItem(i.id).deletedAt));
   validateImportedDB(database.db);
 });
 
@@ -99,4 +99,69 @@ test("远端时间戳与上次同步不符时在写入前中止", () => {
   sync.saveSupabaseSyncMeta({ updatedAt: "old" });
   assert.throws(() => sync.checkUpload(config, { exists: true, updatedAt: "changed" }), /已阻止/);
   assert.equal(sync.checkUpload(config, { exists: true, updatedAt: "old" }).updatedAt, "old");
+});
+
+test("部分归档保留数量、关联；回收站恢复原位置；确认后合并", async () => {
+  const { archive, changeRecords, mergeTarget } = await import("../js/services/records.js");
+  const { itemCount } = await import("../js/services/statistics.js");
+  const i = saveItem(
+    null,
+    { name: "测试", systemId: "sys-digital", categoryId: "cat-phone", quantity: 5, status: 0 },
+    ["tag-work"],
+    { "attr-brand": "A" },
+  );
+  const count = itemCount();
+  archive([i.id], { archivedAt: "2020-01-01", archiveReason: "赠送", archiveNote: "" }, 2);
+  const archived = database.db.items.find((x) => x.sourceItemId === i.id);
+  assert.equal(itemCount(), count);
+  assert.equal(getItem(i.id).quantity, 3);
+  assert.equal(getItemTags(archived.id).length, 1);
+  assert.equal(getAttributeValue(archived.id, "attr-brand"), "A");
+  const ids = new Set([archived.id]);
+  changeRecords(ids, "archive", "delete");
+  changeRecords(ids, "trash", "restore");
+  assert.equal(getItem(archived.id).archiveReason, "赠送");
+  assert.ok(mergeTarget(database.db, getItem(archived.id)));
+  changeRecords(ids, "archive", "restore", true);
+  assert.equal(getItem(i.id).quantity, 5);
+  deleteItem(i.id);
+  changeRecords(new Set([i.id]), "trash", "purge");
+  assert.equal(getItem(i.id), undefined);
+  assert.equal(getItemTags(i.id).length, 0);
+});
+
+test("V1 迁移保留库存及关联，拒绝分类环和非法数量", async () => {
+  const { migrate } = await import("../js/core/lifecycle.js");
+  const old = deepClone(DEFAULT_DB);
+  old.version = 1;
+  delete old.items[0].archivedAt;
+  const next = migrate(old);
+  assert.equal(next.items[0].archivedAt, null);
+  assert.equal(old.version, 1);
+  assert.equal(validateImportedDB(next), true);
+  next.categories[0].parentId = next.categories[0].id;
+  assert.throws(() => validateImportedDB(next), /分类层级/);
+  next.categories[0].parentId = null;
+  next.items[0].quantity = -1;
+  assert.throws(() => validateImportedDB(next), /数量/);
+});
+
+test("归档信息修改、属性不匹配和分类失效恢复", async () => {
+  const { archive, mergeTarget, changeRecords } = await import("../js/services/records.js");
+  const item = database.db.items.find((i) => i.quantity > 1);
+  const fields = { archiveReason: "赠送", archivedAt: "2020-01-01", archiveNote: "" };
+  archive([item.id], fields, 1);
+  const id = database.db.items.find((i) => i.sourceItemId === item.id).id;
+  archive([id], { ...fields, archiveReason: "出售", archiveNote: "二手出售" }, undefined, true);
+  database.updateDB((d) => {
+    d.items.find((i) => i.id === item.id).description = "已修改";
+  });
+  assert.equal(mergeTarget(database.db, getItem(id)), null);
+  database.updateDB((d) => {
+    d.items.find((i) => i.id === id).categoryId = "lost-category";
+  });
+  assert.throws(() => changeRecords(new Set([id]), "archive", "restore"), /分类/);
+  changeRecords(new Set([id]), "archive", "restore", false, { [id]: item.categoryId });
+  assert.equal(getItem(id).categoryId, item.categoryId);
+  assert.equal(getItem(id).status, 0);
 });

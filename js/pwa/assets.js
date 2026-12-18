@@ -70,5 +70,10 @@ export const ASSETS = [
   "js/utils/format.js",
   "js/utils/id.js",
   "js/utils/storage.js",
+  "js/core/lifecycle.js",
+  "js/core/backups.js",
+  "js/services/records.js",
+  "js/pages/records.js",
+  "js/pages/backupManager.js",
   "js/view.js",
 ];

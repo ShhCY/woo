@@ -1,8 +1,10 @@
+import { bindBackups } from "./backupManager.js";
+import { migrate } from "../core/lifecycle.js";
 import { ask, reportError } from "../components/feedback.js";
 import { renderPageHeader } from "../components/pageHeader.js";
 import { showToast } from "../components/toast.js";
-import { DATA_VERSION } from "../config.js";
-import { db, replaceDB } from "../core/database.js";
+import { STORAGE_KEY, DATA_VERSION } from "../config.js";
+import { db, loadWarning, replaceDB } from "../core/database.js";
 import { DEFAULT_DB, deepClone } from "../core/model.js";
 import { validateImportedDB } from "../core/validation.js";
 import { offlineStatus } from "../pwa/install.js";
@@ -29,11 +31,13 @@ export function renderSettingsPage() {
       <div class="panel-header"><div class="panel-title">本地数据备份</div></div>
       <div class="panel-body"><p class="muted">本地数据保存在当前浏览器 LocalStorage 中。建议在重要修改前导出 JSON 备份。</p><div class="actions"><button class="btn primary" id="settingsExportBtn">导出 JSON</button><button class="btn" id="settingsImportBtn">导入 JSON</button></div></div>
     </section>
-    <section class="panel"><div class="panel-header"><div class="panel-title">危险操作</div></div><div class="panel-body"><p class="muted">清空当前浏览器中的物品管理数据。此操作不可撤销，请先导出备份。</p><button class="btn danger" id="resetDataBtn">清空并重新初始化</button></div></section>
+    <section class="panel"><div class="panel-header"><div class="panel-title">备份与恢复</div></div><div class="panel-body"><div class="actions"><button class="btn" id="manualBackup">手动备份</button><button class="btn" id="auditDB">检查完整性</button></div><div id="backups"></div></div></section><section class="panel"><div class="panel-header"><div class="panel-title">危险操作</div></div><div class="panel-body"><p class="muted">清空当前浏览器中的物品管理数据。此操作不可撤销，请先导出备份。</p><button class="btn danger" id="resetDataBtn">清空并重新初始化</button></div></section>
   `;
 }
 function exportJSON() {
-  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json;charset=utf-8" });
+  const blob = new Blob([loadWarning ? localStorage.getItem(STORAGE_KEY) : JSON.stringify(db, null, 2)], {
+    type: "application/json;charset=utf-8",
+  });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -49,11 +53,11 @@ export function importJSON(event) {
   const reader = new FileReader();
   reader.onload = async () => {
     try {
-      const imported = JSON.parse(reader.result);
+      const imported = migrate(JSON.parse(reader.result));
       validateImportedDB(imported);
       if (!(await ask("导入将覆盖当前浏览器中的全部数据，建议先导出备份。确定继续吗？", "导入并覆盖", true)))
         return;
-      replaceDB(imported);
+      replaceDB(imported, "导入覆盖前");
       resetNavigation();
       render();
       showToast("数据导入成功");
@@ -73,12 +77,13 @@ export function importJSON(event) {
 async function resetData() {
   if (!(await ask("确定清空当前数据并重新初始化吗？此操作不可撤销。", "清空数据", true))) return;
   if (!(await ask("再次确认：当前所有系统、分类、物品、标签和属性都会被清空。", "清空数据", true))) return;
-  replaceDB(deepClone(DEFAULT_DB));
+  replaceDB(deepClone(DEFAULT_DB), "重置库存前");
   resetNavigation();
   render();
   showToast("数据已重新初始化");
 }
 export function bindSettingsPage() {
+  bindBackups();
   on("settingsExportBtn", "click", exportJSON);
   on("settingsImportBtn", "click", () => document.getElementById("importFile").click());
   on("resetDataBtn", "click", resetData);

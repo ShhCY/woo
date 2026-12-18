@@ -1,3 +1,4 @@
+import { current } from "../core/lifecycle.js";
 import { db } from "../core/database.js";
 import {
   getAttribute,
@@ -52,7 +53,7 @@ export function matchesItem(item, query) {
 }
 export function getFilteredItems(systemId) {
   return sortItems(
-    db.items.filter((item) => {
+    db.items.filter(current).filter((item) => {
       if (systemId && item.systemId !== systemId) return false;
       if (state.categoryId) {
         const ids = getDescendantCategoryIds(state.categoryId);

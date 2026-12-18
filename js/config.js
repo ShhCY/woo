@@ -1,7 +1,7 @@
-export const APP_VERSION = "1.2.11";
+export const APP_VERSION = "1.4.2";
 export const APP_NAME = "物迹";
 export const APP_AUTHOR = "ShhCY";
-export const DATA_VERSION = 1;
+export const DATA_VERSION = 2;
 export const STORAGE_KEY = "wuji_inventory_storage_v1";
 
 export const STATUS = {

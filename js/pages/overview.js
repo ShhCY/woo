@@ -1,3 +1,5 @@
+import { current } from "../core/lifecycle.js";
+import { archiveDialog } from "./records.js";
 import { renderPageHeader } from "../components/pageHeader.js";
 import { bindRow, quickFields } from "../components/quickEdit.js";
 import { bindSortPicker, sortControl } from "../components/sortPicker.js";
@@ -49,9 +51,11 @@ function overviewPanel(key, items, expanded = false) {
             <span class="recent-meta">${escapeHTML(getSystem(item.systemId)?.name || "未知系统")}${key === "recent" || key === "pending" ? "" : " · " + escapeHTML(getCategoryPath(item.categoryId) || "未分类")}</span>
           </button>
           <span class="recent-end">${
-            key === "recent"
-              ? `<time title="${formatDate(item.updatedAt)}">${shortDate(item.updatedAt)}</time>`
-              : quickFields(item, "status") + (key === "pending" ? "" : quickFields(item, "quantity"))
+            item.archivedAt
+              ? "已归档"
+              : key === "recent"
+                ? `<time title="${formatDate(item.updatedAt)}">${shortDate(item.updatedAt)}</time>`
+                : quickFields(item, "status") + (key === "pending" ? "" : quickFields(item, "quantity"))
           }</span>
         </div>`,
           )
@@ -69,7 +73,7 @@ export function renderHome() {
   )}
     <div class="global-search">
       <input type="search" id="globalSearch" class="field" aria-label="全局搜索" placeholder="搜索物品、系统、分类、标签或属性值" value="${escapeHTML(state.keyword)}">
-      <kbd>Ctrl / ⌘ + K</kbd>
+      <label><input type="checkbox" id="searchArchives" ${state.searchArchives ? "checked" : ""}> 包含归档</label><kbd>Ctrl / ⌘ + K</kbd>
     </div>
     <div id="overviewBody">${renderOverviewBody()}</div>`;
 }
@@ -77,12 +81,16 @@ function renderOverviewBody() {
   if (state.keyword.trim()) {
     return overviewPanel(
       "search",
-      sortItems(db.items.filter((item) => matchesItem(item, state.keyword))),
+      sortItems(
+        db.items
+          .filter((i) => current(i) || (state.searchArchives && i.archivedAt && !i.deletedAt))
+          .filter((item) => matchesItem(item, state.keyword)),
+      ),
       true,
     );
   }
   const systems = db.systems.slice().sort(compareOrder);
-  const recent = sortItems(db.items, "updatedAt-desc");
+  const recent = sortItems(db.items.filter(current), "updatedAt-desc");
   const pending = recent.filter((x) => [1, 2, 3].includes(x.status));
   const key = state.overviewList;
   const header = renderStats();
@@ -145,10 +153,16 @@ function bindOverviewActions() {
     el.onclick = () => navigate("system", el.dataset.openSystem);
   });
   document.querySelectorAll("[data-open-item]").forEach((el) => {
-    bindRow(el, el.dataset.openItem);
+    const item = db.items.find((i) => i.id === el.dataset.openItem);
+    if (item?.archivedAt) el.onclick = () => archiveDialog([item], true);
+    else bindRow(el, el.dataset.openItem);
   });
 }
 export function bindOverview() {
+  on("searchArchives", "change", (event) => {
+    state.searchArchives = event.target.checked;
+    refreshOverview();
+  });
   on("globalSearch", "input", (event) => {
     state.keyword = event.target.value;
     state.overviewList = "";

@@ -40,7 +40,10 @@
         <button class="nav-item" data-page="attributes"><span>属性管理</span></button>
       </div>
       <div class="sidebar-group">
-        <div class="nav-label">数据</div>
+        <div class="nav-label">记录</div>
+        <button class="nav-item" data-page="archive">物品归档</button>
+        <button class="nav-item" data-page="trash">回收站</button></div>
+      <div class="sidebar-group"><div class="nav-label">数据</div>
         <button class="nav-item" data-page="settings"><span>本地数据</span></button>
         <button class="nav-item" data-page="sync"><span>云端同步</span></button>
       </div>
@@ -80,6 +83,7 @@
         </div>
 
         <div class="item-detail-footer">
+            <button class="detail-btn detail-btn-secondary" id="detailArchive">归档</button>
             <button class="detail-btn detail-btn-danger" id="detailDeleteBtn">
                 删除物品
             </button>

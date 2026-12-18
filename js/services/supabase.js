@@ -1,7 +1,8 @@
+import { migrate } from "../core/lifecycle.js";
 import { validateImportedDB } from "../core/validation.js";
 import { now } from "../utils/date.js";
 import { SUPABASE_CONFIG_KEY, SUPABASE_SYNC_META_KEY } from "../config.js";
-import { db } from "../core/database.js";
+import { db, loadWarning, requireLatestLocal } from "../core/database.js";
 import { readJSON, writeJSON } from "../utils/storage.js";
 
 export const targetOf = (c) => JSON.stringify([c.url, c.data_namespace || "default"]);
@@ -87,7 +88,7 @@ export async function fetchSnapshot(config) {
   const data = await inventoryRequest(config);
   if (targetOf(config) !== targetOf(getSupabaseConfig())) throw new Error("同步目标已变更，请重试。");
   if (!data) return { exists: false, data: null, updatedAt: null };
-  validateImportedDB(data.data);
+  validateImportedDB(migrate(data.data));
   return { exists: true, data: data.data, updatedAt: data.updated_at };
 }
 
@@ -104,10 +105,13 @@ export function checkUpload(config, remote) {
 }
 
 export async function writeSnapshot(config, remote) {
+  requireLatestLocal();
+  if (loadWarning) throw Error("本机库存尚未通过校验，请先恢复数据");
+  if (targetOf(config) !== targetOf(getSupabaseConfig())) throw Error("同步目标已变化");
   const saved = await inventoryRequest(config, remote.exists ? "PATCH" : "POST", remote.updatedAt);
   if (targetOf(config) !== targetOf(getSupabaseConfig()))
     throw new Error("已写入原命名空间，请重新检查当前项目。");
   const updatedAt = saved.updated_at;
-  saveSupabaseSyncMeta({ updatedAt, syncedAt: now() });
+  saveSupabaseSyncMeta({ updatedAt, syncedAt: now(), direction: "上传" });
   return updatedAt;
 }

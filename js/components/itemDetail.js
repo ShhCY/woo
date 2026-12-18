@@ -1,3 +1,4 @@
+import { archiveDialog } from "../pages/records.js";
 import { ask } from "./feedback.js";
 import { statusHTML } from "./statusPicker.js";
 import { tagHTML } from "./tagPicker.js";
@@ -219,6 +220,11 @@ function renderItemDetail(item) {
   };
 
   // 编辑物品：复用当前项目已有的物品编辑表单。
+  document.getElementById("detailArchive").onclick = () => {
+    const record = getItem(currentDetailItemId);
+    closeItemDetail();
+    archiveDialog([record]);
+  };
   document.getElementById("detailEditBtn").onclick = () => {
     const id = currentDetailItemId;
     closeItemDetail();
@@ -230,7 +236,7 @@ function renderItemDetail(item) {
     const id = currentDetailItemId;
     const current = getItem(id);
     if (!current) return closeItemDetail();
-    if (!(await ask(`确定删除物品「${current.name}」吗？此操作不可撤销。`, "删除", true))) return;
+    if (!(await ask(`确定删除物品「${current.name}」吗？可在回收站恢复。`, "删除", true))) return;
 
     deleteItem(id);
     state.selectedItemId = null;

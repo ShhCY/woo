@@ -1,14 +1,15 @@
 import { db, replaceDB } from "../core/database.js";
 import { deepClone, touch } from "../core/model.js";
 import { getApplicableAttributes, getAttributeValue } from "../core/query.js";
-import { removeItems } from "./item.js";
 
 export function applyBatch(items, op, value) {
   const ids = new Set(items.map((i) => i.id));
   const next = deepClone(db);
   let changed = 0;
   if (op === "delete") {
-    removeItems(next, ids);
+    next.items
+      .filter((item) => ids.has(item.id))
+      .forEach((item) => (item.deletedAt = new Date().toISOString()));
     changed = ids.size;
   } else {
     if (op === "categoryId") {
@@ -60,7 +61,7 @@ export function applyBatch(items, op, value) {
     }
   }
   try {
-    replaceDB(next);
+    replaceDB(next, op === "delete" ? "批量移入回收站前" : undefined);
   } catch {
     throw new Error("本地保存失败，请检查存储空间。");
   }

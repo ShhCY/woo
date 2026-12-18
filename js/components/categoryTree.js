@@ -1,3 +1,4 @@
+import { current } from "../core/lifecycle.js";
 import { db } from "../core/database.js";
 import { compareOrder } from "../core/model.js";
 import { getDescendantCategoryIds } from "../core/query.js";
@@ -26,7 +27,7 @@ export function categoryRows(categories, selected, expanded, mode = "pick") {
           }
           <button type="button" class="btn small category-tree-filter" ${target}="${id}" aria-pressed="${selected === c.id}">
             <span class="category-tree-label">${name}</span>
-            ${ids ? `<span class="tree-count">${db.items.filter((i) => ids.has(i.categoryId)).length}</span>` : ""}
+            ${ids ? `<span class="tree-count">${db.items.filter(current).filter((i) => ids.has(i.categoryId)).length}</span>` : ""}
           </button>
         </div>
         ${children ? `<div class="category-tree-children" ${open ? "" : "hidden"}>${children}</div>` : ""}

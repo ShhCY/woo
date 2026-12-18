@@ -1,3 +1,4 @@
+import { archiveDialog } from "../pages/records.js";
 import { ask, reportError } from "./feedback.js";
 import { bindCategoryPicker, categoryRows } from "./categoryTree.js";
 import { popup } from "./menu.js";
@@ -58,6 +59,7 @@ export function bindBatch() {
   updateSelection();
 }
 const batchActions = {
+  archive: "归档物品",
   status: "修改状态",
   categoryId: "移动分类",
   add: "添加标签",
@@ -67,7 +69,9 @@ const batchActions = {
 function openBatch(event) {
   const items = getFilteredItems(state.systemId).filter((i) => state.selection.has(i.id));
   if (!items.length) return;
-  popup(event.currentTarget, [{ entries: Object.entries(batchActions) }], (op) => batchDialog(items, op));
+  popup(event.currentTarget, [{ entries: Object.entries(batchActions) }], (op) =>
+    op === "archive" ? archiveDialog(items) : batchDialog(items, op),
+  );
 }
 function batchDialog(items, op) {
   let content;
@@ -81,7 +85,7 @@ function batchDialog(items, op) {
   else if (op === "categoryId") {
     const categories = db.categories.filter((c) => c.systemId === state.systemId).sort(compareOrder);
     content = `<div class="category-tree-list">${categoryRows(categories, null, new Set(categories.map((c) => c.id))) || "暂无分类"}</div>`;
-  } else if (op === "delete") content = "将永久删除选中的物品及关联数据，此操作不可撤销。";
+  } else if (op === "delete") content = "物品将移入回收站，可恢复。";
   else content = `<div class="checkbox-list">${tagChoices("batchTag")}</div>`;
   openModal(
     batchActions[op] + " · 已选 " + items.length + " 项",
@@ -97,7 +101,7 @@ function batchDialog(items, op) {
     const values = [...document.querySelectorAll("#batchValue input:checked")].map((x) => x.value);
     if (categoryId) values.push(categoryId);
     if (op === "delete") {
-      if (!(await ask("确定永久删除这 " + items.length + " 条物品记录吗？", "删除", true))) return;
+      if (!(await ask("确定移入回收站： " + items.length + " 条物品记录吗？", "删除", true))) return;
     } else if (!values.length) return reportError("请至少选择一项");
     applyItems(items, op, op === "status" ? Number(values[0]) : op === "categoryId" ? values[0] : values);
   };

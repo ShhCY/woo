@@ -6,7 +6,7 @@ import { readJSON, writeJSON } from "./utils/storage.js";
 import { render } from "./view.js";
 
 // 浏览偏好与物品数据独立，按系统保存。
-const pages = ["home", "system", "tags", "attributes", "settings", "sync"];
+const pages = ["home", "system", "tags", "attributes", "archive", "trash", "settings", "sync"];
 let preferences = readJSON(UI_KEY, {});
 const viewKey = () => (state.page === "system" ? "system:" + state.systemId : state.page);
 export function rememberPage() {

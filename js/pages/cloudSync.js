@@ -1,4 +1,6 @@
 import { formatDetailDate } from "../utils/date.js";
+import { difference, migrate } from "../core/lifecycle.js";
+import { snapshot } from "../core/backups.js";
 import { ask } from "../components/feedback.js";
 import { renderPageHeader } from "../components/pageHeader.js";
 import { showToast } from "../components/toast.js";
@@ -92,7 +94,8 @@ async function checkSupabaseRemote() {
 async function downloadSupabaseData() {
   try {
     setSupabaseStatus("正在下载云端数据…");
-    const remote = await readSupabaseSnapshot();
+    const config = getSupabaseConfig();
+    const remote = await readSupabaseSnapshot(config);
     if (!remote.exists) throw new Error("云端没有物迹数据，请先上传本地数据。");
     if (
       !(await ask(
@@ -100,14 +103,18 @@ async function downloadSupabaseData() {
           (getSupabaseConfig().data_namespace || "default") +
           "」（云端版本 " +
           formatDetailDate(remote.updatedAt) +
-          "）将覆盖当前浏览器中的全部物迹数据。建议先导出 JSON 备份。确定继续吗？",
+          "）将覆盖当前浏览器中的全部物迹数据。差异如下：\n" +
+          difference(db, migrate(remote.data)) +
+          (remote.data.items.length === 0 ? "\n警告：云端物品为空。" : "") +
+          "\n确定继续吗？",
         "下载并覆盖",
         true,
       ))
     )
       return setSupabaseStatus("已取消下载。", "warning");
-    replaceDB(deepClone(remote.data));
-    saveSupabaseSyncMeta({ updatedAt: remote.updatedAt, syncedAt: now() });
+    if (targetOf(config) !== targetOf(getSupabaseConfig())) throw Error("同步目标已变化");
+    replaceDB(migrate(deepClone(remote.data)), "下载覆盖前");
+    saveSupabaseSyncMeta({ updatedAt: remote.updatedAt, syncedAt: now(), direction: "下载" });
     resetNavigation();
     render();
     setSupabaseStatus("云端数据已下载并覆盖本机数据。", "success");
@@ -122,43 +129,24 @@ async function uploadSupabaseData() {
     setSupabaseStatus("正在检查云端版本…");
     const remote = await readSupabaseSnapshot(config);
     const meta = checkUpload(config, remote);
-    if (remote.exists && !meta.updatedAt && JSON.stringify(remote.data) !== JSON.stringify(db)) {
-      if (
-        !(await ask(
-          "命名空间「" +
-            (config.data_namespace || "default") +
-            "」已存在数据，但本机没有同步基线。上传会覆盖云端数据，建议先下载或备份。仍要继续吗？",
-          "上传本机数据",
-          true,
-        ))
-      )
-        return setSupabaseStatus("已取消上传。", "warning");
-    }
+    const message = remote.exists
+      ? difference(migrate(remote.data), db)
+      : "首次上传，共 " + db.items.length + " 条物品记录";
     if (
-      !remote.exists &&
       !(await ask(
-        "命名空间「" +
-          (config.data_namespace || "default") +
-          "」尚无数据。确定将当前本地数据作为初始数据上传吗？",
+        "上传至「" +
+          config.data_namespace +
+          "」\n" +
+          message +
+          (remote.exists && !meta.updatedAt ? "\n本机尚无同步基线。" : "") +
+          (db.items.length === 0 ? "\n本机物品为空。" : "") +
+          (remote.exists ? "\n云端版本 " + formatDetailDate(remote.updatedAt) : ""),
         "上传本机数据",
-        false,
-      ))
-    )
-      return setSupabaseStatus("已取消首次上传。", "warning");
-    if (
-      remote.exists &&
-      meta.updatedAt &&
-      !(await ask(
-        "确认用本机数据更新命名空间「" +
-          (config.data_namespace || "default") +
-          "」（当前云端版本 " +
-          formatDetailDate(remote.updatedAt) +
-          "）吗？",
-        "上传本机数据",
-        true,
+        remote.exists,
       ))
     )
       return setSupabaseStatus("已取消上传。");
+    if (remote.exists) snapshot(remote.data, "上传前的云端副本 · " + config.data_namespace);
     const updatedAt = await writeSnapshot(config, remote);
     setSupabaseStatus(`本机数据已上传至 Supabase。\n云端更新时间：${formatDetailDate(updatedAt)}`, "success");
     showToast("云端数据上传成功");
@@ -188,7 +176,7 @@ export function renderSyncPage() {
           <button class="btn" id="downloadSupabaseBtn" ${configured ? "" : "disabled"}>下载云端数据</button>
           <button class="btn primary" id="uploadSupabaseBtn" ${configured ? "" : "disabled"}>上传本机数据</button>
         </div>
-        <p class="sync-note">同步采用手动上传 / 下载，并检查上次同步后的云端版本变化。若另一台设备已更新云端数据，会阻止直接覆盖。首次使用建议先导出本地 JSON 备份。</p>
+        <p class="sync-note">最近同步方向：${getSupabaseSyncMeta().direction || "暂无记录"}。同步采用手动上传 / 下载，并检查上次同步后的云端版本变化。若另一台设备已更新云端数据，会阻止直接覆盖。首次使用建议先导出本地 JSON 备份。</p>
       </div>
     </section>
     <section class="panel" style="min-width:0;overflow:hidden">

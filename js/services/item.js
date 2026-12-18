@@ -1,3 +1,4 @@
+import { current, lifecycleFields } from "../core/lifecycle.js";
 import { db, updateDB } from "../core/database.js";
 import { touch } from "../core/model.js";
 import { getApplicableAttributes } from "../core/query.js";
@@ -10,15 +11,19 @@ export function removeItems(draft, ids) {
   draft.itemAttributes = draft.itemAttributes.filter((a) => !ids.has(a.itemId));
 }
 export function deleteItem(itemId) {
-  updateDB((draft) => removeItems(draft, new Set([itemId])));
+  updateDB((draft) => {
+    draft.items.find((i) => i.id === itemId).deletedAt = now();
+  }, "移入回收站前");
 }
 export function findDuplicates(systemId, itemId, text) {
   const normalize = (text) => text.trim().toLowerCase();
   const name = normalize(text);
   return name && systemId
-    ? db.items.filter(
-        (other) => other.systemId === systemId && other.id !== itemId && normalize(other.name) === name,
-      )
+    ? db.items
+        .filter(current)
+        .filter(
+          (other) => other.systemId === systemId && other.id !== itemId && normalize(other.name) === name,
+        )
     : [];
 }
 export const attributeSignature = (values) =>
@@ -40,7 +45,7 @@ export function saveItem(itemId, data, tagIds, values) {
       touch(item);
       savedItem = item;
     } else {
-      savedItem = { id: uid("item"), ...data, createdAt: now(), updatedAt: now() };
+      savedItem = { ...lifecycleFields, id: uid("item"), ...data, createdAt: now(), updatedAt: now() };
       draft.items.push(savedItem);
     }
 

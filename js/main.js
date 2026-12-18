@@ -1,3 +1,4 @@
+import { renderRecords, bindRecords } from "./pages/records.js";
 import { loadWarning } from "./core/database.js";
 import { reportError } from "./components/feedback.js";
 import { closeItemDetail } from "./components/itemDetail.js";
@@ -18,6 +19,8 @@ import { registerViews } from "./view.js";
 
 // 每个页面只绑定自身的动态内容，常驻 DOM 事件在启动时绑定一次。
 const views = {
+  archive: [renderRecords, bindRecords],
+  trash: [renderRecords, bindRecords],
   home: [renderHome, bindOverview],
   system: [renderSystemPage, bindSystemPage],
   tags: [renderTagsPage, bindTagsPage],

@@ -1,6 +1,7 @@
 import { DATA_VERSION } from "../config.js";
 import { now } from "../utils/date.js";
 
+import { lifecycleFields } from "./lifecycle.js";
 export const DEFAULT_DB = {
   version: DATA_VERSION,
   systems: [
@@ -173,6 +174,7 @@ export const DEFAULT_DB = {
   ],
   itemAttributes: [],
 };
+DEFAULT_DB.items.forEach((item) => Object.assign(item, lifecycleFields));
 export function deepClone(value) {
   return JSON.parse(JSON.stringify(value));
 }
