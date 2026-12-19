@@ -1,3 +1,4 @@
+import { getItemTags } from "../core/query.js";
 import { archiveDialog } from "../pages/records.js";
 import { ask, reportError } from "./feedback.js";
 import { bindCategoryPicker, categoryRows } from "./categoryTree.js";
@@ -126,7 +127,8 @@ function batchDialog(items, op) {
       .sort(compareOrder);
     content = `<div class="category-tree-list">${categoryRows(categories, null, new Set(categories.map((c) => c.id))) || "暂无分类"}</div>`;
   } else if (op === "delete") content = "物品将移入回收站，可恢复。";
-  else content = `<div class="checkbox-list">${tagChoices("batchTag")}</div>`;
+  else
+    content = `<div class="checkbox-list">${tagChoices("batchTag", [], op === "remove" ? new Set(items.flatMap((item) => getItemTags(item.id).map((tag) => tag.id))) : null)}</div>`;
   openModal(
     batchActions[op] + " · 已选 " + items.length + " 项",
     `<div id="batchValue">${content}</div>`,

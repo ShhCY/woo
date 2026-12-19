@@ -55,12 +55,35 @@ test("直接访问系统路由并回退", async ({ page }) => {
   await page.goBack();
   await expect(page.locator(".page-title")).toHaveText("家具家电");
 });
-test("手机分类面板",async({page})=>{
-  page.on("pageerror",e=>{throw e})
-  await page.setViewportSize({width:390,height:820})
-  await page.goto("./#/systems/sys-home")
-  await page.locator("#openTree").click()
-  await expect(page.locator("#categorySheet")).toBeVisible()
-  await page.locator("#categorySheet [data-category-filter]").first().click()
-  await expect(page.locator("#categorySheet")).toBeHidden()
-})
+test("手机分类面板", async ({ page }) => {
+  page.on("pageerror", (e) => {
+    throw e;
+  });
+  await page.setViewportSize({ width: 390, height: 820 });
+  await page.goto("./#/systems/sys-home");
+  await page.locator("#openTree").click();
+  await expect(page.locator("#categorySheet")).toBeVisible();
+  await page.locator("#categorySheet [data-category-filter]").first().click();
+  await expect(page.locator("#categorySheet")).toBeHidden();
+});
+test("新增、卡片详情、选择和刷新持久化", async ({ page }) => {
+  page.on("pageerror", (e) => {
+    throw e;
+  });
+  await page.goto("./#/systems/sys-home");
+  await page.locator('[data-category-filter="cat-furniture"]').click();
+  await page.locator("#addItemBtn").click();
+  await page.locator("#itemName").fill("验收椅");
+  await page.locator("#saveItemBtn").click();
+  await page.locator('[data-view="card"]').click();
+  const card = page.locator(".item-card").filter({ hasText: "验收椅" });
+  await card.locator(".item-more").click();
+  await page.locator('[data-choice="detail"]').click();
+  await expect(page.locator("#itemDetailBody")).toContainText("验收椅");
+  await page.keyboard.press("Escape");
+  await card.locator("[data-start]").click();
+  await expect(page.locator("#pickedCount")).toContainText("1");
+  await page.locator("#exitBatch").click();
+  await page.reload();
+  await expect(card).toBeVisible();
+});

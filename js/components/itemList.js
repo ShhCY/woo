@@ -1,3 +1,4 @@
+import { moreButton, bindMore } from "./itemActions.js";
 import { STATUS } from "../config.js";
 import { batchBar, bindBatch, pickBox } from "./batch.js";
 import { renderItemCard } from "./itemCard.js";
@@ -52,7 +53,7 @@ ${items.map(renderItemCard).join("")}
     <div class="item-table-scroll" tabindex="0" role="region" aria-label="物品列表，可横向滚动">
       <table class="item-table">
         <thead><tr>
-          <th>物品</th><th>状态</th><th>分类</th><th>数量</th><th>标签</th><th>更新时间</th>
+          <th>物品</th><th>状态</th><th>分类</th><th>数量</th><th>标签</th><th>更新时间</th><th>操作</th>
         </tr></thead>
         <tbody>
           ${items
@@ -70,7 +71,7 @@ ${items.map(renderItemCard).join("")}
               <td class="muted"><span class="path-tail" title="${escapeHTML(getCategoryPath(item.categoryId))}"><bdi>${escapeHTML(getCategoryPath(item.categoryId) || "未分类")}</bdi></span></td>
               <td>${state.selection ? "× " + escapeHTML(item.quantity) : quickFields(item, "quantity")}</td>
               <td>${visibleTags(getItemTags(item.id))}</td>
-              <td class="muted">${formatDate(item.updatedAt)}</td>
+              <td class="muted">${formatDate(item.updatedAt)}</td><td>${moreButton()}</td>
             </tr>
           `,
             )
@@ -84,6 +85,7 @@ export function bindItemSelectionEvents() {
   bindBatch();
   document.querySelectorAll("[data-select-item]").forEach((el) => {
     bindRow(el, el.dataset.selectItem);
+    bindMore(el, el.dataset.selectItem);
   });
 }
 

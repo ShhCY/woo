@@ -135,12 +135,20 @@ function renderCategoryStrip(systemId) {
   `;
 }
 export function bindSystemPage() {
-  const dock=document.getElementById("treeDock")
-  const sheet=document.getElementById("categorySheet")
-  on("openTree","click",()=>{sheet.append(dock.firstElementChild);sheet.showModal()})
-  on("closeTree","click",()=>sheet.close())
-  sheet.onclick=e=>{if(e.target===sheet)sheet.close()}
-  sheet.onclose=()=>{const panel=sheet.querySelector(".panel");if(panel)dock.append(panel)}
+  const dock = document.getElementById("treeDock");
+  const sheet = document.getElementById("categorySheet");
+  on("openTree", "click", () => {
+    sheet.append(dock.firstElementChild);
+    sheet.showModal();
+  });
+  on("closeTree", "click", () => sheet.close());
+  sheet.onclick = (e) => {
+    if (e.target === sheet) sheet.close();
+  };
+  sheet.onclose = () => {
+    const panel = sheet.querySelector(".panel");
+    if (panel) dock.append(panel);
+  };
   bindSortPicker(refreshSystemPage);
   bindStats((key) => {
     state.selection = null;
@@ -161,7 +169,10 @@ export function bindSystemPage() {
   on("editCurrentSystemBtn", "click", () => openSystemModal(state.systemId));
   on("deleteCurrentSystemBtn", "click", () => deleteSystem(state.systemId));
 
-  on("manageCategoriesBtn", "click", () => {sheet.close();openCategoryManager(state.systemId)});
+  on("manageCategoriesBtn", "click", () => {
+    sheet.close();
+    openCategoryManager(state.systemId);
+  });
   on("categoryTreeModeToggle", "change", (event) => {
     state.categoryTreeMode = event.target.checked;
     if (!state.categoryTreeMode && getCategory(state.categoryId)?.parentId)
@@ -270,10 +281,12 @@ export function bindSystemPage() {
   document.querySelectorAll("[data-toggle-category]").forEach((button) => {
     button.onclick = (event) => {
       event.stopPropagation();
-      const reopen=sheet.open;const id = button.dataset.toggleCategory;
+      const reopen = sheet.open;
+      const id = button.dataset.toggleCategory;
       if (state.expandedCategories.has(id)) state.expandedCategories.delete(id);
       else state.expandedCategories.add(id);
-      refreshSystemPage();if(reopen)document.getElementById("openTree").click();
+      refreshSystemPage();
+      if (reopen) document.getElementById("openTree").click();
     };
   });
   document.querySelectorAll("[data-category-filter]").forEach((button) => {
