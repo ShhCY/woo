@@ -23,10 +23,12 @@ test("应用模块使用站内反馈和确认", () => {
   }
 });
 
-test("规范索引可到达全部 UI 分册", () => {
-  const docs = new URL("../docs/", import.meta.url);
-  const index = readFileSync(new URL("UI设计规范.md", docs), "utf8");
-  const files = readdirSync(new URL("UI/", docs)).filter((name) => name.endsWith(".md"));
-  assert.ok(files.length >= 9);
-  for (const file of files) assert.ok(index.includes("(UI/" + file + ")"), file);
-});
+test("文档中的相对链接可访问",()=>{
+  const root=new URL("../",import.meta.url)
+  for(const file of ["README.md","AGENTS.md",...readdirSync(new URL("docs/",root)).filter(x=>x.endsWith(".md")).map(x=>"docs/"+x)]){
+    const url=new URL(file,root)
+    for(const [,link] of readFileSync(url,"utf8").matchAll(/\]\(([^)]+)\)/g)){
+      if(!link.startsWith("http")&&!link.startsWith("#"))readFileSync(new URL(link,url))
+    }
+  }
+})

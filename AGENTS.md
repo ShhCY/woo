@@ -1,26 +1,9 @@
-> Woo v2 迁移分支执行 npm ci、npm run typecheck、npm run build、npm test。使用 Vue 3、TypeScript、Vite 和 Workbox，旧版免构建与手动维护清单规则已停用。只允许在迁移适配器中引用旧键，禁止删除旧数据。
+# Woo 开发约定
 
-# 物迹仓库协作约定
+先读 README.md 和 docs/项目架构.md。界面修改参考 docs/UI设计规范.md，库存变更检查 docs/数据模型.md、docs/数据安全规范.md。
 
-适用于本仓库。先阅读 [README](README.md) 和 [项目架构](docs/项目架构.md)，按任务查阅 [开发规范](docs/开发规范.md)、[UI 设计规范](docs/UI设计规范.md)、[数据模型](docs/数据模型.md) 与 [版本规划](docs/版本规划.md)。
-
-## 开发
-
-- 保持原生 HTML、CSS、JavaScript ES Modules 和静态部署。使用相对路径和带 `.js` 的导入，兼容 GitHub Pages 的仓库子目录。保持应用无需构建和安装依赖。
-- 页面负责组合和绑定，组件负责交互，业务规则放在 `js/services/`，库存读写和校验放在 `js/core/`。避免循环依赖、内联事件处理器和依赖全局变量。
-- 相同对象复用相同组件。改动选择器时核对筛选、表单、复制新增和批量操作。使用设计变量，检查窄屏、平板和桌面上的长名称、弹层、键盘与触摸操作。
-- 规划文档记录将来的方向。按当前任务范围开发，不预建空模块，不引入已取消的物品变更历史。
-
-## 数据与隐私
-
-- 通过 `updateDB` 或 `replaceDB` 保存库存，避免直接修改已导出的 `db`。导入和云端下载先校验，覆盖前保留用户确认。沿用现有存储键和冲突检测。
-- 应用版本与模型版本独立。修改模型前明确备份、迁移及旧数据验证方式，同步更新模型文档和测试。
-- 用内存数据、测试文件和模拟接口验证。不要提交用户数据、备份或密钥，不向真实用户的云端数据集写入测试记录。
-
-## 检查与交付
-
-- 运行 `node --test tests/*.test.mjs` 与 `git diff --check`。按改动执行 [浏览器检查](docs/开发规范.md)，说明实际验证范围及未验证项。
-- 新增、移动、删除应用静态文件时同步更新 `js/pwa/assets.js` 和引用。保持 PWA 启动路径、离线能力以及失败时保留旧版本的行为。禁止缓存 Supabase 请求。
-- 发布时更新 `js/config.js` 的 `APP_VERSION` 和 `CHANGELOG.md`，更新受影响的文档。页面和 Service Worker 共用版本号。检查工作树，只提交与任务有关的改动。
-
-- 修改界面前阅读 [UI 规范索引](docs/UI设计规范.md) 和对应分册，优先复用公共组件。涉及存储和覆盖时检查 [数据安全规范](docs/数据安全规范.md)。
+- 新组件采用 Vue 3、严格 TypeScript 和共享样式。优先复用，按需迁移存量页面，不预建未使用模块。
+- 库存修改只通过 updateDB 或 replaceDB。保留数据模型版本、关联校验和原文备份。禁止使用真实库存、密钥或线上命名空间测试。
+- 旧键仅用于兼容迁移和测试。禁止清空站点数据或删除旧库存来处理冲突。
+- 使用 Node 24。依次运行 npm ci、npm run typecheck、npm run build、npm test、npx playwright test 和 git diff --check。浏览器测试需要 Chromium 与 WebKit。
+- 测试 /woo/ 子路径、离线启动、导航回退、触控与键盘操作。发布前同步应用版本、包版本与 CHANGELOG.md。不得发布未完成分支。
