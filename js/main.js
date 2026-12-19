@@ -1,3 +1,4 @@
+import {openSystemModal} from "./forms/systemForm.js";
 import { renderRecords, bindRecords } from "./pages/records.js";
 import { loadWarning } from "./core/database.js";
 import { reportError } from "./components/feedback.js";
@@ -22,6 +23,7 @@ const views = {
   archive: [renderRecords, bindRecords],
   trash: [renderRecords, bindRecords],
   home: [renderHome, bindOverview],
+  search: [renderHome,bindOverview],
   system: [renderSystemPage, bindSystemPage],
   tags: [renderTagsPage, bindTagsPage],
   attributes: [renderAttributesPage, bindAttributesPage],
@@ -45,6 +47,7 @@ document.querySelector(".brand").onclick = (event) => {
   closeMobileSidebar();
   navigate("home");
 };
+on("createSystem","click",()=>{closeMobileSidebar();openSystemModal()});
 on("aboutWoo", "click", openAbout);
 on("importFile", "change", importJSON);
 
@@ -59,7 +62,7 @@ document.addEventListener("keydown", (event) => {
   if (document.querySelector("dialog[open],.modal,.item-detail-overlay.active")) return;
   event.preventDefault();
   closeMobileSidebar();
-  if (state.page !== "home") navigate("home");
+  if (state.page !== "search") navigate("search");
   const input = document.getElementById("globalSearch");
   input.focus();
   input.select();
@@ -94,7 +97,7 @@ document.addEventListener("keydown", function (event) {
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 const initialScroll = restoreLastPage();
 drawApp();
-window.scrollTo(0, initialScroll);
+document.querySelector(".main").scrollTo(0, initialScroll);
 registerOffline();
 if (loadWarning) reportError(loadWarning);
 

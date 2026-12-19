@@ -1,6 +1,11 @@
+import { createApp } from "vue";
+import { createPinia } from "pinia";
+import App from "./App.vue";
+import "./shell.css";
 import { migrateStorage } from "./migration";
 async function boot() {
   await migrateStorage(localStorage);
+  createApp(App).use(createPinia()).mount("#woo");
   await import("../js/main.js");
 }
 boot().catch((error) => {

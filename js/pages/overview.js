@@ -67,10 +67,8 @@ function overviewPanel(key, items, expanded = false) {
 }
 
 export function renderHome() {
-  return `${renderPageHeader(
-    "总览",
-    `<button class="btn" id="addSystemBtn">新建系统</button><button class="btn primary" id="homeAddBtn">新增物品</button>`,
-  )}
+  if(state.page!=="search") return renderPageHeader("总览", '<button class="btn primary" id="homeAddBtn" aria-label="新增物品">＋</button>')+'<div id="overviewBody">'+renderOverviewBody()+'</div>';
+  return `${renderPageHeader("搜索")}
     <div class="global-search">
       <input type="search" id="globalSearch" class="field" aria-label="全局搜索" placeholder="搜索物品、系统、分类、标签或属性值" value="${escapeHTML(state.keyword)}">
       <label><input type="checkbox" id="searchArchives" ${state.searchArchives ? "checked" : ""}> 包含归档</label><kbd>Ctrl / ⌘ + K</kbd>
@@ -78,6 +76,7 @@ export function renderHome() {
     <div id="overviewBody">${renderOverviewBody()}</div>`;
 }
 function renderOverviewBody() {
+  if (state.page==="search" && !state.keyword.trim()) return "";
   if (state.keyword.trim()) {
     return overviewPanel(
       "search",
@@ -102,7 +101,7 @@ function renderOverviewBody() {
   return `${header}
     <section class="panel">
       <div class="panel-header">
-        <div class="panel-title">物品系统</div>
+        <div class="panel-title">系统</div><button class="btn" id="addSystemBtn">新建系统</button>
         <span class="muted" style="font-size:12px">${systems.length} 个系统</span>
       </div>
       <div class="panel-body system-grid-wrap">
@@ -124,8 +123,7 @@ function renderOverviewBody() {
       </div>
     </section>
     <div class="detail-grid">
-      ${overviewPanel("recent", recent)}
-      ${overviewPanel("pending", pending)}
+      ${[1,2,3].map(id=>`<button class="stat-card" data-stat="${id}">${STATUS[id].name} · ${pending.filter(i=>i.status===id).length}</button>`).join("")}
     </div>
   `;
 }
@@ -136,7 +134,7 @@ function showOverviewList(key) {
   render();
   const panel = document.querySelector("[data-overview]");
   if (key && panel) panel.scrollIntoView({ block: "start" });
-  else window.scrollTo(0, 0);
+  else document.querySelector(".main").scrollTo(0, 0);
 }
 function refreshOverview() {
   document.getElementById("overviewBody").innerHTML = renderOverviewBody();
@@ -145,7 +143,7 @@ function refreshOverview() {
 function bindOverviewActions() {
   bindSortPicker(refreshOverview);
   bindStats(showOverviewList);
-  on("backToOverview", "click", () => showOverviewList(""));
+  on("backToOverview", "click", () => state.page==="search"?navigate("home"):showOverviewList(""));
   document.querySelectorAll("[data-more]").forEach((btn) => {
     btn.onclick = () => showOverviewList(btn.dataset.more);
   });

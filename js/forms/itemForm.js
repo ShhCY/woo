@@ -241,7 +241,7 @@ export function openItemModal(
       state.categoryId = null;
       state.status = "";
       state.tagIds = [];
-      window.scrollTo(0, 0);
+      document.querySelector(".main").scrollTo(0, 0);
     }
     state.selectedItemId = savedItem.id;
     render();

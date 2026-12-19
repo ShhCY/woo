@@ -6,7 +6,7 @@ import { readJSON, writeJSON } from "./utils/storage.js";
 import { render } from "./view.js";
 
 // 浏览偏好与物品数据独立，按系统保存。
-const pages = ["home", "system", "tags", "attributes", "archive", "trash", "settings", "sync"];
+const pages = ["home", "search", "system", "tags", "attributes", "archive", "trash", "settings", "sync"];
 let preferences = readJSON(UI_KEY, {});
 const viewKey = () => (state.page === "system" ? "system:" + state.systemId : state.page);
 export function rememberPage() {
@@ -35,7 +35,7 @@ export function rememberPage() {
     tagMatch,
     overviewList,
     expanded: [...state.expandedCategories],
-    scroll: window.scrollY,
+    scroll: document.querySelector(".main").scrollTop,
   };
   try {
     writeJSON(UI_KEY, preferences);
@@ -58,7 +58,7 @@ export function restorePage(page, systemId) {
   state.status = ["0", "1", "2", "3", "4"].includes(saved.status) ? saved.status : "";
   state.tagIds = Array.isArray(saved.tagIds) ? saved.tagIds.filter((id) => getTag(id)) : [];
   state.tagMatch = saved.tagMatch === "AND" ? "AND" : "OR";
-  state.overviewList = ["all", "quantity", "pending", "recent", "1", "2", "3", "4"].includes(
+  state.overviewList = ["all", "quantity", "pending", "recent", "0", "1", "2", "3", "4"].includes(
     saved.overviewList,
   )
     ? saved.overviewList
@@ -74,13 +74,13 @@ export function navigate(page, systemId = null) {
     state.overviewList = "";
   }
   render();
-  window.scrollTo(0, page === "home" ? 0 : scroll);
+  document.querySelector(".main").scrollTo(0, page === "home" ? 0 : scroll);
   rememberPage();
 }
 export function resetNavigation() {
   preferences = {};
   restorePage("home", null);
-  window.scrollTo(0, 0);
+  document.querySelector(".main").scrollTo(0, 0);
   rememberPage();
 }
 let saveViewTimer;
@@ -88,7 +88,7 @@ export function queueViewSave() {
   clearTimeout(saveViewTimer);
   saveViewTimer = setTimeout(rememberPage, 180);
 }
-window.addEventListener("scroll", queueViewSave, { passive: true });
+document.querySelector(".main").addEventListener("scroll", queueViewSave, { passive: true });
 window.addEventListener("pagehide", rememberPage);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) rememberPage();

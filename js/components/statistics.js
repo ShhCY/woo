@@ -1,17 +1,13 @@
-import { STATUS } from "../config.js";
+
 import { itemCount, statusCount, totalQuantity } from "../services/statistics.js";
 import { state } from "../state.js";
 
 export function renderStats(systemId = null) {
   const cards = [
-    ["all", "物品记录数", itemCount(systemId), ""],
-    ["quantity", "物品总数量", totalQuantity(systemId), ""],
-    ...["green", "red", "cyan", "yellow"].map((color, i) => [
-      String(i + 1),
-      STATUS[i + 1].name,
-      statusCount(i + 1, systemId),
-      color,
-    ]),
+    ["all", "物品记录", itemCount(systemId), ""],
+    ["quantity", "物品总量", totalQuantity(systemId), ""],
+    ["0","使用物品",statusCount(0,systemId),""],
+    ["4","闲置物品",statusCount(4,systemId),"yellow"],
   ];
   const active = systemId ? state.status : state.overviewList;
   return `<div class="stats">${cards
