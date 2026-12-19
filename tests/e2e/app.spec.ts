@@ -32,16 +32,26 @@ test("窄屏导航与搜索", async ({ page }) => {
   await page.locator("#globalSearch").fill("测试");
   await expect(page.locator(".page-title")).toHaveText("搜索");
 });
-test("多状态即时生效，关闭后保留，可单独移除",async({page})=>{
- page.on("pageerror",e=>{throw e})
- await page.goto("./")
- await page.locator("[data-system]").first().click()
- await page.locator("#openFilters").click()
- for(const id of [0,4]){
- await page.locator(`label:has([name=filterStatus][value="${id}"])`).click()
- await expect(page.locator(`[data-code="${id}"]`)).toHaveCount(1)
- }
- await page.keyboard.press("Escape")
- await page.locator('[data-code="0"]').click()
- await expect(page.locator("[data-code]")).toHaveCount(1)
-})
+test("多状态即时生效，关闭后保留，可单独移除", async ({ page }) => {
+  page.on("pageerror", (e) => {
+    throw e;
+  });
+  await page.goto("./");
+  await page.locator("[data-system]").first().click();
+  await page.locator("#openFilters").click();
+  for (const id of [0, 4]) {
+    await page.locator(`label:has([name=filterStatus][value="${id}"])`).click();
+    await expect(page.locator(`[data-code="${id}"]`)).toHaveCount(1);
+  }
+  await page.keyboard.press("Escape");
+  await page.locator('[data-code="0"]').click();
+  await expect(page.locator("[data-code]")).toHaveCount(1);
+});
+test("直接访问系统路由并回退", async ({ page }) => {
+  await page.goto("./#/systems/sys-home");
+  await expect(page.locator(".page-title")).toHaveText("家具家电");
+  await page.locator('[data-page="tags"]').click();
+  await expect(page).toHaveURL(/#\/tags$/);
+  await page.goBack();
+  await expect(page.locator(".page-title")).toHaveText("家具家电");
+});

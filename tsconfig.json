@@ -2,6 +2,7 @@
   "compilerOptions": {
     "strict": true,
     "module": "ESNext",
+    "allowImportingTsExtensions": true,
     "moduleResolution": "Bundler",
     "target": "ES2022",
     "skipLibCheck": true,

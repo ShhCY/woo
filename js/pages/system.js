@@ -1,5 +1,8 @@
 import { categoryRows } from "../components/categoryTree.js";
-import { bindItemSelectionEvents, renderItemList } from "../components/itemList.js";
+import {
+  bindItemSelectionEvents,
+  renderItemList,
+} from "../components/itemList.js";
 import { renderPageHeader } from "../components/pageHeader.js";
 import { bindSortPicker, sortControl } from "../components/sortPicker.js";
 import { bindStats, renderStats } from "../components/statistics.js";
@@ -58,7 +61,7 @@ export function renderSystemPage() {
         <form method="dialog">
           <header><strong id="filterTitle">筛选</strong><button class="btn" value="cancel" aria-label="关闭">×</button></header>
           <fieldset><legend>物品状态</legend><div class="filter-options">
-            ${[["", "全部"], ...statusChoices].map(([id, label]) => `<label class="tag-filter-option"><input type="checkbox" name="filterStatus" value="${id}" ${(id?state.statuses.includes(id):!state.statuses.length) ? "checked" : ""}>${id ? statusHTML(id) : `<span class="status status-0">${label}</span>`}</label>`).join("")}
+            ${[["", "全部"], ...statusChoices].map(([id, label]) => `<label class="tag-filter-option"><input type="checkbox" name="filterStatus" value="${id}" ${(id ? state.statuses.includes(id) : !state.statuses.length) ? "checked" : ""}>${id ? statusHTML(id) : `<span class="status status-0">${label}</span>`}</label>`).join("")}
           </div></fieldset>
           <fieldset><legend>标签</legend><div class="checkbox-list">${tagChoices("filterTag", state.tagIds)}</div></fieldset>
           <fieldset><legend>标签匹配</legend><div class="filter-options">
@@ -84,7 +87,9 @@ export function renderSystemPage() {
 }
 
 function renderCategoryStrip(systemId) {
-  const categories = db.categories.filter((c) => c.systemId === systemId).sort(compareOrder);
+  const categories = db.categories
+    .filter((c) => c.systemId === systemId)
+    .sort(compareOrder);
   const roots = categories.filter((c) => !c.parentId);
 
   const categoryContent = state.categoryTreeMode
@@ -130,26 +135,34 @@ function renderCategoryStrip(systemId) {
 export function bindSystemPage() {
   bindSortPicker(refreshSystemPage);
   bindStats((key) => {
-    state.selection=null;state.statuses=STATUS[key]?[key]:[];
+    state.selection = null;
+    state.statuses = STATUS[key] ? [key] : [];
     state.categoryId = null;
     state.keyword = "";
     state.tagIds = [];
     state.tagMatch = "OR";
     refreshSystemPage();
-    document.getElementById("itemListRoot")?.closest(".panel")?.scrollIntoView({ block: "start" });
+    document
+      .getElementById("itemListRoot")
+      ?.closest(".panel")
+      ?.scrollIntoView({ block: "start" });
   });
-  on("addItemBtn", "click", () => openItemModal(state.systemId, state.categoryId));
+  on("addItemBtn", "click", () =>
+    openItemModal(state.systemId, state.categoryId),
+  );
   on("editCurrentSystemBtn", "click", () => openSystemModal(state.systemId));
   on("deleteCurrentSystemBtn", "click", () => deleteSystem(state.systemId));
 
   on("manageCategoriesBtn", "click", () => openCategoryManager(state.systemId));
   on("categoryTreeModeToggle", "change", (event) => {
     state.categoryTreeMode = event.target.checked;
-    if (!state.categoryTreeMode && getCategory(state.categoryId)?.parentId) state.categoryId = null;
+    if (!state.categoryTreeMode && getCategory(state.categoryId)?.parentId)
+      state.categoryId = null;
     refreshSystemPage();
   });
   on("keywordInput", "input", (event) => {
-    state.selection=null;state.keyword = event.target.value;
+    state.selection = null;
+    state.keyword = event.target.value;
     queueViewSave();
     const cursor = event.target.selectionStart;
     const root = document.getElementById("itemListRoot");
@@ -169,9 +182,16 @@ export function bindSystemPage() {
     dialog.showModal();
     const bounds = trigger.getBoundingClientRect();
     if (innerWidth >= 768) {
-      dialog.style.left = Math.max(8, Math.min(bounds.left, innerWidth - dialog.offsetWidth - 8)) + "px";
+      dialog.style.left =
+        Math.max(
+          8,
+          Math.min(bounds.left, innerWidth - dialog.offsetWidth - 8),
+        ) + "px";
       dialog.style.top =
-        Math.max(8, Math.min(bounds.bottom + 6, innerHeight - dialog.offsetHeight - 8)) + "px";
+        Math.max(
+          8,
+          Math.min(bounds.bottom + 6, innerHeight - dialog.offsetHeight - 8),
+        ) + "px";
     }
   };
   dialog.onclick = (event) => {
@@ -182,23 +202,33 @@ export function bindSystemPage() {
       .querySelectorAll("input")
       .forEach(
         (input) =>
-          (input.checked = input.value === "" || (input.name === "tagMatch" && input.value === "OR")),
+          (input.checked =
+            input.value === "" ||
+            (input.name === "tagMatch" && input.value === "OR")),
       );
-    dialog.dispatchEvent(new Event("change"))
+    dialog.dispatchEvent(new Event("change"));
   });
   dialog.onchange = (event) => {
-    state.selection=null;
-    const choices=[...dialog.querySelectorAll("[name=filterStatus]")]
-    if(event.target===choices[0])choices.slice(1).forEach(el=>el.checked=false)
-    state.statuses=choices.slice(1).filter(el=>el.checked).map(el=>el.value)
-    choices[0].checked=!state.statuses.length
-    state.tagIds = [...dialog.querySelectorAll("[name=filterTag]:checked")].map((input) => input.value);
+    state.selection = null;
+    const choices = [...dialog.querySelectorAll("[name=filterStatus]")];
+    if (event.target === choices[0])
+      choices.slice(1).forEach((el) => (el.checked = false));
+    state.statuses = choices
+      .slice(1)
+      .filter((el) => el.checked)
+      .map((el) => el.value);
+    choices[0].checked = !state.statuses.length;
+    state.tagIds = [...dialog.querySelectorAll("[name=filterTag]:checked")].map(
+      (input) => input.value,
+    );
     state.tagMatch = dialog.querySelector("[name=tagMatch]:checked").value;
-    document.getElementById("itemListRoot").innerHTML=renderItemList(getFilteredItems(state.systemId))
-    bindItemSelectionEvents()
-    queueViewSave()
-  }
-  dialog.onclose=()=>{
+    document.getElementById("itemListRoot").innerHTML = renderItemList(
+      getFilteredItems(state.systemId),
+    );
+    bindItemSelectionEvents();
+    queueViewSave();
+  };
+  dialog.onclose = () => {
     refreshSystemPage();
     document.getElementById("openFilters").focus({ preventScroll: true });
   };
@@ -209,7 +239,8 @@ export function bindSystemPage() {
       state.statuses = [];
       state.tagIds = [];
       state.tagMatch = "OR";
-    } else if (chip.dataset.removeFilter === "status") state.statuses=state.statuses.filter(x=>x!==chip.dataset.code);
+    } else if (chip.dataset.removeFilter === "status")
+      state.statuses = state.statuses.filter((x) => x !== chip.dataset.code);
     else state.tagIds = state.tagIds.filter((id) => id !== chip.dataset.tag);
     refreshSystemPage();
   });
@@ -239,7 +270,8 @@ export function bindSystemPage() {
   });
   document.querySelectorAll("[data-category-filter]").forEach((button) => {
     button.onclick = () => {
-      state.selection=null;state.categoryId = button.dataset.categoryFilter || null;
+      state.selection = null;
+      state.categoryId = button.dataset.categoryFilter || null;
       refreshSystemPage();
     };
   });

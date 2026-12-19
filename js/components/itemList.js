@@ -11,8 +11,10 @@ import { escapeHTML } from "../utils/format.js";
 
 export function renderItemList(items) {
   const chips = [];
-  for(const code of state.statuses)
-    chips.push(`<button class="btn" data-remove-filter="status" data-code="${code}">${STATUS[code].name} ×</button>`);
+  for (const code of state.statuses)
+    chips.push(
+      `<button class="btn" data-remove-filter="status" data-code="${code}">${STATUS[code].name} ×</button>`,
+    );
   for (const id of state.tagIds) {
     const tag = getTag(id);
     if (tag)
@@ -30,7 +32,11 @@ export function renderItemList(items) {
 }
 function renderItemRows(items) {
   if (!items.length) {
-    const filtered = state.keyword || state.statuses.length || state.categoryId || state.tagIds.length;
+    const filtered =
+      state.keyword ||
+      state.statuses.length ||
+      state.categoryId ||
+      state.tagIds.length;
     return filtered
       ? '<div class="empty">未找到符合条件的物品<button class="btn" data-empty="clearFiltersBtn">清除筛选</button></div>'
       : '<div class="empty">暂无物品<button class="btn" data-empty="addItemBtn">新增物品</button></div>';
@@ -82,5 +88,8 @@ export function bindItemSelectionEvents() {
 }
 
 function visibleTags(tags) {
-  return tags.slice(0, 3).map(tagHTML).join("") + (tags.length > 3 ? " +" + (tags.length - 3) : "");
+  return (
+    tags.slice(0, 3).map(tagHTML).join("") +
+    (tags.length > 3 ? " +" + (tags.length - 3) : "")
+  );
 }

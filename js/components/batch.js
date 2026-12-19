@@ -16,11 +16,18 @@ import { refreshSystemPage, render } from "../view.js";
 
 export function batchBar(items) {
   if (!state.selection) return "";
-  state.selection = new Set(items.filter((i) => state.selection.has(i.id)).map((i) => i.id));
+  state.selection = new Set(
+    items.filter((i) => state.selection.has(i.id)).map((i) => i.id),
+  );
   return `<div class="batch-bar">
     <label><input type="checkbox" id="pickAll"> 全选</label>
     <span id="pickedCount" aria-live="polite"></span>
-    ${Object.entries(batchActions).map(([key,name])=>`<button class="btn small" data-batch="${key}">${name}</button>`).join("")}
+    ${Object.entries(batchActions)
+      .map(
+        ([key, name]) =>
+          `<button class="btn small" data-batch="${key}">${name}</button>`,
+      )
+      .join("")}
     <button class="btn small primary" id="applyBatch" aria-haspopup="menu" aria-expanded="false">更多</button>
     <button class="btn small" id="exitBatch">退出</button></div>`;
 }
@@ -32,7 +39,9 @@ export function pickBox(item) {
 export function updateSelection() {
   const all = document.getElementById("pickAll");
   const count = state.selection.size;
-  document.querySelectorAll("[data-batch]").forEach(b=>b.disabled=!count)
+  document
+    .querySelectorAll("[data-batch]")
+    .forEach((b) => (b.disabled = !count));
   const total = document.querySelectorAll("[data-pick]").length;
   all.disabled = !total;
   all.checked = count > 0 && count === total;
@@ -41,14 +50,21 @@ export function updateSelection() {
   document.getElementById("applyBatch").disabled = !count;
 }
 export function bindBatch() {
-  const toggle = document.getElementById("toggleBatch") || document.getElementById("exitBatch");
+  const toggle =
+    document.getElementById("toggleBatch") ||
+    document.getElementById("exitBatch");
   if (!toggle) {
-    document.querySelectorAll("[data-start]").forEach(box=>box.onclick=e=>{
-      e.stopPropagation()
-      state.selection=new Set([box.closest("[data-select-item]").dataset.selectItem])
-      refreshSystemPage()
-    })
-    return
+    document.querySelectorAll("[data-start]").forEach(
+      (box) =>
+        (box.onclick = (e) => {
+          e.stopPropagation();
+          state.selection = new Set([
+            box.closest("[data-select-item]").dataset.selectItem,
+          ]);
+          refreshSystemPage();
+        }),
+    );
+    return;
   }
   toggle.onclick = () => {
     state.selection = state.selection ? null : new Set();
@@ -60,12 +76,17 @@ export function bindBatch() {
     state.selection.clear();
     document.querySelectorAll("[data-pick]").forEach((box) => {
       box.checked = e.target.checked;
-      if (box.checked) state.selection.add(box.closest("[data-select-item]").dataset.selectItem);
+      if (box.checked)
+        state.selection.add(
+          box.closest("[data-select-item]").dataset.selectItem,
+        );
     });
     updateSelection();
   };
   document.getElementById("applyBatch").onclick = openBatch;
-  document.querySelectorAll("[data-batch]").forEach(b=>b.onclick=openBatch)
+  document
+    .querySelectorAll("[data-batch]")
+    .forEach((b) => (b.onclick = openBatch));
   updateSelection();
 }
 const batchActions = {
@@ -77,12 +98,17 @@ const batchActions = {
   delete: "删除物品",
 };
 function openBatch(event) {
-  const items = getFilteredItems(state.systemId).filter((i) => state.selection.has(i.id));
+  const items = getFilteredItems(state.systemId).filter((i) =>
+    state.selection.has(i.id),
+  );
   if (!items.length) return;
-  const key=event.currentTarget.dataset.batch
-  if(key)return key==="archive"?archiveDialog(items):batchDialog(items,key)
-  popup(event.currentTarget, [{ entries: Object.entries(batchActions).slice(3) }], (op) =>
-    op === "archive" ? archiveDialog(items) : batchDialog(items, op),
+  const key = event.currentTarget.dataset.batch;
+  if (key)
+    return key === "archive" ? archiveDialog(items) : batchDialog(items, key);
+  popup(
+    event.currentTarget,
+    [{ entries: Object.entries(batchActions).slice(3) }],
+    (op) => (op === "archive" ? archiveDialog(items) : batchDialog(items, op)),
   );
 }
 function batchDialog(items, op) {
@@ -95,7 +121,9 @@ function batchDialog(items, op) {
       )
       .join("");
   else if (op === "categoryId") {
-    const categories = db.categories.filter((c) => c.systemId === state.systemId).sort(compareOrder);
+    const categories = db.categories
+      .filter((c) => c.systemId === state.systemId)
+      .sort(compareOrder);
     content = `<div class="category-tree-list">${categoryRows(categories, null, new Set(categories.map((c) => c.id))) || "暂无分类"}</div>`;
   } else if (op === "delete") content = "物品将移入回收站，可恢复。";
   else content = `<div class="checkbox-list">${tagChoices("batchTag")}</div>`;
@@ -107,15 +135,35 @@ function batchDialog(items, op) {
   );
   let categoryId;
   if (op === "categoryId")
-    bindCategoryPicker(document.getElementById("batchValue"), (id) => (categoryId = id));
+    bindCategoryPicker(
+      document.getElementById("batchValue"),
+      (id) => (categoryId = id),
+    );
   document.getElementById("cancelBatch").onclick = closeModal;
   document.getElementById("confirmBatch").onclick = async () => {
-    const values = [...document.querySelectorAll("#batchValue input:checked")].map((x) => x.value);
+    const values = [
+      ...document.querySelectorAll("#batchValue input:checked"),
+    ].map((x) => x.value);
     if (categoryId) values.push(categoryId);
     if (op === "delete") {
-      if (!(await ask("确定移入回收站： " + items.length + " 条物品记录吗？", "删除", true))) return;
+      if (
+        !(await ask(
+          "确定移入回收站： " + items.length + " 条物品记录吗？",
+          "删除",
+          true,
+        ))
+      )
+        return;
     } else if (!values.length) return reportError("请至少选择一项");
-    applyItems(items, op, op === "status" ? Number(values[0]) : op === "categoryId" ? values[0] : values);
+    applyItems(
+      items,
+      op,
+      op === "status"
+        ? Number(values[0])
+        : op === "categoryId"
+          ? values[0]
+          : values,
+    );
   };
 }
 
@@ -127,9 +175,14 @@ export function applyItems(items, op, value) {
     render();
     return reportError(error.message);
   }
-  if (op === "delete" && items.some((item) => item.id === state.selectedItemId)) state.selectedItemId = null;
+  if (op === "delete" && items.some((item) => item.id === state.selectedItemId))
+    state.selectedItemId = null;
   state.selection = null;
   closeModal();
   render();
-  showToast(changed ? (op === "delete" ? "已删除" : "已更新") + " " + changed + " 项" : "没有变化");
+  showToast(
+    changed
+      ? (op === "delete" ? "已删除" : "已更新") + " " + changed + " 项"
+      : "没有变化",
+  );
 }
