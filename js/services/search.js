@@ -59,7 +59,7 @@ export function getFilteredItems(systemId) {
         const ids = getDescendantCategoryIds(state.categoryId);
         if (!ids.includes(item.categoryId)) return false;
       }
-      if (state.status !== "" && item.status !== Number(state.status)) return false;
+      if (state.statuses.length && !state.statuses.includes(String(item.status))) return false;
       if (state.tagIds.length) {
         const ids = getItemTags(item.id).map((t) => t.id);
         const matched =

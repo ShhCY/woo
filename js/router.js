@@ -18,7 +18,7 @@ export function rememberPage() {
     sort,
     categoryTreeMode,
     keyword,
-    status,
+    statuses,
     tagIds,
     tagMatch,
     overviewList,
@@ -30,7 +30,7 @@ export function rememberPage() {
     sort,
     categoryTreeMode,
     keyword,
-    status,
+    statuses,
     tagIds,
     tagMatch,
     overviewList,
@@ -55,7 +55,7 @@ export function restorePage(page, systemId) {
   state.expandedCategories = new Set(Array.isArray(saved.expanded) ? saved.expanded.filter(inSystem) : []);
   expandParents(state.categoryId, state.expandedCategories);
   state.keyword = typeof saved.keyword === "string" ? saved.keyword : "";
-  state.status = ["0", "1", "2", "3", "4"].includes(saved.status) ? saved.status : "";
+  state.statuses = [...new Set((Array.isArray(saved.statuses)?saved.statuses:[saved.status]).filter(x=>["0","1","2","3","4"].includes(x)))];
   state.tagIds = Array.isArray(saved.tagIds) ? saved.tagIds.filter((id) => getTag(id)) : [];
   state.tagMatch = saved.tagMatch === "AND" ? "AND" : "OR";
   state.overviewList = ["all", "quantity", "pending", "recent", "0", "1", "2", "3", "4"].includes(

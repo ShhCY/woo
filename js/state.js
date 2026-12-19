@@ -4,7 +4,7 @@ export const state = {
   systemId: null,
   categoryId: null,
   keyword: "",
-  status: "",
+  statuses: [],
   tagIds: [],
   tagMatch: "OR",
   view: "list",

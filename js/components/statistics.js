@@ -9,7 +9,7 @@ export function renderStats(systemId = null) {
     ["0","使用物品",statusCount(0,systemId),""],
     ["4","闲置物品",statusCount(4,systemId),"yellow"],
   ];
-  const active = systemId ? state.status : state.overviewList;
+  const active = systemId ? state.statuses[0] : state.overviewList;
   return `<div class="stats">${cards
     .map(
       ([key, label, value, color]) => `

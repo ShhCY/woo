@@ -20,17 +20,19 @@ export function batchBar(items) {
   return `<div class="batch-bar">
     <label><input type="checkbox" id="pickAll"> 全选</label>
     <span id="pickedCount" aria-live="polite"></span>
-    <button class="btn small primary" id="applyBatch" aria-haspopup="menu" aria-expanded="false">批量操作 ▾</button>
+    ${Object.entries(batchActions).map(([key,name])=>`<button class="btn small" data-batch="${key}">${name}</button>`).join("")}
+    <button class="btn small primary" id="applyBatch" aria-haspopup="menu" aria-expanded="false">更多</button>
     <button class="btn small" id="exitBatch">退出</button></div>`;
 }
 export function pickBox(item) {
   return state.selection
     ? `<input type="checkbox" data-pick aria-label="选择${escapeHTML(item.name)}" ${state.selection.has(item.id) ? "checked" : ""}>`
-    : "";
+    : `<input type="checkbox" data-start aria-label="选择${escapeHTML(item.name)}">`;
 }
 export function updateSelection() {
   const all = document.getElementById("pickAll");
   const count = state.selection.size;
+  document.querySelectorAll("[data-batch]").forEach(b=>b.disabled=!count)
   const total = document.querySelectorAll("[data-pick]").length;
   all.disabled = !total;
   all.checked = count > 0 && count === total;
@@ -40,7 +42,14 @@ export function updateSelection() {
 }
 export function bindBatch() {
   const toggle = document.getElementById("toggleBatch") || document.getElementById("exitBatch");
-  if (!toggle) return;
+  if (!toggle) {
+    document.querySelectorAll("[data-start]").forEach(box=>box.onclick=e=>{
+      e.stopPropagation()
+      state.selection=new Set([box.closest("[data-select-item]").dataset.selectItem])
+      refreshSystemPage()
+    })
+    return
+  }
   toggle.onclick = () => {
     state.selection = state.selection ? null : new Set();
     refreshSystemPage();
@@ -56,6 +65,7 @@ export function bindBatch() {
     updateSelection();
   };
   document.getElementById("applyBatch").onclick = openBatch;
+  document.querySelectorAll("[data-batch]").forEach(b=>b.onclick=openBatch)
   updateSelection();
 }
 const batchActions = {
@@ -69,7 +79,9 @@ const batchActions = {
 function openBatch(event) {
   const items = getFilteredItems(state.systemId).filter((i) => state.selection.has(i.id));
   if (!items.length) return;
-  popup(event.currentTarget, [{ entries: Object.entries(batchActions) }], (op) =>
+  const key=event.currentTarget.dataset.batch
+  if(key)return key==="archive"?archiveDialog(items):batchDialog(items,key)
+  popup(event.currentTarget, [{ entries: Object.entries(batchActions).slice(3) }], (op) =>
     op === "archive" ? archiveDialog(items) : batchDialog(items, op),
   );
 }

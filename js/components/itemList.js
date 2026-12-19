@@ -11,8 +11,8 @@ import { escapeHTML } from "../utils/format.js";
 
 export function renderItemList(items) {
   const chips = [];
-  if (state.status)
-    chips.push(`<button class="btn" data-remove-filter="status">${STATUS[state.status].name} ×</button>`);
+  for(const code of state.statuses)
+    chips.push(`<button class="btn" data-remove-filter="status" data-code="${code}">${STATUS[code].name} ×</button>`);
   for (const id of state.tagIds) {
     const tag = getTag(id);
     if (tag)
@@ -25,12 +25,12 @@ export function renderItemList(items) {
     : `<div class="inventory-results">
     <span>${items.length} 条物品</span>${chips.join("")}
     ${chips.length ? '<button class="btn" data-remove-filter="all">清除</button>' : ""}
-    <button class="btn" id="toggleBatch">批量操作</button></div>`;
+    </div>`;
   return resultBar + renderItemRows(items);
 }
 function renderItemRows(items) {
   if (!items.length) {
-    const filtered = state.keyword || state.status || state.categoryId || state.tagIds.length;
+    const filtered = state.keyword || state.statuses.length || state.categoryId || state.tagIds.length;
     return filtered
       ? '<div class="empty">未找到符合条件的物品<button class="btn" data-empty="clearFiltersBtn">清除筛选</button></div>'
       : '<div class="empty">暂无物品<button class="btn" data-empty="addItemBtn">新增物品</button></div>';

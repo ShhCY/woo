@@ -24,7 +24,7 @@ export function renderSystemPage() {
   if (!system) return `<div class="empty">系统不存在或已删除</div>`;
 
   const items = getFilteredItems(system.id);
-  const filterCount = Number(Boolean(state.status)) + state.tagIds.length;
+  const filterCount = state.statuses.length + state.tagIds.length;
   const action = `
     <details class="system-actions-menu">
       <summary class="btn">系统设置</summary>
@@ -58,7 +58,7 @@ export function renderSystemPage() {
         <form method="dialog">
           <header><strong id="filterTitle">筛选</strong><button class="btn" value="cancel" aria-label="关闭">×</button></header>
           <fieldset><legend>物品状态</legend><div class="filter-options">
-            ${[["", "全部"], ...statusChoices].map(([id, label]) => `<label class="tag-filter-option"><input type="radio" name="filterStatus" value="${id}" ${id === state.status ? "checked" : ""}>${id ? statusHTML(id) : `<span class="status status-0">${label}</span>`}</label>`).join("")}
+            ${[["", "全部"], ...statusChoices].map(([id, label]) => `<label class="tag-filter-option"><input type="checkbox" name="filterStatus" value="${id}" ${(id?state.statuses.includes(id):!state.statuses.length) ? "checked" : ""}>${id ? statusHTML(id) : `<span class="status status-0">${label}</span>`}</label>`).join("")}
           </div></fieldset>
           <fieldset><legend>标签</legend><div class="checkbox-list">${tagChoices("filterTag", state.tagIds)}</div></fieldset>
           <fieldset><legend>标签匹配</legend><div class="filter-options">
@@ -72,7 +72,7 @@ export function renderSystemPage() {
             )
             .join("")}
           </div></fieldset>
-          <footer><button type="button" class="btn" id="resetFilterDraft">重置</button><button class="btn primary" value="apply">确定</button></footer>
+          <footer><button type="button" class="btn" id="resetFilterDraft">重置</button><button class="btn primary" value="close">关闭</button></footer>
         </form>
       </dialog>
       <button id="clearFiltersBtn" hidden></button>
@@ -130,7 +130,7 @@ function renderCategoryStrip(systemId) {
 export function bindSystemPage() {
   bindSortPicker(refreshSystemPage);
   bindStats((key) => {
-    state.status = STATUS[key] ? key : "";
+    state.selection=null;state.statuses=STATUS[key]?[key]:[];
     state.categoryId = null;
     state.keyword = "";
     state.tagIds = [];
@@ -149,7 +149,7 @@ export function bindSystemPage() {
     refreshSystemPage();
   });
   on("keywordInput", "input", (event) => {
-    state.keyword = event.target.value;
+    state.selection=null;state.keyword = event.target.value;
     queueViewSave();
     const cursor = event.target.selectionStart;
     const root = document.getElementById("itemListRoot");
@@ -184,12 +184,21 @@ export function bindSystemPage() {
         (input) =>
           (input.checked = input.value === "" || (input.name === "tagMatch" && input.value === "OR")),
       );
+    dialog.dispatchEvent(new Event("change"))
   });
-  dialog.onclose = () => {
-    if (dialog.returnValue !== "apply") return;
-    state.status = dialog.querySelector("[name=filterStatus]:checked").value;
+  dialog.onchange = (event) => {
+    state.selection=null;
+    const choices=[...dialog.querySelectorAll("[name=filterStatus]")]
+    if(event.target===choices[0])choices.slice(1).forEach(el=>el.checked=false)
+    state.statuses=choices.slice(1).filter(el=>el.checked).map(el=>el.value)
+    choices[0].checked=!state.statuses.length
     state.tagIds = [...dialog.querySelectorAll("[name=filterTag]:checked")].map((input) => input.value);
     state.tagMatch = dialog.querySelector("[name=tagMatch]:checked").value;
+    document.getElementById("itemListRoot").innerHTML=renderItemList(getFilteredItems(state.systemId))
+    bindItemSelectionEvents()
+    queueViewSave()
+  }
+  dialog.onclose=()=>{
     refreshSystemPage();
     document.getElementById("openFilters").focus({ preventScroll: true });
   };
@@ -197,16 +206,16 @@ export function bindSystemPage() {
     const chip = event.target.closest("[data-remove-filter]");
     if (!chip) return;
     if (chip.dataset.removeFilter === "all") {
-      state.status = "";
+      state.statuses = [];
       state.tagIds = [];
       state.tagMatch = "OR";
-    } else if (chip.dataset.removeFilter === "status") state.status = "";
+    } else if (chip.dataset.removeFilter === "status") state.statuses=state.statuses.filter(x=>x!==chip.dataset.code);
     else state.tagIds = state.tagIds.filter((id) => id !== chip.dataset.tag);
     refreshSystemPage();
   });
   on("clearFiltersBtn", "click", () => {
     state.keyword = "";
-    state.status = "";
+    state.statuses = [];
     state.tagIds = [];
     state.tagMatch = "OR";
     state.categoryId = null;
@@ -230,7 +239,7 @@ export function bindSystemPage() {
   });
   document.querySelectorAll("[data-category-filter]").forEach((button) => {
     button.onclick = () => {
-      state.categoryId = button.dataset.categoryFilter || null;
+      state.selection=null;state.categoryId = button.dataset.categoryFilter || null;
       refreshSystemPage();
     };
   });

@@ -239,7 +239,7 @@ export function openItemModal(
       restorePage("system", savedItem.systemId);
       state.keyword = "";
       state.categoryId = null;
-      state.status = "";
+      state.statuses = [];
       state.tagIds = [];
       document.querySelector(".main").scrollTo(0, 0);
     }
