@@ -1,4 +1,4 @@
-import { formatDetailDate } from "../utils/date.js";
+import { formatDetailDate,now } from "../utils/date.js";
 import { difference, migrate } from "../core/lifecycle.js";
 import { snapshot } from "../core/backups.js";
 import { ask } from "../components/feedback.js";
@@ -19,7 +19,6 @@ import {
   saveSupabaseSyncMeta,
   targetOf,
 } from "../services/supabase.js";
-import { now } from "../utils/date.js";
 import { on } from "../utils/dom.js";
 import { escapeHTML } from "../utils/format.js";
 import { render } from "../view.js";
