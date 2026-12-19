@@ -1,5 +1,5 @@
 import { getItemTags } from "../core/query.js";
-import { archiveDialog } from "../pages/records.js";
+import { archiveDialog } from "../forms/recordActions.js";
 import { ask, reportError } from "./feedback.js";
 import { bindCategoryPicker, categoryRows } from "./categoryTree.js";
 import { popup } from "./menu.js";
@@ -12,85 +12,9 @@ import { compareOrder } from "../core/model.js";
 import { applyBatch } from "../services/batch.js";
 import { getFilteredItems } from "../services/search.js";
 import { state } from "../state.js";
-import { escapeHTML } from "../utils/format.js";
-import { refreshSystemPage, render } from "../view.js";
+import { render } from "../view.js";
 
-export function batchBar(items) {
-  if (!state.selection) return "";
-  state.selection = new Set(
-    items.filter((i) => state.selection.has(i.id)).map((i) => i.id),
-  );
-  return `<div class="batch-bar">
-    <label><input type="checkbox" id="pickAll"> 全选</label>
-    <span id="pickedCount" aria-live="polite"></span>
-    ${Object.entries(batchActions)
-      .map(
-        ([key, name]) =>
-          `<button class="btn small" data-batch="${key}">${name}</button>`,
-      )
-      .join("")}
-    <button class="btn small primary" id="applyBatch" aria-haspopup="menu" aria-expanded="false">更多</button>
-    <button class="btn small" id="exitBatch">退出</button></div>`;
-}
-export function pickBox(item) {
-  return state.selection
-    ? `<input type="checkbox" data-pick aria-label="选择${escapeHTML(item.name)}" ${state.selection.has(item.id) ? "checked" : ""}>`
-    : `<input type="checkbox" data-start aria-label="选择${escapeHTML(item.name)}">`;
-}
-export function updateSelection() {
-  const all = document.getElementById("pickAll");
-  const count = state.selection.size;
-  document
-    .querySelectorAll("[data-batch]")
-    .forEach((b) => (b.disabled = !count));
-  const total = document.querySelectorAll("[data-pick]").length;
-  all.disabled = !total;
-  all.checked = count > 0 && count === total;
-  all.indeterminate = count > 0 && count < total;
-  document.getElementById("pickedCount").textContent = "已选 " + count + " 项";
-  document.getElementById("applyBatch").disabled = !count;
-}
-export function bindBatch() {
-  const toggle =
-    document.getElementById("toggleBatch") ||
-    document.getElementById("exitBatch");
-  if (!toggle) {
-    document.querySelectorAll("[data-start]").forEach(
-      (box) =>
-        (box.onclick = (e) => {
-          e.stopPropagation();
-          state.selection = new Set([
-            box.closest("[data-select-item]").dataset.selectItem,
-          ]);
-          refreshSystemPage();
-        }),
-    );
-    return;
-  }
-  toggle.onclick = () => {
-    state.selection = state.selection ? null : new Set();
-    refreshSystemPage();
-  };
-  if (!state.selection) return;
-  document.getElementById("exitBatch").onclick = toggle.onclick;
-  document.getElementById("pickAll").onchange = (e) => {
-    state.selection.clear();
-    document.querySelectorAll("[data-pick]").forEach((box) => {
-      box.checked = e.target.checked;
-      if (box.checked)
-        state.selection.add(
-          box.closest("[data-select-item]").dataset.selectItem,
-        );
-    });
-    updateSelection();
-  };
-  document.getElementById("applyBatch").onclick = openBatch;
-  document
-    .querySelectorAll("[data-batch]")
-    .forEach((b) => (b.onclick = openBatch));
-  updateSelection();
-}
-const batchActions = {
+export const batchActions = {
   archive: "归档物品",
   status: "修改状态",
   categoryId: "移动分类",
@@ -98,7 +22,7 @@ const batchActions = {
   remove: "移除标签",
   delete: "删除物品",
 };
-function openBatch(event) {
+export function openBatch(event) {
   const items = getFilteredItems(state.systemId).filter((i) =>
     state.selection.has(i.id),
   );

@@ -1,0 +1,111 @@
+<script setup>
+import { computed } from "vue";
+import { state } from "../../js/state.js";
+import { getItemTags, getCategoryPath } from "../../js/core/query.js";
+import { formatDate } from "../../js/utils/date.js";
+import { openMore } from "../../js/components/itemActions.js";
+import { openItemDetail } from "../../js/components/itemDetail.js";
+import QuickField from "./QuickField.vue";
+import Tag from "./Tag.vue";
+const props = defineProps({ item: Object, card: Boolean });
+const path = computed(() => getCategoryPath(props.item.categoryId) || "未分类");
+const tags = computed(() => getItemTags(props.item.id));
+const limit = computed(() => (props.card ? 2 : 3));
+function pick() {
+  const id = props.item.id;
+  state.selection ??= new Set();
+  if (state.selection.has(id)) state.selection.delete(id);
+  else state.selection.add(id);
+}
+function activate() {
+  if (state.selection) pick();
+  else openItemDetail(props.item.id);
+}
+</script>
+<template>
+  <component
+    :is="card ? 'div' : 'tr'"
+    :class="card ? 'item-card' : 'item-row'"
+    :data-select-item="item.id"
+    tabindex="0"
+    @keydown.enter.self.prevent="activate"
+    @keydown.space.self.prevent="activate"
+    @click="activate"
+  >
+    <component :is="card ? 'div' : 'td'" :class="{ 'item-card-top': card }">
+      <div
+        class="item-name-cell"
+        :style="card ? { display: 'contents' } : null"
+      >
+        <input
+          type="checkbox"
+          :aria-label="'选择' + item.name"
+          :data-pick="state.selection ? '' : undefined"
+          :data-start="state.selection ? undefined : ''"
+          :checked="!!state.selection?.has(item.id)"
+          @click.stop
+          @change="pick"
+        />
+        <div class="item-avatar emoji-avatar">{{ item.avatar || "📦" }}</div>
+        <div v-if="!card">
+          <div class="item-name" :title="item.name">{{ item.name }}</div>
+        </div>
+      </div>
+      <template v-if="card"
+        ><QuickField :item="item" :readonly="!!state.selection" /><button
+          v-if="!state.selection"
+          class="icon-btn item-more"
+          aria-label="更多物品操作"
+          aria-haspopup="menu"
+          @click.stop="openMore($event.currentTarget, item.id)"
+        >
+          ⋯
+        </button></template
+      >
+    </component>
+    <template v-if="card">
+      <div class="item-card-bottom">
+        <div class="item-card-name" :title="item.name">{{ item.name }}</div>
+        <QuickField :item="item" quantity :readonly="!!state.selection" />
+      </div>
+      <span class="item-card-meta" :title="path"
+        ><bdi>{{ path }}</bdi></span
+      >
+    </template>
+    <template v-else>
+      <td><QuickField :item="item" :readonly="!!state.selection" /></td>
+      <td class="muted">
+        <span class="path-tail" :title="path"
+          ><bdi>{{ path }}</bdi></span
+        >
+      </td>
+      <td>
+        <QuickField :item="item" quantity :readonly="!!state.selection" />
+      </td>
+    </template>
+    <component
+      v-if="!card || tags.length"
+      :is="card ? 'div' : 'td'"
+      :class="{ 'card-tags': card }"
+      ><Tag v-for="tag in tags.slice(0, limit)" :key="tag.id" :tag="tag" /><span
+        v-if="tags.length > limit"
+      >
+        +{{ tags.length - limit }}</span
+      ></component
+    >
+    <template v-if="!card"
+      ><td class="muted">{{ formatDate(item.updatedAt) }}</td>
+      <td>
+        <button
+          v-if="!state.selection"
+          class="icon-btn item-more"
+          aria-label="更多物品操作"
+          aria-haspopup="menu"
+          @click.stop="openMore($event.currentTarget, item.id)"
+        >
+          ⋯
+        </button>
+      </td></template
+    >
+  </component>
+</template>

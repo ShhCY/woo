@@ -1,3 +1,4 @@
+import { nextTick } from "vue";
 import { routes } from "../src/routes.ts";
 import { UI_KEY } from "./config.js";
 import { expandParents, getCategory, getSystem, getTag } from "./core/query.js";
@@ -105,8 +106,10 @@ export function navigate(page, systemId = null) {
     state.overviewList = "";
   }
   render();
-  document.querySelector(".main").scrollTo(0, page === "home" ? 0 : scroll);
-  rememberPage();
+  nextTick(() => {
+    document.querySelector(".main").scrollTo(0, page === "home" ? 0 : scroll);
+    rememberPage();
+  });
 }
 export function resetNavigation() {
   preferences = {};
@@ -119,9 +122,6 @@ export function queueViewSave() {
   clearTimeout(saveViewTimer);
   saveViewTimer = setTimeout(rememberPage, 180);
 }
-document
-  .querySelector(".main")
-  .addEventListener("scroll", queueViewSave, { passive: true });
 window.addEventListener("pagehide", rememberPage);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) rememberPage();

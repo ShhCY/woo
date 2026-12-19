@@ -1,0 +1,105 @@
+<script setup>
+import PageHeader from "./PageHeader.vue";
+import { db } from "../../js/core/database.js";
+import { compareOrder } from "../../js/core/model.js";
+import { getCategoryPath, getSystem } from "../../js/core/query.js";
+import { openTagModal, deleteTag } from "../../js/forms/tagForm.js";
+import {
+  openAttributeModal,
+  deleteAttribute,
+} from "../../js/forms/attributeForm.js";
+import { state } from "../../js/state.js";
+const tags = state.page === "tags";
+const name = tags ? "标签" : "属性";
+const edit = tags ? openTagModal : openAttributeModal;
+const remove = tags ? deleteTag : deleteAttribute;
+const rows = tags
+  ? db.tagDefinitions
+  : db.attributeDefinitions.slice().sort(compareOrder);
+const types = {
+  TEXT: "文本",
+  NUMBER: "数字",
+  DATE: "日期",
+  BOOLEAN: "布尔",
+  SELECT: "单选",
+  MULTI_SELECT: "多选",
+};
+function description(row) {
+  if (tags)
+    return (
+      "关联 " +
+      db.itemTags.filter((t) => t.tagId === row.id).length +
+      " 条物品记录"
+    );
+  const scope = row.categoryId
+    ? "分类：" + getCategoryPath(row.categoryId)
+    : row.systemId
+      ? "系统：" + (getSystem(row.systemId)?.name || "未知")
+      : "全局属性";
+  return (types[row.dataType] || row.dataType) + " · " + scope;
+}
+</script>
+<template>
+  <PageHeader :title="name + '管理'"
+    ><button
+      class="btn primary"
+      :id="tags ? 'addTagBtn' : 'addAttributeBtn'"
+      @click="edit()"
+    >
+      新建{{ name }}
+    </button></PageHeader
+  >
+  <section class="panel">
+    <div class="panel-header">
+      <div class="panel-title">
+        {{ tags ? "全部标签" : "属性定义" }}（{{ rows.length }}）
+      </div>
+    </div>
+    <div class="panel-body management-list">
+      <div v-for="row in rows" :key="row.id" class="management-row">
+        <div
+          class="item-avatar"
+          :style="{
+            color: tags ? row.color : '#465fea',
+            backgroundColor: tags ? row.color + '20' : '#eef1ff',
+          }"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <use
+              :href="
+                tags
+                  ? './assets/images/tag.svg#art'
+                  : './assets/images/attribute.svg#art'
+              "
+            />
+          </svg>
+        </div>
+        <div class="management-main">
+          <div class="management-title">
+            {{ row.name }}
+            <span v-if="row.required" class="status status-1">必填</span>
+          </div>
+          <div class="management-description">{{ description(row) }}</div>
+        </div>
+        <div class="row-actions">
+          <button class="btn small" @click="edit(row.id)">编辑</button
+          ><button class="btn small danger" @click="remove(row.id)">
+            删除
+          </button>
+        </div>
+      </div>
+      <div v-if="!rows.length" class="empty">
+        暂无{{ name
+        }}<button class="btn" @click="edit()">新建{{ name }}</button>
+      </div>
+    </div>
+  </section>
+</template>

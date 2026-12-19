@@ -14,6 +14,6 @@ ShhCY 的个人物品管理 PWA。支持系统、分类、标签、动态属性�
 
 使用 Node.js 24，执行 npm ci，再运行 npx vite，访问开发服务器的 /woo/。生产构建使用 npm run build。请通过 HTTPS 或 localhost 使用 PWA。
 
-迁移分支只进行持续集成。正式地址计划为 https://shhcy.github.io/woo/ 。仓库改名后由 main 分支通过 GitHub Actions 发布 dist。
+迁移分支只进行持续集成。正式地址为 https://shhcy.github.io/woo/ 。由 main 分支通过 GitHub Actions 发布 dist。
 
 [架构](docs/项目架构.md) · [界面](docs/UI设计规范.md) · [数据模型](docs/数据模型.md) · [安全](docs/数据安全规范.md) · [协作](AGENTS.md) · [更新](CHANGELOG.md)

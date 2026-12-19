@@ -1,4 +1,4 @@
-import { archiveDialog } from "../pages/records.js";
+import { archiveDialog } from "../forms/recordActions.js";
 import { ask } from "./feedback.js";
 import { statusHTML } from "./statusPicker.js";
 import { tagHTML } from "./tagPicker.js";

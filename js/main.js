@@ -1,52 +1,39 @@
 import { routes } from "../src/routes.ts";
-import { openSystemModal } from "./forms/systemForm.js";
-import { renderRecords, bindRecords } from "./pages/records.js";
+import { useShell } from "../src/shell.ts";
+
 import { loadWarning } from "./core/database.js";
 import { reportError } from "./components/feedback.js";
 import { closeItemDetail } from "./components/itemDetail.js";
 import { closeModal } from "./components/modal.js";
-import {
-  bindMobileNavigation,
-  closeMobileSidebar,
-  renderSidebar,
-} from "./components/sidebar.js";
-import { openAbout } from "./pages/about.js";
-import {
-  bindAttributesPage,
-  renderAttributesPage,
-} from "./pages/attributes.js";
-import { bindSyncPage, renderSyncPage } from "./pages/cloudSync.js";
-import {
-  bindSettingsPage,
-  importJSON,
-  renderSettingsPage,
-} from "./pages/localData.js";
-import { bindOverview, renderHome } from "./pages/overview.js";
-import { bindSystemPage, renderSystemPage } from "./pages/system.js";
-import { bindTagsPage, renderTagsPage } from "./pages/tags.js";
+import { importJSON } from "./services/localData.js";
+import { nextTick } from "vue";
+import { showPage } from "../src/page.ts";
+import Overview from "../src/pages/Overview.vue";
+import System from "../src/pages/System.vue";
+import Definitions from "../src/pages/Definitions.vue";
+import Records from "../src/pages/Records.vue";
+import LocalData from "../src/pages/LocalData.vue";
+import CloudSync from "../src/pages/CloudSync.vue";
 import { registerOffline } from "./pwa/install.js";
 import { navigate, queueViewSave, restoreLastPage } from "./router.js";
 import { state } from "./state.js";
 import { on } from "./utils/dom.js";
 import { registerViews } from "./view.js";
 
-// 每个页面只绑定自身的动态内容，常驻 DOM 事件在启动时绑定一次。
 const views = {
-  archive: [renderRecords, bindRecords],
-  trash: [renderRecords, bindRecords],
-  home: [renderHome, bindOverview],
-  search: [renderHome, bindOverview],
-  system: [renderSystemPage, bindSystemPage],
-  tags: [renderTagsPage, bindTagsPage],
-  attributes: [renderAttributesPage, bindAttributesPage],
-  settings: [renderSettingsPage, bindSettingsPage],
-  sync: [renderSyncPage, bindSyncPage],
+  home: Overview,
+  search: Overview,
+  system: System,
+  tags: Definitions,
+  attributes: Definitions,
+  archive: Records,
+  trash: Records,
+  settings: LocalData,
+  sync: CloudSync,
 };
 function drawPage() {
-  const [template, bind] = views[state.page];
-  document.getElementById("appContent").innerHTML = template();
-  bindMobileNavigation();
-  bind();
+  showPage(views[state.page]);
+
   queueViewSave();
 }
 function drawApp() {
@@ -56,20 +43,14 @@ function drawApp() {
   };
   if (routes.resolve(target).path !== routes.currentRoute.value.path)
     void routes.push(target);
-  renderSidebar();
+
   drawPage();
 }
 registerViews(drawApp, drawPage);
-document.querySelector(".brand").onclick = (event) => {
-  event.preventDefault();
-  closeMobileSidebar();
-  navigate("home");
-};
-on("createSystem", "click", () => {
-  closeMobileSidebar();
-  openSystemModal();
-});
-on("aboutWoo", "click", openAbout);
+document
+  .querySelector(".main")
+  .addEventListener("scroll", queueViewSave, { passive: true });
+const shell = useShell();
 on("importFile", "change", importJSON);
 
 document.addEventListener("keydown", (event) => {
@@ -83,18 +64,21 @@ document.addEventListener("keydown", (event) => {
   if (document.querySelector("dialog[open],.modal,.item-detail-overlay.active"))
     return;
   event.preventDefault();
-  closeMobileSidebar();
+  shell.close();
   if (state.page !== "search") navigate("search");
-  const input = document.getElementById("globalSearch");
-  input.focus();
-  input.select();
-  input.scrollIntoView({ block: "center" });
+  nextTick(() => {
+    const input = document.getElementById("globalSearch");
+    if (!input) return;
+    input.focus();
+    input.select();
+    input.scrollIntoView({ block: "center" });
+  });
 });
 document.addEventListener("keydown", function (event) {
   if (document.querySelector("dialog[open]")) return;
   if (event.key === "Escape" && !event.isComposing) {
     event.preventDefault();
-    if (document.querySelector(".about-card, #installDone")) {
+    if (document.querySelector("#installDone")) {
       closeModal();
       document
         .querySelector(
@@ -116,7 +100,7 @@ document.addEventListener("keydown", function (event) {
       return;
     }
     if (document.querySelector(".sidebar.mobile-open")) {
-      closeMobileSidebar();
+      shell.close();
       document.getElementById("mobileMenuBtn")?.focus();
       return;
     }
@@ -133,22 +117,13 @@ routes.afterEach((route, from, failure) => {
     navigate(route.name, route.params.id);
 });
 drawApp();
-document.querySelector(".main").scrollTo(0, initialScroll);
+nextTick(() => document.querySelector(".main").scrollTo(0, initialScroll));
 registerOffline();
 if (loadWarning) reportError(loadWarning);
 
-document.addEventListener("click", (event) => {
-  const action = event.target.closest("[data-empty]");
-  if (action?.dataset.empty === "backToOverview") {
-    const input = document.getElementById("globalSearch");
-    input.value = "";
-    input.dispatchEvent(new Event("input"));
-    input.focus();
-  } else if (action) document.getElementById(action.dataset.empty)?.click();
-});
 const desktop = matchMedia("(min-width:1024px)");
 desktop.addEventListener("change", () => {
-  if (desktop.matches) closeMobileSidebar();
+  if (desktop.matches) shell.close();
 });
 document.addEventListener("keydown", (event) => {
   if (

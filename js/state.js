@@ -1,4 +1,5 @@
-export const state = {
+import { reactive } from "vue";
+export const state = reactive({
   page: "home",
   overviewList: "",
   systemId: null,
@@ -13,4 +14,4 @@ export const state = {
   expandedCategories: new Set(),
   categoryTreeMode: false,
   selection: null,
-};
+});
