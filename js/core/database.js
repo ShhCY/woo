@@ -48,9 +48,9 @@ export function replaceDB(next, reason) {
   requireLatestLocal();
   if (previous) {
     const day = new Date().toLocaleDateString("sv-SE");
-    if (localStorage.getItem("wuji_backup_day") !== day) {
+    if (localStorage.getItem("woo_backup_day") !== day) {
       snapshot(previous, "每日首次修改前", "daily");
-      localStorage.setItem("wuji_backup_day", day);
+      localStorage.setItem("woo_backup_day", day);
     }
     if (
       reason ||

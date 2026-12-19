@@ -21,7 +21,7 @@ const sync = await import("../js/services/supabase.js");
 beforeEach(() => database.replaceDB(deepClone(DEFAULT_DB)));
 
 test("V2 数据、原有键名和导入校验", () => {
-  assert.equal(STORAGE_KEY, "wuji_inventory_storage_v1");
+  assert.equal(STORAGE_KEY, "woo_inventory_storage_v1");
   assert.equal(DATA_VERSION, 2);
   const saved = JSON.parse(storage.get(STORAGE_KEY));
   assert.deepEqual(saved, DEFAULT_DB);
@@ -83,7 +83,7 @@ test("云端同步基线按项目和命名空间隔离，更新时附带旧时�
   sync.saveSupabaseConfig(config);
   assert.equal(sync.getSupabaseSyncMeta().updatedAt, "previous");
   t.mock.method(globalThis, "fetch", async (url, options) => {
-    assert.equal(url.pathname, "/rest/v1/wuji_inventory_data");
+    assert.equal(url.pathname, "/rest/v1/woo_inventory_data");
     assert.equal(url.searchParams.get("data_namespace"), "eq.个人 & 工作");
     assert.equal(url.searchParams.get("updated_at"), "eq.previous");
     assert.equal(options.cache, "no-store");

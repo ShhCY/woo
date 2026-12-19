@@ -1,3 +1,5 @@
+> Woo v2 迁移分支执行 npm ci、npm run typecheck、npm run build、npm test。使用 Vue 3、TypeScript、Vite 和 Workbox，旧版免构建与手动维护清单规则已停用。只允许在迁移适配器中引用旧键，禁止删除旧数据。
+
 # 物迹仓库协作约定
 
 适用于本仓库。先阅读 [README](README.md) 和 [项目架构](docs/项目架构.md)，按任务查阅 [开发规范](docs/开发规范.md)、[UI 设计规范](docs/UI设计规范.md)、[数据模型](docs/数据模型.md) 与 [版本规划](docs/版本规划.md)。

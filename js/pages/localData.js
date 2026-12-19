@@ -41,7 +41,7 @@ function exportJSON() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `wuji-inventory-data-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `woo-inventory-data-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
   showToast("数据导出已开始");

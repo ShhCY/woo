@@ -15,12 +15,12 @@ window.addEventListener("beforeinstallprompt", (e) => {
 window.addEventListener("appinstalled", () => {
   installed = true;
   installEvent = null;
-  showToast("已安装物迹");
+  showToast("已安装东西");
 });
 function showInstallHelp() {
   const instructions =
     installed || standalone()
-      ? "物迹已安装。可从桌面或主屏幕打开应用。"
+      ? "东西已安装。可从桌面或主屏幕打开应用。"
       : location.protocol === "file:"
         ? "直接打开 HTML 无法安装。请完整解压 ZIP，在文件夹中启动本地服务，通过 http://localhost:8765/ 打开。手机请使用 HTTPS 网站。"
         : !isSecureContext
@@ -29,15 +29,15 @@ function showInstallHelp() {
             ? "当前浏览器未启用离线服务，请用 Chrome、Edge 或 Safari 打开。"
             : iosDevice
               ? "在 Safari 中轻点“分享”，选择“添加到主屏幕”，然后轻点“添加”。"
-              : "打开浏览器菜单，选择“安装物迹”或“添加到主屏幕”。如果没有此选项，请检查应用是否已安装。";
+              : "打开浏览器菜单，选择“安装东西”或“添加到主屏幕”。如果没有此选项，请检查应用是否已安装。";
   openModal(
-    "安装物迹",
+    "安装东西",
     `<p style="line-height:1.8">${instructions}</p><div id="offlineStatus" ${offlineStatus ? "" : "hidden"} class="sync-note">${offlineStatus}</div>`,
     '<button class="btn primary" id="installDone">知道了</button>',
   );
   document.getElementById("installDone").onclick = closeModal;
 }
-export async function installWuji() {
+export async function installWoo() {
   if (!installEvent) return showInstallHelp();
   const event = installEvent;
   installEvent = null;
@@ -70,7 +70,7 @@ export function registerOffline() {
       15000,
     );
     navigator.serviceWorker
-      .register("./sw.js", { type: "module", scope: "./", updateViaCache: "none" })
+      .register("./sw.js", { scope: "./", updateViaCache: "none" })
       .then(async (registration) => {
         if (registration.active && !registration.installing && !registration.waiting) {
           registration.update().catch(() => {});

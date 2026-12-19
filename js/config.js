@@ -1,8 +1,8 @@
-export const APP_VERSION = "1.4.2";
-export const APP_NAME = "物迹";
+export const APP_VERSION = "2.0.0-beta.1";
+export const APP_NAME = "东西";
 export const APP_AUTHOR = "ShhCY";
 export const DATA_VERSION = 2;
-export const STORAGE_KEY = "wuji_inventory_storage_v1";
+export const STORAGE_KEY = "woo_inventory_storage_v1";
 
 export const STATUS = {
   0: { name: "使用", className: "status-0" },
@@ -11,7 +11,7 @@ export const STATUS = {
   3: { name: "待更换", className: "status-3" },
   4: { name: "闲置", className: "status-4" },
 };
-export const UI_KEY = "wuji_ui_v1";
-export const SUPABASE_CONFIG_KEY = "wuji_inventory_supabase_config_v1";
-export const SUPABASE_SYNC_META_KEY = "wuji_inventory_data_meta_v1:";
+export const UI_KEY = "woo_ui_v1";
+export const SUPABASE_CONFIG_KEY = "woo_inventory_supabase_config_v1";
+export const SUPABASE_SYNC_META_KEY = "woo_inventory_data_meta_v1:";
 export const OVERVIEW_LIMIT = 6;

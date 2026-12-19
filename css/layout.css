@@ -104,7 +104,7 @@
 .mobile-sidebar-backdrop {
   display: none;
 }
-/* 物迹品牌与导航层级 */
+/* 东西品牌与导航层级 */
 .brand {
   text-decoration: none;
   color: var(--text);
@@ -127,7 +127,7 @@
 .sidebar-group .nav-label {
   padding-top: 0;
 }
-.about-wuji {
+.about-woo {
   margin-top: var(--space-lg);
   border-top: 1px solid var(--line);
   padding-top: 10px;

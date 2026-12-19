@@ -32,7 +32,7 @@ export async function inventoryRequest(config, method = "GET", version = null) {
   const endpoint = new URL(url);
   if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password || endpoint.origin !== url)
     throw new Error("请输入完整的 HTTPS 项目根地址。");
-  endpoint.pathname = "/rest/v1/wuji_inventory_data";
+  endpoint.pathname = "/rest/v1/woo_inventory_data";
   endpoint.searchParams.set("select", method === "GET" ? "data,updated_at" : "updated_at");
   if (method !== "POST")
     endpoint.searchParams.set("data_namespace", "eq." + (config.data_namespace || "default"));
@@ -49,7 +49,7 @@ export async function inventoryRequest(config, method = "GET", version = null) {
   }
   const response = await fetch(endpoint, options);
   if (response.status === 404)
-    throw new Error("找不到 wuji_inventory_data 表，请检查项目地址并运行初始化 SQL。");
+    throw new Error("找不到 woo_inventory_data 表，请检查项目地址并运行初始化 SQL。");
   if (response.status === 409) throw new Error("云端已有新数据，请先下载。");
   if (!response.ok) throw new Error("请求失败（" + response.status + "），请检查 Key 和表权限。");
   const rows = await response.json();
@@ -59,29 +59,41 @@ export async function inventoryRequest(config, method = "GET", version = null) {
 }
 
 export const setupSQL = `begin;
-create table if not exists public.wuji_inventory_data (
+do $$ begin
+ if to_regclass('public.wuji_inventory_data') is not null then
+   if to_regclass('public.woo_inventory_data') is not null then
+     raise exception '新旧库存表同时存在，请先核对数据';
+   end if;
+   alter table public.wuji_inventory_data rename to woo_inventory_data;
+   drop trigger if exists wuji_stamp on public.woo_inventory_data;
+   drop policy if exists wuji_read on public.woo_inventory_data;
+   drop policy if exists wuji_insert on public.woo_inventory_data;
+   drop policy if exists wuji_update on public.woo_inventory_data;
+ end if;
+end $$;
+create table if not exists public.woo_inventory_data (
   data_namespace text primary key default 'default' check (char_length(data_namespace) between 1 and 128),
   data jsonb not null,
   updated_at timestamptz not null default clock_timestamp()
 );
-alter table public.wuji_inventory_data enable row level security;
-revoke all on public.wuji_inventory_data from public, anon, authenticated;
-grant select, insert (data_namespace, data), update (data) on public.wuji_inventory_data to anon;
-drop policy if exists wuji_read on public.wuji_inventory_data;
-create policy wuji_read on public.wuji_inventory_data for select to anon using (true);
-drop policy if exists wuji_insert on public.wuji_inventory_data;
-create policy wuji_insert on public.wuji_inventory_data for insert to anon with check (true);
-drop policy if exists wuji_update on public.wuji_inventory_data;
-create policy wuji_update on public.wuji_inventory_data for update to anon using (true) with check (true);
-create or replace function public.wuji_inventory_stamp() returns trigger language plpgsql as $$
+alter table public.woo_inventory_data enable row level security;
+revoke all on public.woo_inventory_data from public, anon, authenticated;
+grant select, insert (data_namespace, data), update (data) on public.woo_inventory_data to anon;
+drop policy if exists woo_read on public.woo_inventory_data;
+create policy woo_read on public.woo_inventory_data for select to anon using (true);
+drop policy if exists woo_insert on public.woo_inventory_data;
+create policy woo_insert on public.woo_inventory_data for insert to anon with check (true);
+drop policy if exists woo_update on public.woo_inventory_data;
+create policy woo_update on public.woo_inventory_data for update to anon using (true) with check (true);
+create or replace function public.woo_inventory_stamp() returns trigger language plpgsql as $$
 begin
   new.updated_at := greatest(clock_timestamp(), old.updated_at + interval '1 microsecond');
   return new;
 end;
 $$;
-drop trigger if exists wuji_stamp on public.wuji_inventory_data;
-create trigger wuji_stamp before update on public.wuji_inventory_data
-for each row execute function public.wuji_inventory_stamp();
+drop trigger if exists woo_stamp on public.woo_inventory_data;
+create trigger woo_stamp before update on public.woo_inventory_data
+for each row execute function public.woo_inventory_stamp();
 commit;`;
 
 export async function fetchSnapshot(config) {

@@ -81,7 +81,7 @@ async function checkSupabaseRemote() {
     setSupabaseStatus("正在检查云端数据…");
     const remote = await readSupabaseSnapshot();
     const meta = getSupabaseSyncMeta();
-    if (!remote.exists) return setSupabaseStatus("云端尚无物迹数据。可以将当前本地数据首次上传。", "warning");
+    if (!remote.exists) return setSupabaseStatus("云端尚无东西数据。可以将当前本地数据首次上传。", "warning");
     const changed = meta.updatedAt && meta.updatedAt !== remote.updatedAt;
     setSupabaseStatus(
       `云端数据读取成功。\n更新时间：${formatDetailDate(remote.updatedAt)}\n与上次同步相比：${changed ? "云端数据已变化" : meta.updatedAt ? "云端数据未变化" : "尚无同步基线"}`,
@@ -96,14 +96,14 @@ async function downloadSupabaseData() {
     setSupabaseStatus("正在下载云端数据…");
     const config = getSupabaseConfig();
     const remote = await readSupabaseSnapshot(config);
-    if (!remote.exists) throw new Error("云端没有物迹数据，请先上传本地数据。");
+    if (!remote.exists) throw new Error("云端没有东西数据，请先上传本地数据。");
     if (
       !(await ask(
         "下载「" +
           (getSupabaseConfig().data_namespace || "default") +
           "」（云端版本 " +
           formatDetailDate(remote.updatedAt) +
-          "）将覆盖当前浏览器中的全部物迹数据。差异如下：\n" +
+          "）将覆盖当前浏览器中的全部东西数据。差异如下：\n" +
           difference(db, migrate(remote.data)) +
           (remote.data.items.length === 0 ? "\n警告：云端物品为空。" : "") +
           "\n确定继续吗？",

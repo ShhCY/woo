@@ -1,10 +1,10 @@
 import { uid } from "../utils/id.js";
 
-const prefix = "wuji_backup_pending_";
+const prefix = "woo_backup_pending_";
 let connection;
 function openStore() {
   return (connection ||= new Promise((resolve, reject) => {
-    const request = indexedDB.open("wuji_backups", 1);
+    const request = indexedDB.open("woo_backups", 1);
     request.onupgradeneeded = () => request.result.createObjectStore("snapshots", { keyPath: "id" });
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);

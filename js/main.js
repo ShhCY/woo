@@ -45,7 +45,7 @@ document.querySelector(".brand").onclick = (event) => {
   closeMobileSidebar();
   navigate("home");
 };
-on("aboutWuji", "click", openAbout);
+on("aboutWoo", "click", openAbout);
 on("importFile", "change", importJSON);
 
 document.addEventListener("keydown", (event) => {
@@ -72,7 +72,7 @@ document.addEventListener("keydown", function (event) {
     if (document.querySelector(".about-card, #installDone")) {
       closeModal();
       document
-        .querySelector(window.matchMedia("(max-width:1023px)").matches ? "#mobileMenuBtn" : "#aboutWuji")
+        .querySelector(window.matchMedia("(max-width:1023px)").matches ? "#mobileMenuBtn" : "#aboutWoo")
         ?.focus();
       return;
     }

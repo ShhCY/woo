@@ -41,7 +41,7 @@ export function bindBackups() {
       if (event.target.textContent === "导出") {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([b.raw], { type: "application/json" }));
-        a.download = "物迹备份-" + b.id + ".json";
+        a.download = "东西备份-" + b.id + ".json";
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       } else if (event.target.textContent === "删除") {
