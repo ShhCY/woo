@@ -42,12 +42,14 @@ export function renderSystemPage() {
   return `
     ${renderPageHeader(escapeHTML(system.name), action)}
     ${renderStats(system.id)}
-    ${renderCategoryStrip(system.id)}
+    <div class="workspace">
+    <aside id="treeDock">${renderCategoryStrip(system.id)}</aside>
+    <dialog id="categorySheet"><button class="btn" id="closeTree">关闭</button></dialog>
     <section class="panel">
       <div class="inventory-tools">
         <div class="inventory-search">
           <input class="field" id="keywordInput" placeholder="搜索物品…" aria-label="系统内搜索" value="${escapeHTML(state.keyword)}">
-          <button class="btn" id="openFilters" aria-haspopup="dialog">筛选${filterCount ? ` (${filterCount})` : ""}</button>
+          <button class="btn" id="openTree">分类</button><button class="btn" id="openFilters" aria-haspopup="dialog">筛选${filterCount ? ` (${filterCount})` : ""}</button>
         </div>
         <div class="inventory-display">
           ${sortControl(true)}
@@ -82,7 +84,7 @@ export function renderSystemPage() {
       <div id="itemListRoot">
         ${renderItemList(items)}
       </div>
-    </section>
+    </section></div>
   `;
 }
 
@@ -133,6 +135,12 @@ function renderCategoryStrip(systemId) {
   `;
 }
 export function bindSystemPage() {
+  const dock=document.getElementById("treeDock")
+  const sheet=document.getElementById("categorySheet")
+  on("openTree","click",()=>{sheet.append(dock.firstElementChild);sheet.showModal()})
+  on("closeTree","click",()=>sheet.close())
+  sheet.onclick=e=>{if(e.target===sheet)sheet.close()}
+  sheet.onclose=()=>{const panel=sheet.querySelector(".panel");if(panel)dock.append(panel)}
   bindSortPicker(refreshSystemPage);
   bindStats((key) => {
     state.selection = null;
@@ -153,7 +161,7 @@ export function bindSystemPage() {
   on("editCurrentSystemBtn", "click", () => openSystemModal(state.systemId));
   on("deleteCurrentSystemBtn", "click", () => deleteSystem(state.systemId));
 
-  on("manageCategoriesBtn", "click", () => openCategoryManager(state.systemId));
+  on("manageCategoriesBtn", "click", () => {sheet.close();openCategoryManager(state.systemId)});
   on("categoryTreeModeToggle", "change", (event) => {
     state.categoryTreeMode = event.target.checked;
     if (!state.categoryTreeMode && getCategory(state.categoryId)?.parentId)
@@ -262,10 +270,10 @@ export function bindSystemPage() {
   document.querySelectorAll("[data-toggle-category]").forEach((button) => {
     button.onclick = (event) => {
       event.stopPropagation();
-      const id = button.dataset.toggleCategory;
+      const reopen=sheet.open;const id = button.dataset.toggleCategory;
       if (state.expandedCategories.has(id)) state.expandedCategories.delete(id);
       else state.expandedCategories.add(id);
-      refreshSystemPage();
+      refreshSystemPage();if(reopen)document.getElementById("openTree").click();
     };
   });
   document.querySelectorAll("[data-category-filter]").forEach((button) => {

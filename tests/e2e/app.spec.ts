@@ -55,3 +55,12 @@ test("直接访问系统路由并回退", async ({ page }) => {
   await page.goBack();
   await expect(page.locator(".page-title")).toHaveText("家具家电");
 });
+test("手机分类面板",async({page})=>{
+  page.on("pageerror",e=>{throw e})
+  await page.setViewportSize({width:390,height:820})
+  await page.goto("./#/systems/sys-home")
+  await page.locator("#openTree").click()
+  await expect(page.locator("#categorySheet")).toBeVisible()
+  await page.locator("#categorySheet [data-category-filter]").first().click()
+  await expect(page.locator("#categorySheet")).toBeHidden()
+})

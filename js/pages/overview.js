@@ -1,3 +1,4 @@
+import {openModal,closeModal} from "../components/modal.js";import {deleteSystem} from "../forms/systemForm.js";import {updateDB} from "../core/database.js";
 import { current } from "../core/lifecycle.js";
 import { archiveDialog } from "./records.js";
 import { renderPageHeader } from "../components/pageHeader.js";
@@ -101,7 +102,7 @@ function renderOverviewBody() {
   return `${header}
     <section class="panel">
       <div class="panel-header">
-        <div class="panel-title">系统</div><button class="btn" id="addSystemBtn">新建系统</button>
+        <div class="panel-title">系统</div><button class="btn" id="addSystemBtn">管理系统 →</button>
         <span class="muted" style="font-size:12px">${systems.length} 个系统</span>
       </div>
       <div class="panel-body system-grid-wrap">
@@ -169,5 +170,35 @@ export function bindOverview() {
   });
   bindOverviewActions();
   on("homeAddBtn", "click", () => openItemModal());
-  on("addSystemBtn", "click", () => openSystemModal());
+  on("addSystemBtn","click",manageSystems);
+}
+
+function manageSystems(){
+ const systems=db.systems.slice().sort(compareOrder)
+ openModal("管理系统",systems.map((s,i)=>`<div class="order-row" draggable="true" data-index="${i}">
+ <span>${escapeHTML(s.name)}</span>
+ <button class="btn small" aria-label="上移" ${i===0?"disabled":""}>↑</button>
+ <button class="btn small" aria-label="下移" ${i===systems.length-1?"disabled":""}>↓</button>
+ <button class="btn small">编辑</button><button class="btn small danger">删除</button></div>`).join(""),'<button class="btn primary" id="newSystem">新建系统</button>')
+ on("newSystem","click",()=>openSystemModal())
+ let drag
+ function move(from,to){
+ if(from===to||from==null)return
+ const order=systems.map(s=>s.id)
+ order.splice(to,0,...order.splice(from,1))
+ updateDB(draft=>{for(const s of draft.systems){const next=order.indexOf(s.id)+1;if(s.order!==next){s.order=next;s.updatedAt=new Date().toISOString()}}})
+ render()
+ manageSystems()
+ }
+ document.querySelectorAll(".order-row").forEach((row,i)=>{
+ const [up,down,edit,del]=row.querySelectorAll("button")
+ up.onclick=()=>move(i,i-1)
+ down.onclick=()=>move(i,i+1)
+ edit.onclick=()=>openSystemModal(systems[i].id)
+ del.onclick=()=>{closeModal();deleteSystem(systems[i].id)}
+ row.ondragstart=e=>{drag=i;e.dataTransfer.setData("text/plain",String(i))}
+ row.ondragend=()=>{drag=null}
+ row.ondragover=e=>e.preventDefault()
+ row.ondrop=e=>{e.preventDefault();move(drag,i)}
+ })
 }

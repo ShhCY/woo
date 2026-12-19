@@ -161,12 +161,13 @@ function openCategoryModal(systemId, categoryId = null, parentId = null, callbac
 }
 
 async function deleteCategory(categoryId, callback = null) {
+  if(db.categories.some(c=>c.parentId===categoryId))return reportError("请先移动或删除子分类");
   const ids = getDescendantCategoryIds(categoryId);
   const relatedItems = db.items.filter((x) => ids.includes(x.categoryId));
   if (relatedItems.length) {
     return reportError(`该分类及其子分类下还有 ${relatedItems.length} 条物品记录。请先移动或删除这些物品。`);
   }
-  if (!(await ask(`确定删除分类「${getCategory(categoryId)?.name}」及其所有子分类吗？`, "删除", true)))
+  if (!(await ask(`确定删除分类「${getCategory(categoryId)?.name}」吗？`, "删除", true)))
     return;
   removeCategories(ids);
   if (callback) callback();
