@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { Plus, Ellipsis } from "lucide-vue-next";
+import CreateButton from "./CreateButton.vue";
+import { useSwipe } from "@vueuse/core";
+import { Ellipsis } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import { state } from "../app/state.ts";
 import { db } from "../app/core/database.ts";
@@ -20,6 +22,13 @@ const system = computed(() => getSystem(state.systemId));
 const sheet = ref<HTMLDialogElement>(null!),
   filters = ref<HTMLDialogElement>(null!),
   showTree = ref(false);
+useSwipe(sheet, {
+  threshold: 60,
+  onSwipeEnd(_, direction) {
+    if (direction === "down" && sheet.value.scrollTop === 0)
+      sheet.value.close();
+  },
+});
 const count = computed(() => state.statuses.length + state.tagIds.length);
 watch(
   () => [
@@ -112,29 +121,21 @@ function manage() {
       >
         <Ellipsis :size="20" />
       </button>
-      <button
-        class="btn primary"
-        id="addItemBtn"
-        @click="add"
-        title="新增物品"
-        aria-label="新增物品"
-      >
-        <Plus :size="20" />
-      </button>
-    </PageHeader>
+      <CreateButton id="addItemBtn" label="新增物品" @click="add"
+    /></PageHeader>
     <Stats :system-id="system.id" @choose="selectStat" />
     <div class="workspace">
       <aside id="treeDock">
-        <Categories v-if="!showTree" @manage="manage" />
+        <Categories v-if="!showTree" />
       </aside>
       <dialog
         id="categorySheet"
+        aria-label="分类"
         ref="sheet"
         @click.self="sheet.close()"
         @close="showTree = false"
       >
-        <button class="btn" id="closeTree" @click="sheet.close()">关闭</button
-        ><Categories v-if="showTree" @manage="manage" @close="sheet.close()" />
+        <Categories v-if="showTree" @close="sheet.close()" />
       </dialog>
       <section class="inventory-section">
         <div class="inventory-tools">

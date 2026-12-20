@@ -5,7 +5,7 @@ import { state } from "../app/state.ts";
 import { compareOrder } from "../app/core/model.ts";
 import { getCategory, getDescendantCategoryIds } from "../app/core/query.ts";
 import { current } from "../app/core/lifecycle.ts";
-const emit = defineEmits(["close", "manage"]);
+const emit = defineEmits(["close"]);
 const categories = computed(() =>
   db.categories.filter((c) => c.systemId === state.systemId).sort(compareOrder),
 );
@@ -61,13 +61,6 @@ function toggleMode() {
             @change="toggleMode"
           /><span class="category-switch-track"></span><span>树状</span></label
         >
-        <button
-          class="btn small"
-          id="manageCategoriesBtn"
-          @click="emit('manage')"
-        >
-          分类管理
-        </button>
       </div>
     </div>
     <div class="panel-body">

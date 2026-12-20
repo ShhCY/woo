@@ -267,9 +267,7 @@
   }
 }
 @media (max-width: 380px) {
-  .detail-item-main {
-    flex-direction: column;
-  }
+
   .item-detail-footer {
     gap: 6px;
   }

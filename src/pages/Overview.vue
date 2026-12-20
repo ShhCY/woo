@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { Plus, ChevronRight } from "lucide-vue-next";
+import CreateButton from "./CreateButton.vue";
+import { Switch } from "../components/ui/switch";
+import { ChevronRight } from "lucide-vue-next";
 import { computed, nextTick } from "vue";
 import { state } from "../app/state.ts";
 import { db } from "../app/core/database.ts";
@@ -11,7 +13,7 @@ import { navigate, queueViewSave } from "../app/router.ts";
 import { itemCount, statusCount } from "../app/services/statistics.ts";
 import { matchesItem, sortItems } from "../app/services/search.ts";
 import { manageSystems } from "../app/forms/systemManager.ts";
-import { archiveDialog } from "../app/forms/recordActions.ts";
+
 import { openItemModal } from "../app/forms/itemForm.ts";
 import { openItemDetail } from "../app/components/modal.ts";
 import PageHeader from "./PageHeader.vue";
@@ -54,15 +56,12 @@ function show(code: string) {
 </script>
 <template>
   <PageHeader :title="search ? '搜索' : '总览'"
-    ><button
+    ><CreateButton
       v-if="!search"
-      class="btn primary"
       id="homeAddBtn"
-      aria-label="新增物品"
+      label="新增物品"
       @click="openItemModal()"
-    >
-      <Plus :size="20" /></button
-  ></PageHeader>
+  /></PageHeader>
   <div v-if="search" class="global-search">
     <input
       type="search"
@@ -73,12 +72,11 @@ function show(code: string) {
       v-model="state.keyword"
       @input="queueViewSave"
     /><label
-      ><input
-        type="checkbox"
+      ><Switch
         id="searchArchives"
+        aria-label="包含归档"
         v-model="state.searchArchives"
-      />
-      包含归档</label
+      />包含归档</label
     ><kbd>Ctrl / ⌘ + K</kbd>
   </div>
   <div id="overviewBody">
@@ -134,7 +132,7 @@ function show(code: string) {
     >
     <section
       v-else-if="!search || state.keyword.trim()"
-      class="panel"
+      :class="search ? 'results' : 'panel'"
       :data-overview="key"
     >
       <div class="panel-header result-header">
@@ -143,8 +141,9 @@ function show(code: string) {
         </div>
         <SortButton compact /><button
           class="list-link"
+          v-if="!search"
           id="backToOverview"
-          @click="search ? navigate('home') : show('')"
+          @click="show('')"
         >
           返回总览
         </button>
@@ -155,11 +154,7 @@ function show(code: string) {
           :key="item.id"
           class="recent-row"
           :data-open-item="item.id"
-          @click="
-            item.archivedAt
-              ? archiveDialog([item], true)
-              : openItemDetail(item.id)
-          "
+          @click="openItemDetail(item.id)"
         >
           <span class="item-avatar emoji-avatar">{{
             item.avatar || "📦"
@@ -203,34 +198,18 @@ function show(code: string) {
   display: grid;
   gap: 20px 16px;
 }
-#woo #overviewBody .stats .stat-card {
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 6px;
-  padding: 18px;
-  min-height: 108px;
-}
-#woo #overviewBody .stat-value {
-  font-size: 34px;
-  line-height: 1.15;
-  color: var(--text);
-  font-weight: 400;
-  margin: 0;
-}
-#woo #overviewBody .stat-label {
-  font-size: 13px;
-  margin: 0;
-}
 #woo #overviewBody .panel-title:not(.result-header *) {
-  font-size: 20px;
+  font-size: 13px;
+  color: var(--muted);
   font-weight: 500;
 }
 #woo #overviewBody :is(.systems-section .panel-header, .todo-title) {
   margin: 38px 0 14px;
 }
 #woo #addSystemBtn {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
   font-size: 13px;
   min-height: 34px;
   padding: 6px 16px;
@@ -304,13 +283,6 @@ function show(code: string) {
   }
   #woo #overviewBody :is(.systems-section .panel-header, .todo-title) {
     margin: 24px 0 10px;
-  }
-  #woo #overviewBody .stats .stat-card {
-    min-height: 88px;
-    padding: 12px;
-  }
-  #woo #overviewBody .stat-value {
-    font-size: 28px;
   }
   #woo #overviewBody :is(.system-card, .detail-grid .stat-card) {
     min-height: 78px;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CreateButton from "./CreateButton.vue";
 import { computed } from "vue";
 import PageHeader from "./PageHeader.vue";
 import { db } from "../app/core/database.ts";
@@ -41,15 +42,12 @@ function description(row: TagDefinition | Attribute) {
 }
 </script>
 <template>
-  <PageHeader :title="name + '管理'"
-    ><button
-      class="btn primary"
+  <PageHeader :title="name"
+    ><CreateButton
       :id="tags ? 'addTagBtn' : 'addAttributeBtn'"
+      :label="'新建' + name"
       @click="edit()"
-    >
-      新建{{ name }}
-    </button></PageHeader
-  >
+  /></PageHeader>
   <section class="definitions-section">
     <div class="panel-header">
       <div class="panel-title">

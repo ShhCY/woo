@@ -181,3 +181,60 @@ test("窄屏页头及搜索条件不换行", async ({ page }) => {
     }),
   ).toBeTruthy();
 });
+
+test("总览与系统统计共用排版，窄屏详情操作分组", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.goto("./");
+  const stats = () =>
+    page
+      .locator(".stats .stat-card")
+      .first()
+      .evaluate((el) => {
+        const n = el.querySelector(".stat-value")!,
+          label = el.querySelector(".stat-label")!;
+        const s = getComputedStyle(n);
+        return [
+          n.getBoundingClientRect().bottom <= label.getBoundingClientRect().top,
+          s.fontSize,
+          s.fontWeight,
+          s.color,
+        ];
+      });
+  const home = await stats();
+  expect(home[0]).toBe(true);
+  await page.locator('[data-open-system="sys-home"]').click();
+  await expect(page.locator("#addItemBtn")).toBeVisible();
+  expect(await stats()).toEqual(home);
+  await page.locator(".item-row .item-name").first().click();
+  await expect(page.locator("#detailItemName")).toBeVisible();
+  expect(
+    await page
+      .locator(".detail-item-main")
+      .evaluate(
+        (el) =>
+          el.children[0].getBoundingClientRect().right <=
+          el.children[1].getBoundingClientRect().left,
+      ),
+  ).toBeTruthy();
+  expect(
+    await page
+      .locator("#detailDeleteBtn")
+      .evaluate(
+        (el) =>
+          el.getBoundingClientRect().right + 12 <
+          document.querySelector("#detailCopyBtn")!.getBoundingClientRect()
+            .left,
+      ),
+  ).toBeTruthy();
+});
+test("搜索页归档开关与结果工具栏", async ({ page }) => {
+  await page.goto("./#/search");
+  await page.locator("#globalSearch").fill("沙发");
+  await expect(page.locator(".result-header .item-sort")).toBeVisible();
+  await expect(page.locator("#backToOverview")).toHaveCount(0);
+  await page.locator("#searchArchives").click();
+  await expect(page.locator("#searchArchives")).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+});

@@ -28,8 +28,8 @@ const cards = computed<[string, string, number][]>(() => [
       "
       @click="$emit('choose', code)"
     >
-      <span class="stat-label">{{ label }}</span><span class="stat-value">{{
-        count
+      <span class="stat-value">{{ count }}</span><span class="stat-label">{{
+        label
       }}</span>
     </button>
   </div>

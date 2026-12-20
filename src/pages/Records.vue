@@ -48,7 +48,7 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
 }
 </script>
 <template>
-  <PageHeader :title="trash ? '回收站' : '物品归档'" />
+  <PageHeader :title="trash ? '回收站' : '归档'" />
   <section class="records-section">
     <div>
       <div class="actions record-filters">

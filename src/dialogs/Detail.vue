@@ -93,11 +93,15 @@ function edit(copy = false) {
           >
         </div>
       </div>
-      <p v-if="item.description" style="white-space: pre-wrap">
-        {{ item.description }}
-      </p>
+      <section v-if="item.description" class="detail-section">
+        <h3 class="detail-section-title">说明</h3>
+        <p style="white-space: pre-wrap">
+          {{ item.description }}
+        </p>
+      </section>
       <p v-if="item.archivedAt">
-        归档于 {{ item.archivedAt }} · {{ item.archiveReason }}
+        归档于 {{ formatDetailDate(item.archivedAt) }} ·
+        {{ item.archiveReason }}
         {{ item.archiveNote }}
       </p>
       <p v-if="item.deletedAt">删除于 {{ formatDetailDate(item.deletedAt) }}</p>
