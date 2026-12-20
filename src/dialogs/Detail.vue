@@ -113,6 +113,13 @@ function edit(copy = false) {
     <template #footer v-if="current(item)"
       ><button
         type="button"
+        class="btn danger"
+        id="detailDeleteBtn"
+        @click="remove"
+      >
+        删除</button
+      ><button
+        type="button"
         class="btn"
         id="detailArchive"
         @click="
@@ -121,13 +128,6 @@ function edit(copy = false) {
         "
       >
         归档</button
-      ><button
-        type="button"
-        class="btn danger"
-        id="detailDeleteBtn"
-        @click="remove"
-      >
-        删除</button
       ><button type="button" class="btn" id="detailCopyBtn" @click="edit(true)">
         复制</button
       ><button

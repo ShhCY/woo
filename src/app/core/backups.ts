@@ -1,5 +1,7 @@
 import { uid } from "../utils/id.ts";
 
+import { ref } from "vue";
+export const backupWarning = ref("");
 const prefix = "woo_backup_pending_";
 let connection: Promise<IDBDatabase> | null = null;
 function openStore() {
@@ -68,7 +70,10 @@ export function snapshot(
         (error instanceof Error ? error.message : String(error)),
     );
   }
-  if (typeof indexedDB !== "undefined") persist(entry).catch(() => {});
+  if (typeof indexedDB !== "undefined")
+    persist(entry).catch(() => {
+      backupWarning.value = "备份已暂存，尚未写入备份库。请在本地数据页重试。";
+    });
 }
 export async function backups() {
   for (const key of Object.keys(localStorage).filter((key) =>
@@ -77,9 +82,11 @@ export async function backups() {
     const raw = localStorage.getItem(key);
     if (raw) await persist(JSON.parse(raw));
   }
-  return (await transaction<Backup[]>("readonly", (store) =>
+  const rows = (await transaction<Backup[]>("readonly", (store) =>
     store.getAll(),
   ))!.sort((a, b) => b.time - a.time);
+  backupWarning.value = "";
+  return rows;
 }
 export const forgetBackup = (id: string) =>
   transaction("readwrite", (store) => store.delete(id));

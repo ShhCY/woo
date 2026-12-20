@@ -4,6 +4,7 @@ import { now } from "../utils/date.ts";
 import { uid } from "../utils/id.ts";
 
 export function saveCategory(id: string | null, data: Fields<Category>) {
+  const savedId = id || uid("cat");
   updateDB((draft) => {
     const category = draft.categories.find((x) => x.id === id);
     if (category) {
@@ -11,12 +12,13 @@ export function saveCategory(id: string | null, data: Fields<Category>) {
       touch(category);
     } else
       draft.categories.push({
-        id: uid("cat"),
+        id: savedId,
         ...data,
         createdAt: now(),
         updatedAt: now(),
       });
   });
+  return savedId;
 }
 export function removeCategories(ids: string[]) {
   updateDB((draft) => {

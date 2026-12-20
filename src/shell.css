@@ -563,7 +563,7 @@ button.create-action {
   line-height: 1.9;
   font-size: 13px;
 }
-#detailDeleteBtn {
+#detailArchive {
   margin-right: auto;
 }
 .modal:has(#itemDetailBody, .pending-list) .modal-body {

@@ -1,10 +1,14 @@
 import { z } from "zod";
 const id = z.string().min(1);
+const timestamp = z.union([
+  z.iso.datetime({ offset: true, local: true }),
+  z.iso.date(),
+]);
 const entity = z.looseObject({
   id,
   name: z.string().min(1),
-  createdAt: z.string().optional(),
-  updatedAt: z.string().optional(),
+  createdAt: timestamp.optional(),
+  updatedAt: timestamp.optional(),
 });
 const ordered = entity.extend({ order: z.int(), description: z.string() });
 export const inventory = z.looseObject({
@@ -27,12 +31,12 @@ export const inventory = z.looseObject({
       categoryId: id,
       description: z.string(),
       avatar: z.string().optional(),
-      createdAt: z.string(),
-      updatedAt: z.string(),
+      createdAt: timestamp,
+      updatedAt: timestamp,
       quantity: z.int().positive(),
       status: z.int().min(0).max(4),
-      archivedAt: z.string().nullable(),
-      deletedAt: z.string().nullable(),
+      archivedAt: timestamp.nullable(),
+      deletedAt: timestamp.nullable(),
       archiveNote: z.string().nullable(),
       archiveReason: z.string().nullable(),
       sourceItemId: z.string().nullable(),

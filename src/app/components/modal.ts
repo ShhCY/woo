@@ -8,6 +8,7 @@ export type Panel =
       id: string | null;
       systemId?: string;
       parentId?: string;
+      afterCreate?: (id: string) => void;
     }
   | { kind: "pending"; code: string; view: () => void }
   | { kind: "manager"; systemId?: string }

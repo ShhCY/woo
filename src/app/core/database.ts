@@ -17,7 +17,7 @@ function loadDB(): Inventory {
   try {
     const raw = readRaw();
     loadedRaw = raw;
-    if (!raw) {
+    if (raw === null) {
       const initial = deepClone(DEFAULT_DB);
       persist(initial);
       loadedRaw = JSON.stringify(initial);
@@ -58,7 +58,7 @@ export function replaceDB(next: Inventory, reason?: string) {
   validateImportedDB(next);
   const previous = readRaw();
   requireLatestLocal();
-  if (previous) {
+  if (previous !== null) {
     const day = new Date().toLocaleDateString("sv-SE");
     if (backupDay() !== day) {
       snapshot(previous, "每日首次修改前", "daily");

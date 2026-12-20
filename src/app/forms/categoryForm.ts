@@ -1,5 +1,5 @@
 import { openModal } from "../components/modal.ts";
-import { ask, reportError, showToast } from "../components/feedback.ts";
+import { ask, explain, showToast } from "../components/feedback.ts";
 import { getCategory, getDescendantCategoryIds } from "../core/query.ts";
 import { removeCategories } from "../services/category.ts";
 import { state } from "../state.ts";
@@ -9,15 +9,24 @@ export function openCategoryManager(systemId: string) {
   openModal({ kind: "manager", systemId });
 }
 export async function deleteCategory(categoryId: string) {
-  if (db.categories.some((c) => c.parentId === categoryId))
-    return reportError("请先移动或删除子分类");
   const ids = getDescendantCategoryIds(categoryId);
-  const relatedItems = db.items.filter((x) => ids.includes(x.categoryId));
-  if (relatedItems.length) {
-    return reportError(
-      `该分类及其子分类下还有 ${relatedItems.length} 条物品记录。请先移动或删除这些物品。`,
+  const rows: [string, number][] = [
+    ["子分类", ids.length - 1],
+    ["物品记录", db.items.filter((x) => ids.includes(x.categoryId)).length],
+    [
+      "属性定义",
+      db.attributeDefinitions.filter(
+        (a) => a.categoryId && ids.includes(a.categoryId),
+      ).length,
+    ],
+  ];
+  if (rows.some(([, n]) => n))
+    return explain(
+      "暂时无法删除分类",
+      "「" + getCategory(categoryId)?.name + "」仍有关联数据。",
+      rows.filter(([, n]) => n > 0),
+      "统计包含下级分类、归档和回收站。请先移走或处理关联数据。",
     );
-  }
   if (
     !(await ask(
       `确定删除分类「${getCategory(categoryId)?.name}」吗？`,

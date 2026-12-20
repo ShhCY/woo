@@ -1,3 +1,5 @@
+import { menu, dismissPopup } from "./components/menu.ts";
+import { useShell } from "../shell";
 import { nextTick } from "vue";
 import { routes } from "../routes.ts";
 import { UI_KEY } from "./config.ts";
@@ -124,6 +126,29 @@ export async function initNavigation() {
     ? restorePage("settings", null)
     : restoreLastPage();
   await routes.replace(target());
+  routes.beforeEach(() => {
+    if (menu.value) {
+      dismissPopup(true);
+      return false;
+    }
+    const dialog = document.querySelector<HTMLDialogElement>("dialog[open]");
+    if (dialog) {
+      dialog.close("cancel");
+      return false;
+    }
+    const close = document.querySelector<HTMLElement>(
+      ".dialog-layer:not([inert]) [data-close]",
+    );
+    if (close) {
+      close.click();
+      return false;
+    }
+    const shell = useShell();
+    if (shell.open) {
+      shell.close();
+      return false;
+    }
+  });
   routes.afterEach((to, _from, failure) => {
     if (failure) return;
     rememberPage();

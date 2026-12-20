@@ -78,6 +78,7 @@ watch(
   },
 );
 async function save() {
+  let created: string | undefined;
   const name = f.name.trim(),
     order = f.order,
     description = f.description.trim();
@@ -91,7 +92,7 @@ async function save() {
   } else if (type === "system") {
     if (db.systems.some((s) => s.name === name && s.id !== id))
       throw Error("系统名称不能重复");
-    saveSystem(id, { name, description, order });
+    created = saveSystem(id, { name, description, order });
   } else if (type === "category") {
     const parentId = f.parent || null;
     if (!p.systemId || (parentId && blocked.has(parentId)))
@@ -106,7 +107,7 @@ async function save() {
       )
     )
       throw Error("同一上级分类下不能存在同名分类");
-    saveCategory(id, {
+    created = saveCategory(id, {
       name,
       order,
       description,
@@ -146,6 +147,7 @@ async function save() {
     });
   }
   closeModal();
+  if (!id && created) p.afterCreate?.(created);
 
   showToast(label + "已保存");
 }

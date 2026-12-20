@@ -4,6 +4,7 @@ import { computed } from "vue";
 import { state } from "../app/state.ts";
 import {
   expandParents,
+  getCategory,
   getItemTags,
   getCategoryPath,
 } from "../app/core/query.ts";
@@ -19,6 +20,7 @@ const limit = computed(() => (props.card ? 2 : 3));
 function filterPath() {
   if (state.selection) return pick();
   state.categoryId = props.item.categoryId;
+  if (getCategory(state.categoryId)?.parentId) state.categoryTreeMode = true;
   expandParents(state.categoryId, state.expandedCategories);
 }
 function pick() {

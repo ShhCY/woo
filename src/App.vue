@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { backupWarning } from "./app/core/backups.ts";
 import { inventoryStore } from "./app/core/database.ts";
 import { state } from "./app/state.ts";
 import { navigate } from "./app/router.ts";
@@ -29,6 +30,16 @@ const shell = useShell();
             导出原文或恢复备份
           </button>
         </section>
+        <div
+          role="alert"
+          v-if="backupWarning && state.page !== 'settings'"
+          class="sync-note"
+        >
+          {{ backupWarning }}
+          <button class="btn small" @click="navigate('settings')">
+            本地数据
+          </button>
+        </div>
         <RouterView
           v-if="
             !inventoryStore.warning || ['settings', 'sync'].includes(state.page)

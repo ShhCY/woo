@@ -4,6 +4,7 @@ import { now } from "../utils/date.ts";
 import { uid } from "../utils/id.ts";
 
 export function saveSystem(id: string | null, data: Fields<System>) {
+  const savedId = id || uid("sys");
   updateDB((draft) => {
     const system = draft.systems.find((x) => x.id === id);
     if (system) {
@@ -11,12 +12,13 @@ export function saveSystem(id: string | null, data: Fields<System>) {
       touch(system);
     } else
       draft.systems.push({
-        id: uid("sys"),
+        id: savedId,
         ...data,
         createdAt: now(),
         updatedAt: now(),
       });
   });
+  return savedId;
 }
 export function removeSystem(systemId: string | null) {
   updateDB((draft) => {

@@ -1,3 +1,4 @@
+import { dequal } from "dequal";
 export const reasons = [
   "丢弃",
   "出售",
@@ -30,7 +31,7 @@ export function difference(before: Inventory, after: Inventory) {
       new Map(
         rows.map((row) => [
           row.id ?? JSON.stringify([row.itemId, row.tagId]),
-          JSON.stringify(row),
+          row,
         ]),
       );
     const a = map(before[key as Collection]),
@@ -38,7 +39,7 @@ export function difference(before: Inventory, after: Inventory) {
     const added = [...b.keys()].filter((id) => !a.has(id)).length,
       removed = [...a.keys()].filter((id) => !b.has(id)).length;
     const changed = [...b.keys()].filter(
-      (id) => a.has(id) && a.get(id) !== b.get(id),
+      (id) => a.has(id) && !dequal(a.get(id), b.get(id)),
     ).length;
     if (added || removed || changed)
       changes.push(

@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { readRaw } from "../app/repositories/inventory";
 import { db, replaceDB, loadWarning } from "../app/core/database.ts";
-import { backups, snapshot, forgetBackup } from "../app/core/backups.ts";
+import {
+  backupWarning,
+  backups,
+  snapshot,
+  forgetBackup,
+} from "../app/core/backups.ts";
 import { difference } from "../app/core/lifecycle.ts";
 import { validateImportedDB } from "../app/core/validation.ts";
 import { showToast, ask, reportError } from "../app/components/feedback.ts";
@@ -13,14 +18,14 @@ async function draw() {
   entries.value = await backups();
   message.value = "暂无备份";
 }
-onMounted(() =>
-  draw().catch(
-    (err) =>
-      (message.value =
-        "备份库暂不可用：" +
-        (err instanceof Error ? err.message : String(err))),
-  ),
-);
+async function retry() {
+  try {
+    await draw();
+  } catch {
+    backupWarning.value = "备份库暂不可用，请检查浏览器存储权限后重试。";
+  }
+}
+onMounted(retry);
 function count(b: Backup) {
   try {
     return JSON.parse(b.raw).items.length + " 条记录";
@@ -109,6 +114,9 @@ async function audit() {
   <div class="actions">
     <button class="btn" id="manualBackup" @click="manual">手动备份</button
     ><button class="btn" id="auditDB" @click="audit">检查完整性</button>
+  </div>
+  <div v-if="backupWarning" role="alert">
+    {{ backupWarning }}<button class="btn" @click="retry">重试</button>
   </div>
   <div id="backups">
     <div v-if="!entries.length">{{ message }}</div>

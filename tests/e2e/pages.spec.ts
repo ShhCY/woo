@@ -351,3 +351,18 @@ test("小屏阻止删除时分行展示关联数，保留原库存", async ({ pa
   await page.reload();
   await expect(page.locator(".page-title")).toHaveText("家具家电");
 });
+test("子分类路径展开与返回时草稿保护", async ({ page }) => {
+  await page.goto("./");
+  await page.locator('[data-open-system="sys-home"]').click();
+  await page.locator(".category-path").first().click();
+  await expect(page.locator("#treeDock [aria-pressed=true]")).toContainText(
+    "沙发",
+  );
+  await page.locator("#addItemBtn").click();
+  await page.locator("#itemName").fill("草稿");
+  await page.goBack();
+  await expect(page.locator("#confirmMessage")).toContainText("放弃");
+  await page.locator(".confirm-dialog [value=cancel]").click();
+  await expect(page.locator("#itemName")).toHaveValue("草稿");
+  await expect(page).toHaveURL(/systems\/sys-home$/);
+});

@@ -243,3 +243,13 @@ test("属性只向后代继承，必填校验覆盖批量移动", async () => {
   applyBatch([getItem("item-3")!], "delete", []);
   assert.equal(getItem("item-3")!.updatedAt, getItem("item-3")!.deletedAt);
 });
+test("字段顺序不产生差异，非法时间不能通过校验", async () => {
+  const { difference } = await import("../src/app/core/lifecycle.ts");
+  const data = deepClone(DEFAULT_DB);
+  data.items[0] = Object.fromEntries(
+    Object.entries(data.items[0]).reverse(),
+  ) as Item;
+  assert.equal(difference(DEFAULT_DB, data), "内容相同");
+  data.items[0].updatedAt = "oops";
+  assert.throws(() => validateImportedDB(data), /updatedAt/);
+});

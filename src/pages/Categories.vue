@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { openModal } from "../app/components/modal.ts";
 import { computed } from "vue";
 import { db } from "../app/core/database.ts";
 import { state } from "../app/state.ts";
@@ -109,7 +110,21 @@ function toggleMode() {
             >
           </button>
         </div>
-        <span v-if="!visible.length" class="muted">暂无分类</span>
+        <button
+          v-if="!visible.length"
+          class="btn small"
+          @click="
+            emit('close');
+            openModal({
+              kind: 'definition',
+              type: 'category',
+              systemId: state.systemId!,
+              id: null,
+            });
+          "
+        >
+          新建分类
+        </button>
       </div>
     </div>
   </section>
