@@ -6,7 +6,7 @@ import {
   backups,
   snapshot,
   forgetBackup,
-} from "../app/core/backups.ts";
+} from "../app/repositories/backups.ts";
 import { difference } from "../app/core/lifecycle.ts";
 import { validateImportedDB } from "../app/core/validation.ts";
 import { showToast, ask, reportError } from "../app/components/feedback.ts";

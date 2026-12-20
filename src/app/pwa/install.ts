@@ -90,15 +90,30 @@ export function registerOffline() {
         registration.addEventListener("updatefound", observe);
         observe();
         checkWaiting();
-        if (
-          updating &&
-          !registration.installing &&
-          !registration.waiting &&
-          navigator.onLine
-        )
-          registration
-            .update()
-            .catch(() => reportOffline("检查更新失败，仍可使用当前版本。"));
+        let lastCheck = 0;
+        async function refresh() {
+          if (
+            document.hidden ||
+            !navigator.onLine ||
+            registration.installing ||
+            registration.waiting ||
+            Date.now() - lastCheck < 60000
+          )
+            return;
+          lastCheck = Date.now();
+          try {
+            await registration.update();
+            if (!registration.installing && !registration.waiting)
+              reportOffline("");
+            checkWaiting();
+          } catch {
+            lastCheck = 0;
+            reportOffline("检查更新失败，仍可使用当前版本。");
+          }
+        }
+        document.addEventListener("visibilitychange", refresh);
+        window.addEventListener("online", refresh);
+        if (updating) void refresh();
       })
       .catch(() => {
         clearTimeout(timer);

@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import { openModal } from "../app/components/modal.ts";
 import { computed } from "vue";
-import { db } from "../app/core/database.ts";
+
 import { state } from "../app/state.ts";
-import { compareOrder } from "../app/core/model.ts";
-import { getCategory, getDescendantCategoryIds } from "../app/core/query.ts";
-import { current } from "../app/core/lifecycle.ts";
+import { getCategory, getCategoryChildren } from "../app/core/query.ts";
+import { categoryCount } from "../app/services/statistics.ts";
+import { Switch } from "../components/ui/switch";
 const emit = defineEmits(["close"]);
-const categories = computed(() =>
-  db.categories.filter((c) => c.systemId === state.systemId).sort(compareOrder),
-);
 const visible = computed(() => {
   const rows: (Category & {
     depth: number;
@@ -18,18 +15,15 @@ const visible = computed(() => {
     count: number;
   })[] = [];
   function visit(parent: string | null, depth: number) {
-    for (const c of categories.value.filter(
-      (c) => (c.parentId || null) === parent,
-    )) {
-      const ids = new Set(getDescendantCategoryIds(c.id));
+    for (const c of getCategoryChildren(parent)) {
+      if (c.systemId !== state.systemId) continue;
       const expanded = state.expandedCategories.has(c.id);
       rows.push({
         ...c,
         depth,
         expanded,
-        branch: ids.size > 1,
-        count: db.items.filter((i) => current(i) && ids.has(i.categoryId))
-          .length,
+        branch: getCategoryChildren(c.id).length > 0,
+        count: categoryCount(c.id),
       });
       if (state.categoryTreeMode && expanded) visit(c.id, depth + 1);
     }
@@ -53,14 +47,15 @@ function toggleMode() {
       <div class="actions" style="align-items: center">
         <label class="category-display-switch" title="切换分类展示方式"
           ><span>顶级</span
-          ><input
-            type="checkbox"
+          ><Switch
             id="categoryTreeModeToggle"
-            role="switch"
             aria-label="树状显示所有分类"
-            v-model="state.categoryTreeMode"
-            @change="toggleMode"
-          /><span class="category-switch-track"></span><span>树状</span></label
+            :model-value="state.categoryTreeMode"
+            @update:model-value="
+              state.categoryTreeMode = $event;
+              toggleMode();
+            "
+          /><span>树状</span></label
         >
       </div>
     </div>

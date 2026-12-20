@@ -21,15 +21,6 @@
   font-size: 17px;
   font-weight: 700;
 }
-.brand-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-md);
-  background: var(--primary);
-  color: white;
-  display: grid;
-  place-items: center;
-}
 .nav-label {
   color: #9aa1ab;
   font-size: var(--font-sm);
@@ -51,10 +42,6 @@
 }
 .nav-item.active {
   color: var(--primary);
-}
-.nav-icon {
-  width: 18px;
-  text-align: center;
 }
 .nav-count {
   margin-left: auto;

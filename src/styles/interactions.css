@@ -1,0 +1,53 @@
+/* 交互色只在控件自身生效，避免卡片内的快捷按钮继承卡片反馈。 */
+:is(.stat-card, .system-card, .item-card) {
+  --over: var(--card-hover);
+  --down: var(--selected-hover);
+}
+:is(.item-row, .recent-row) {
+  --over: var(--hover);
+  --down: var(--pressed);
+}
+
+/* 选中项在指针移入后仍保留蓝色。 */
+.btn.primary[data-category-filter] {
+  color: var(--primary);
+}
+.item-card:has(:checked),
+.stat-card[aria-pressed="true"] {
+  border-color: var(--primary);
+}
+@media (hover: hover) {
+  :is(.stat-card, .system-card, .item-card):hover:not(
+      :disabled,
+      [aria-disabled="true"],
+      [aria-pressed="true"],
+      :has(:checked)
+    ) {
+    border-color: var(--card-hover-border);
+  }
+}
+:is(button, summary, input, select, textarea, a):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+:is(button, input, select, textarea):disabled,
+[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.item-card,
+.system-card {
+  border-radius: var(--radius);
+}
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+}
+.category-tree-toggle svg {
+  pointer-events: none;
+}
+.modal-body
+  :is(input, textarea, select, button).form-control[aria-invalid="true"] {
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px var(--red-bg);
+}

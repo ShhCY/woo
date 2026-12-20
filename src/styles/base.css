@@ -22,14 +22,8 @@ button {
 .muted {
   color: var(--muted);
 }
-
-html:has(.modal-backdrop, .item-detail-overlay.active, dialog[open], .sidebar.mobile-open) {
-  overflow: hidden;
-}
 .modal-body,
-.item-detail-body,
 .choice-popup,
-.tag-filter-popover,
 .sync-sql {
   overscroll-behavior: contain;
 }

@@ -1,27 +1,13 @@
 import { validateImportedDB } from "../core/validation.ts";
 import { now } from "../utils/date.ts";
-import { SUPABASE_CONFIG_KEY, SUPABASE_SYNC_META_KEY } from "../config.ts";
 import { db, loadWarning, requireLatestLocal } from "../core/database.ts";
-import { readJSON, writeJSON } from "../utils/storage.ts";
-
-export const targetOf = (c: Config) =>
-  JSON.stringify([c.url, c.data_namespace || "default"]);
-export function getSupabaseConfig() {
-  return readJSON<Config>(SUPABASE_CONFIG_KEY, {});
-}
-export function saveSupabaseConfig(config: Config) {
-  writeJSON(SUPABASE_CONFIG_KEY, config);
-}
-export function getSupabaseSyncMeta() {
-  return readJSON<Meta>(
-    SUPABASE_SYNC_META_KEY + targetOf(getSupabaseConfig()),
-    {},
-  );
-}
-export function saveSupabaseSyncMeta(meta: Meta) {
-  writeJSON(SUPABASE_SYNC_META_KEY + targetOf(getSupabaseConfig()), meta);
-}
-
+import {
+  targetOf,
+  getSupabaseConfig,
+  getSupabaseSyncMeta,
+  saveSupabaseSyncMeta,
+} from "../repositories/sync.ts";
+export * from "../repositories/sync.ts";
 export async function inventoryRequest(
   config: Config,
   method = "GET",

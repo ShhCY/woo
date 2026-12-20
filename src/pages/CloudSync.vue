@@ -3,7 +3,7 @@ import Input from "../components/ui/Input.vue";
 import PageHeader from "./PageHeader.vue";
 import { formatDetailDate, now } from "../app/utils/date.ts";
 import { difference } from "../app/core/lifecycle.ts";
-import { snapshot } from "../app/core/backups.ts";
+import { snapshot } from "../app/repositories/backups.ts";
 import { showToast, ask } from "../app/components/feedback.ts";
 
 import { db, replaceDB } from "../app/core/database.ts";

@@ -94,3 +94,56 @@ test("新增、卡片详情、选择和刷新持久化", async ({ page }) => {
   await page.reload();
   await expect(card).toBeVisible();
 });
+test("更新等待激活时不打断编辑，离线资源可复用", async ({ page }) => {
+  await page.goto("./#/systems/sys-home");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await page.locator("#addItemBtn").click();
+  await page.locator("#itemName").fill("离线草稿");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.register("./sw.js?test-update", {
+      scope: "./",
+      updateViaCache: "none",
+    });
+  });
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          async () => !!(await navigator.serviceWorker.ready).waiting,
+        ),
+      { timeout: 15000 },
+    )
+    .toBe(true);
+  await expect(page.locator("#itemName")).toHaveValue("离线草稿");
+  expect(
+    await page.evaluate(
+      async () =>
+        !!(await caches.match(new URL("index.html", location.href), {
+          ignoreSearch: true,
+        })),
+    ),
+  ).toBe(true);
+});
+test("统计卡片在手机与桌面的布局基线", async ({ page, browserName }) => {
+  await page.goto("./");
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 820 });
+    const stats = page.locator(".stats");
+    await expect(stats.locator(".stat-card")).toHaveCount(4);
+    const columns = await stats.evaluate(
+      (e) =>
+        new Set([...e.children].map((c) => c.getBoundingClientRect().left))
+          .size,
+    );
+    expect(columns).toBe(width === 390 ? 2 : 4);
+    if (browserName === "chromium")
+      await expect(stats).toHaveScreenshot("stats-" + width + ".png", {
+        animations: "disabled",
+        maxDiffPixelRatio: 0.015,
+        stylePath: "tests/e2e/layout.css",
+      });
+  }
+});

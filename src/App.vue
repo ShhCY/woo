@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { TooltipProvider } from "reka-ui";
 
-import { backupWarning } from "./app/core/backups.ts";
+import { backupWarning } from "./app/repositories/backups.ts";
 import { inventoryStore } from "./app/core/database.ts";
 import { state } from "./app/state.ts";
 import { navigate } from "./app/router.ts";

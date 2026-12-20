@@ -1,17 +1,43 @@
 import { db } from "./database.ts";
 import { compareOrder } from "./model.ts";
 
-const findById = <T extends { id: string }>(list: T[], id: unknown) =>
-  list.find((x) => x.id === id);
-export const getSystem = (id: unknown) => findById(db.systems, id);
-export const getCategory = (id: unknown) => findById(db.categories, id);
-export const getItem = (id: unknown) => findById(db.items, id);
-export const getTag = (id: unknown) => findById(db.tagDefinitions, id);
-export const getAttribute = (id: unknown) =>
-  findById(db.attributeDefinitions, id);
-
-function getCategoryChildren(id: string) {
-  return db.categories.filter((c) => c.parentId === id).sort(compareOrder);
+import { computed } from "vue";
+function byId<T extends { id: string }>(rows: () => T[]) {
+  const index = computed(() => new Map(rows().map((row) => [row.id, row])));
+  return (id: unknown) =>
+    typeof id === "string" ? index.value.get(id) : undefined;
+}
+function grouped<T, K>(rows: () => T[], key: (row: T) => K) {
+  return computed(() => {
+    const groups = new Map<K, T[]>();
+    for (const row of rows()) {
+      const id = key(row);
+      const group = groups.get(id);
+      if (group) group.push(row);
+      else groups.set(id, [row]);
+    }
+    return groups;
+  });
+}
+export const getSystem = byId(() => db.systems);
+export const getCategory = byId(() => db.categories);
+export const getItem = byId(() => db.items);
+export const getTag = byId(() => db.tagDefinitions);
+export const getAttribute = byId(() => db.attributeDefinitions);
+const children = grouped(
+  () => db.categories,
+  (row) => row.parentId,
+);
+const tags = grouped(
+  () => db.itemTags,
+  (row) => row.itemId,
+);
+const attributes = grouped(
+  () => db.itemAttributes,
+  (row) => row.itemId,
+);
+export function getCategoryChildren(id: string | null) {
+  return children.value.get(id)?.slice().sort(compareOrder) ?? [];
 }
 export function getDescendantCategoryIds(id: string) {
   const result = [id];
@@ -34,18 +60,17 @@ export function getCategoryPath(id: string | null) {
   return names.join(" / ");
 }
 export function getItemTags(itemId: string) {
-  return db.itemTags
-    .filter((x) => x.itemId === itemId)
+  return (tags.value.get(itemId) ?? [])
     .map((x) => getTag(x.tagId))
     .filter((t) => !!t);
 }
 export function getItemAttributes(itemId: string) {
-  return db.itemAttributes.filter((x) => x.itemId === itemId);
+  return attributes.value.get(itemId)?.slice() ?? [];
 }
 export function getAttributeValue(itemId: string, attributeId: string) {
-  const value = db.itemAttributes.find(
-    (x) => x.itemId === itemId && x.attributeId === attributeId,
-  );
+  const value = attributes.value
+    .get(itemId)
+    ?.find((x) => x.itemId === itemId && x.attributeId === attributeId);
   return value ? value.value : "";
 }
 export function getApplicableAttributes(
@@ -67,5 +92,3 @@ export function expandParents(id: string | null, expanded: Set<string>) {
   for (let c = getCategory(id); c?.parentId; c = getCategory(c.parentId))
     expanded.add(c.parentId);
 }
-
-// 选择、管理和筛选共享行结构，各自维护选中项及展开状态。

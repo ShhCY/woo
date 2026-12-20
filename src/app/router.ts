@@ -6,7 +6,7 @@ import { UI_KEY } from "./config.ts";
 import { expandParents, getCategory, getSystem, getTag } from "./core/query.ts";
 import { SORT_OPTIONS } from "./services/search.ts";
 import { state } from "./state.ts";
-import { readJSON, writeJSON } from "./utils/storage.ts";
+import { readJSON, writeJSON } from "./repositories/storage.ts";
 import { loadWarning } from "./core/database";
 
 // 浏览偏好与物品数据独立，按系统保存。

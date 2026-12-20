@@ -77,14 +77,6 @@
 .panel-body {
   padding: 18px 20px;
 }
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  flex-wrap: wrap;
-  padding: 14px var(--space-lg);
-  border-bottom: 1px solid var(--line);
-}
 .field {
   height: 36px;
   border: 1px solid var(--line);
@@ -103,12 +95,6 @@ select:focus {
 }
 .search {
   width: min(280px, 100%);
-}
-.toolbar select {
-  max-width: 190px;
-}
-.toolbar-spacer {
-  flex: 1;
 }
 .view-toggle {
   display: flex;
@@ -258,14 +244,6 @@ select:focus {
   justify-content: flex-end;
   gap: var(--space-sm);
 }
-.form-section {
-  margin-bottom: 22px;
-}
-.form-section-title {
-  font-size: var(--font-md);
-  font-weight: 600;
-  margin-bottom: 13px;
-}
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -280,13 +258,6 @@ select:focus {
 .form-group.full {
   grid-column: 1 / -1;
 }
-.form-label {
-  font-size: var(--font-sm);
-  color: #606975;
-}
-.form-label .required {
-  color: var(--red);
-}
 .form-control {
   width: 100%;
   border: 1px solid var(--line);
@@ -298,10 +269,6 @@ select:focus {
 textarea.form-control {
   resize: vertical;
   min-height: 75px;
-}
-.form-hint {
-  color: var(--muted);
-  font-size: var(--font-sm);
 }
 .checkbox-list {
   display: flex;
@@ -355,10 +322,6 @@ textarea.form-control {
   text-align: left;
   gap: var(--space-sm);
 }
-.category-tree-filter .category-tree-prefix {
-  color: var(--muted);
-  flex-shrink: 0;
-}
 .category-tree-filter .category-tree-label {
   flex: 1;
   min-width: 0;
@@ -370,69 +333,6 @@ textarea.form-control {
   color: var(--muted);
   font-size: var(--font-sm);
   user-select: none;
-}
-.category-display-switch input {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-}
-.category-switch-track {
-  width: 36px;
-  height: 21px;
-  border-radius: 99px;
-  background: #d5dae2;
-  position: relative;
-  transition: 0.18s;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.category-switch-track::after {
-  content: "";
-  width: 15px;
-  height: 15px;
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  border-radius: 50%;
-  background: white;
-  box-shadow: 0 1px 3px #0002;
-  transition: 0.18s;
-}
-.category-display-switch input:checked + .category-switch-track {
-  background: var(--primary);
-}
-.category-display-switch input:checked + .category-switch-track::after {
-  transform: translateX(15px);
-}
-.category-display-switch input:focus-visible + .category-switch-track {
-  outline: 3px solid rgba(66, 99, 235, 0.2);
-}
-.system-actions-menu,
-.tag-filter-menu {
-  position: relative;
-}
-.system-actions-menu summary,
-.tag-filter-menu summary {
-  list-style: none;
-  cursor: pointer;
-}
-.system-actions-menu summary::-webkit-details-marker,
-.tag-filter-menu summary::-webkit-details-marker {
-  display: none;
-}
-.system-actions-popover,
-.tag-filter-popover {
-  position: absolute;
-  z-index: 200;
-  top: calc(100% + 7px);
-  right: 0;
-  min-width: 150px;
-  padding: 7px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  box-shadow: 0 12px 32px rgba(20, 30, 50, 0.12);
 }
 .system-menu-action {
   display: block;
@@ -447,32 +347,13 @@ textarea.form-control {
 .system-menu-action.danger {
   color: var(--red);
 }
-.tag-filter-summary {
-  display: flex;
-  align-items: center;
-  min-width: 120px;
-  white-space: nowrap;
-}
-.tag-filter-popover {
-  min-width: 230px;
-  max-height: 330px;
-  overflow: auto;
-}
 .tag-filter-heading {
   color: var(--muted);
   font-size: var(--font-sm);
   font-weight: 600;
   padding: 7px 5px;
 }
-.tag-filter-options {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-height: 170px;
-  overflow: auto;
-}
-.tag-filter-option,
-.tag-filter-mode label {
+.tag-filter-option {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
@@ -481,21 +362,12 @@ textarea.form-control {
   cursor: pointer;
   font-size: var(--font-sm);
 }
-.tag-filter-mode {
-  display: grid;
-  gap: 2px;
-  border-top: 1px solid var(--line);
-  padding-top: 5px;
-}
 /* 筛选控件统一样式与分类树折叠 */
 .status-filter-menu {
   min-width: 120px;
 }
 .status-filter-popover {
   min-width: 170px;
-}
-.category-tree-node {
-  width: 100%;
 }
 .category-tree-row {
   display: flex;
@@ -514,21 +386,9 @@ textarea.form-control {
   cursor: pointer;
   font-size: var(--font-base);
 }
-.category-tree-toggle-placeholder {
-  width: 26px;
-  flex: none;
-}
 .category-tree-row .category-tree-filter {
   flex: 1;
   width: auto;
-}
-.category-tree-children {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.category-tree-children[hidden] {
-  display: none;
 }
 button.stat-card {
   text-align: left;
@@ -546,24 +406,10 @@ button.stat-card {
   border-color: var(--primary);
   background: var(--primary-light);
 }
-.list-tools {
-  display: flex;
-  align-items: stretch;
-  gap: var(--space-sm);
-}
-.list-tools .btn,
 .item-sort {
   white-space: nowrap;
   font-size: var(--font-md);
   cursor: pointer;
-}
-.choice-popup.system-actions-popover {
-  position: fixed;
-  right: auto;
-  z-index: 500;
-  width: 176px;
-  overflow: auto;
-  overscroll-behavior: contain;
 }
 .choice-popup [role="group"] + div,
 .choice-popup .danger {
@@ -583,9 +429,6 @@ button.stat-card {
 }
 #batchValue .tag-filter-option {
   padding: 11px;
-}
-#statusFilterMenu .tag-filter-options {
-  max-height: none;
 }
 #itemStatusButton {
   text-align: left;
@@ -615,15 +458,6 @@ button.stat-card {
 }
 .tag-dot {
   flex: none;
-}
-#tagFilterMenu .checkbox-list {
-  gap: 6px;
-  max-height: none;
-  overflow: visible;
-  padding: var(--space-xs);
-}
-#tagFilterMenu .tag-filter-popover {
-  width: min(300px, 76vw);
 }
 .category-tree-filter {
   min-width: 0;
@@ -693,20 +527,17 @@ button.stat-card {
   font-size: 24px;
   font-weight: 700;
 }
-.modal-title,
-.detail-header-title {
+.modal-title {
   font-size: 18px;
   font-weight: 600;
 }
 .btn,
 .nav-item,
-.system-menu-action,
-.detail-btn {
+.system-menu-action {
   font-size: var(--font-md);
   font-weight: 400;
 }
 .btn,
-.detail-btn,
 .form-control,
 .field {
   min-height: 36px;
@@ -716,9 +547,6 @@ button.stat-card {
   min-height: 28px;
   padding-block: 4px;
 }
-.btn.large {
-  min-height: 44px;
-}
 .btn,
 .nav-item,
 .form-control,
@@ -727,15 +555,9 @@ button.stat-card {
   border-radius: var(--radius-md);
 }
 .modal,
-.item-detail-modal,
 .confirm-dialog {
   border-radius: var(--radius-xl);
   box-shadow: 0 18px 60px #0002;
-}
-.system-actions-popover,
-.tag-filter-popover {
-  border-radius: var(--radius);
-  box-shadow: 0 8px 24px #1420321f;
 }
 .form-control,
 .field {
@@ -818,7 +640,6 @@ button.stat-card {
 @media (pointer: coarse) {
   .btn,
   .btn.small,
-  .detail-btn,
   .nav-item,
   .icon-btn,
   .system-menu-action,
@@ -834,14 +655,12 @@ button.stat-card {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .choice-popup,
-  .tag-filter-popover {
+  .choice-popup {
     animation: appear 150ms ease;
   }
   .modal-backdrop,
   .toast,
-  .confirm-dialog[open],
-  .item-detail-overlay.active {
+  .confirm-dialog[open] {
     animation: appear 200ms ease;
   }
 }

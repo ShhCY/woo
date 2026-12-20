@@ -56,9 +56,6 @@
   font-size: var(--font-sm);
   overflow-wrap: anywhere;
 }
-.detail-panel {
-  margin-top: 18px;
-}
 .detail-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -72,11 +69,6 @@
 .detail-field-value {
   font-weight: 400;
   overflow-wrap: anywhere;
-}
-.category-layout {
-  display: grid;
-  grid-template-columns: 300px 1fr;
-  gap: 18px;
 }
 .sync-grid {
   display: grid;

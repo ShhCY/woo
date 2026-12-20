@@ -10,7 +10,7 @@ import {
 import { DEFAULT_DB, deepClone } from "./model.ts";
 import { validateImportedDB } from "./validation.ts";
 
-import { snapshot } from "./backups.ts";
+import { snapshot } from "../repositories/backups.ts";
 export let loadWarning = "";
 let loadedRaw: string | null = null;
 function loadDB(): Inventory {

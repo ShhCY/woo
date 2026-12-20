@@ -1,3 +1,4 @@
+import { computed } from "vue";
 import { current } from "../core/lifecycle.ts";
 import { db } from "../core/database.ts";
 import {
@@ -39,8 +40,11 @@ export function sortItems(items: Item[], sort = state.sort) {
     return sign * (x - y);
   });
 }
-export function matchesItem(item: Item, query: string) {
-  const terms = query.trim().toLowerCase().split(/\s+/);
+
+const searchIndex = computed(
+  () => new Map(db.items.map((item) => [item, searchText(item)])),
+);
+function searchText(item: Item) {
   const text = [
     item.name,
     item.description,
@@ -56,16 +60,22 @@ export function matchesItem(item: Item, query: string) {
   ]
     .join(" ")
     .toLowerCase();
+  return text;
+}
+export function matchesItem(item: Item, query: string) {
+  if (!query.trim()) return true;
+  const terms = query.trim().toLowerCase().split(/\s+/);
+  const text = searchIndex.value.get(item) ?? searchText(item);
   return terms.every((term) => text.includes(term));
 }
 export function getFilteredItems(systemId: string | null) {
+  const categories = state.categoryId
+    ? new Set(getDescendantCategoryIds(state.categoryId))
+    : null;
   return sortItems(
     db.items.filter(current).filter((item) => {
       if (systemId && item.systemId !== systemId) return false;
-      if (state.categoryId) {
-        const ids = getDescendantCategoryIds(state.categoryId);
-        if (!ids.includes(item.categoryId)) return false;
-      }
+      if (categories && !categories.has(item.categoryId)) return false;
       if (
         state.statuses.length &&
         !state.statuses.includes(String(item.status))
