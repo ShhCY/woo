@@ -6,7 +6,7 @@ import { useShell } from "../shell";
 import { db } from "../app/core/database.ts";
 import { compareOrder } from "../app/core/model.ts";
 import { itemCount } from "../app/services/statistics.ts";
-import { openSystemModal } from "../app/forms/systemForm.ts";
+
 import { state } from "../app/state.ts";
 import { navigate } from "../app/router.ts";
 import { APP_VERSION, APP_AUTHOR } from "../app/config.ts";
@@ -89,16 +89,6 @@ function focusTrigger() {
           <span>{{ s.name }}</span><span class="nav-count">{{ s.count }}</span>
         </button>
       </div>
-      <button
-        class="nav-item"
-        id="createSystem"
-        @click="
-          shell.close();
-          openSystemModal();
-        "
-      >
-        新建系统
-      </button>
       <div class="sidebar-group" v-for="(links, title) in groups" :key="title">
         <div class="nav-label">{{ title }}</div>
         <button

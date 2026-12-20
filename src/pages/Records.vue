@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MoreMenu from "./MoreMenu.vue";
 import PageHeader from "./PageHeader.vue";
 import { ref, computed, watch } from "vue";
 import {
@@ -48,7 +49,19 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
 }
 </script>
 <template>
-  <PageHeader :title="trash ? '回收站' : '归档'" />
+  <PageHeader :title="trash ? '回收站' : '归档'"
+    ><MoreMenu
+      v-if="trash"
+      label="回收站更多操作"
+      :actions="[
+        {
+          label: '清空回收站',
+          danger: true,
+          disabled: !all.length,
+          run: () => apply('purge', true),
+        },
+      ]"
+  /></PageHeader>
   <section class="records-section">
     <div>
       <div class="actions record-filters">
@@ -127,15 +140,6 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
           @click="apply(trash ? 'purge' : 'delete')"
         >
           {{ trash ? "永久删除" : "移入回收站" }}
-        </button>
-        <button
-          v-if="trash"
-          class="btn danger"
-          id="recordEmpty"
-          :disabled="!all.length"
-          @click="apply('purge', true)"
-        >
-          清空回收站
         </button>
       </div>
       <div id="recordRows">

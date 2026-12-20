@@ -238,3 +238,71 @@ test("搜索页归档开关与结果工具栏", async ({ page }) => {
     "true",
   );
 });
+test("折叠时隐藏 Logo，待办预览可下钻和返回", async ({ page }) => {
+  await page.goto("./");
+  await page.getByLabel("收起导航").click();
+  await expect(page.locator(".brand-logo")).toBeHidden();
+  await page.getByLabel("展开导航").click();
+  await expect(page.locator(".brand-logo")).toBeVisible();
+  await page.locator('.detail-grid [data-stat="1"]').click();
+  await page.locator(".pending-row").first().click();
+  await expect(page.locator("#detailItemName")).toHaveText("洗衣液");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "查看全部" }).click();
+  await expect(page.locator(".recent-name")).toHaveText("洗衣液");
+});
+test("分类路径筛选与移动排序", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("./#/systems/sys-digital");
+  await page.locator(".category-path").first().click();
+  await expect(page.locator(".item-row")).toHaveCount(1);
+  await page.locator(".cat-chip").click();
+  await expect(page.locator(".item-row")).toHaveCount(2);
+  await page.locator(".item-sort").click();
+  const sheet = page.locator(".sort-sheet");
+  await sheet.getByText("物品名称").click();
+  await sheet.getByText("升序").click();
+  await sheet.getByText("完成").click();
+  await expect(page.locator(".item-sort")).toHaveAttribute(
+    "title",
+    "名称 · 升序",
+  );
+  await page.locator('[data-view="card"]').click();
+  await page.locator(".category-path").first().click();
+  await expect(page.locator(".item-card")).toHaveCount(1);
+});
+test("三种宽度检查卡片边界与页面横向溢出", async ({ page }, info) => {
+  await page.goto("./#/systems/sys-digital");
+  await page.locator('[data-view="card"]').click();
+  for (const width of [390, 820, 1440]) {
+    await page.setViewportSize({ width, height: 820 });
+    await expect(page.locator(".item-card")).toHaveCount(2);
+    expect(
+      await page
+        .locator(".main")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    ).toBe(true);
+    expect(
+      await page
+        .locator(".item-card")
+        .first()
+        .evaluate((el) => el.getBoundingClientRect().right <= innerWidth),
+    ).toBe(true);
+    await info.attach("系统页-" + width, {
+      body: await page.screenshot(),
+      contentType: "image/png",
+    });
+  }
+});
+test("离线注册失败仍可读取库存", async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator.serviceWorker, "register", {
+      value: async () => {
+        throw Error("offline");
+      },
+    }),
+  );
+  await page.goto("./#/settings");
+  await expect(page.locator("#storageOffline")).toContainText("注册失败");
+  await expect(page.locator("#settingsExportBtn")).toBeEnabled();
+});

@@ -15,7 +15,7 @@ import { matchesItem, sortItems } from "../app/services/search.ts";
 import { manageSystems } from "../app/forms/systemManager.ts";
 
 import { openItemModal } from "../app/forms/itemForm.ts";
-import { openItemDetail } from "../app/components/modal.ts";
+import { openModal, openItemDetail } from "../app/components/modal.ts";
 import PageHeader from "./PageHeader.vue";
 import QuickField from "./QuickField.vue";
 import Stats from "./Stats.vue";
@@ -103,7 +103,7 @@ function show(code: string) {
                 class="system-card-name"
                 >{{ s.name }}</span
               ><span class="system-card-count"
-                >{{ itemCount(s.id) }} 件物品</span
+                >{{ itemCount(s.id) }} 条记录</span
               >
             </button>
             <div v-if="!systems.length" class="empty">
@@ -121,7 +121,7 @@ function show(code: string) {
           v-for="code in ['1', '2', '3']"
           :key="code"
           :data-stat="code"
-          @click="show(code)"
+          @click="openModal({ kind: 'pending', code, view: () => show(code) })"
         >
           <ChevronRight class="overview-arrow" :size="20" /><span
             :class="['pending-label', 'pending-' + code]"

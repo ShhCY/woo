@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FileDown, FileUp } from "lucide-vue-next";
 import PageHeader from "./PageHeader.vue";
 import BackupList from "./BackupList.vue";
 import {
@@ -21,7 +22,24 @@ function chooseFile() {
     hidden
     @change="importJSON"
   />
-  <PageHeader title="本地数据" />
+  <PageHeader title="本地数据"
+    ><button
+      class="icon-btn more-trigger"
+      id="settingsExportBtn"
+      title="导出 JSON"
+      aria-label="导出 JSON"
+      @click="exportJSON"
+    >
+      <FileDown :size="20" /></button
+    ><button
+      class="icon-btn more-trigger"
+      id="settingsImportBtn"
+      aria-label="导入 JSON"
+      title="导入 JSON"
+      @click="chooseFile"
+    >
+      <FileUp :size="20" /></button
+  ></PageHeader>
   <section v-if="!inventoryStore.warning" class="panel">
     <div class="panel-header"><div class="panel-title">当前数据概况</div></div>
     <div class="panel-body detail-grid">
@@ -58,22 +76,6 @@ function chooseFile() {
         :hidden="!offlineStatus"
       >
         {{ offlineStatus }}
-      </div>
-    </div>
-  </section>
-  <section class="panel">
-    <div class="panel-header"><div class="panel-title">本地数据备份</div></div>
-    <div class="panel-body">
-      <p class="muted">
-        本地数据保存在当前浏览器 LocalStorage 中。建议在重要修改前导出 JSON
-        备份。
-      </p>
-      <div class="actions">
-        <button class="btn primary" id="settingsExportBtn" @click="exportJSON">
-          导出 JSON</button
-        ><button class="btn" id="settingsImportBtn" @click="chooseFile">
-          导入 JSON
-        </button>
       </div>
     </div>
   </section>

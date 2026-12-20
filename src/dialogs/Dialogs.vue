@@ -14,6 +14,7 @@ import Frame from "./Frame.vue";
 import ItemForm from "./ItemForm.vue";
 import DefinitionForm from "./DefinitionForm.vue";
 import Manager from "./Manager.vue";
+import Pending from "./Pending.vue";
 import Detail from "./Detail.vue";
 import Operations from "./Operations.vue";
 const dialog = ref<HTMLDialogElement>();
@@ -43,7 +44,11 @@ onErrorCaptured((e) => {
       <ItemForm v-if="data.kind === 'item'" :panel="data" />
       <DefinitionForm v-else-if="data.kind === 'definition'" :panel="data" />
       <Manager v-else-if="data.kind === 'manager'" :system-id="data.systemId" />
-      <Detail v-else-if="data.kind === 'detail'" :item="data.item" />
+      <Pending
+        v-else-if="data.kind === 'pending'"
+        :code="data.code"
+        @view="data.view"
+      /><Detail v-else-if="data.kind === 'detail'" :item="data.item" />
       <Frame v-else-if="data.kind === 'install'" title="安装东西"
         ><p>{{ data.instructions }}</p>
         <div v-if="offlineStatus" class="sync-note">{{ offlineStatus }}</div>

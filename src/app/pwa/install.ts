@@ -71,16 +71,34 @@ export function registerOffline() {
     navigator.serviceWorker
       .register("./sw.js", { scope: "./", updateViaCache: "none" })
       .then(async (registration) => {
-        if (
-          registration.active &&
-          !registration.installing &&
-          !registration.waiting
-        ) {
-          registration.update().catch(() => {});
-        }
+        const updating = !!registration.active;
         await navigator.serviceWorker.ready;
         clearTimeout(timer);
         reportOffline("");
+        function checkWaiting() {
+          if (registration.waiting)
+            reportOffline("新版本已就绪，关闭所有东西窗口后重新打开即可更新。");
+        }
+        function observe() {
+          const worker = registration.installing;
+          worker?.addEventListener("statechange", () => {
+            if (worker.state === "installed") checkWaiting();
+            if (worker.state === "redundant" && registration.active)
+              reportOffline("离线资源更新失败，仍可使用当前版本。");
+          });
+        }
+        registration.addEventListener("updatefound", observe);
+        observe();
+        checkWaiting();
+        if (
+          updating &&
+          !registration.installing &&
+          !registration.waiting &&
+          navigator.onLine
+        )
+          registration
+            .update()
+            .catch(() => reportOffline("检查更新失败，仍可使用当前版本。"));
       })
       .catch(() => {
         clearTimeout(timer);

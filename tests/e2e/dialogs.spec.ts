@@ -54,7 +54,8 @@ test("系统管理与父子分类的新增和排序", async ({ page }) => {
   await page.locator("#systemName").fill("旅行用品");
   await page.locator("#saveSystemBtn").click();
   const row = page.locator(".order-row").filter({ hasText: "旅行用品" });
-  await row.getByLabel("上移").click();
+  await row.getByRole("button", { name: /更多操作/ }).click();
+  await page.getByRole("menuitem", { name: "上移" }).click();
   await expect(page.locator(".order-row").nth(4)).toContainText("旅行用品");
   await page.keyboard.press("Escape");
   await page.locator(".system-card").filter({ hasText: "旅行用品" }).click();
@@ -63,7 +64,8 @@ test("系统管理与父子分类的新增和排序", async ({ page }) => {
   await page.locator("#newCategory").click();
   await page.locator("#categoryName").fill("收纳");
   await page.locator("#saveCategoryBtn").click();
-  await page.getByText("新增子分类").click();
+  await page.getByLabel("收纳更多操作").click();
+  await page.getByRole("menuitem", { name: "新增子分类" }).click();
   await page.locator("#categoryName").fill("收纳袋");
   await page.locator("#saveCategoryBtn").click();
   await expect(page.locator(".order-row")).toHaveCount(2);

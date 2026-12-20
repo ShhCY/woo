@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { state } from "../app/state.ts";
 import { getFilteredItems } from "../app/services/search.ts";
-import { getTag } from "../app/core/query.ts";
+import { getCategoryPath, getTag } from "../app/core/query.ts";
 import { STATUS } from "../app/config.ts";
 import { batchActions, openBatch } from "../app/components/batch.ts";
 import ItemRow from "./ItemRow.vue";
@@ -66,7 +66,16 @@ function selectAll(event: Event) {
       </button>
     </div>
     <div v-else class="inventory-results">
-      <span>{{ items.length }} 条物品</span>
+      <span>{{ items.length }} 条物品</span
+      ><button
+        type="button"
+        v-if="state.categoryId"
+        data-remove-filter="category"
+        class="btn cat-chip"
+        @click="state.categoryId = null"
+      >
+        {{ getCategoryPath(state.categoryId) }} ×
+      </button>
       <button
         class="btn"
         v-for="code in state.statuses"
@@ -89,9 +98,9 @@ function selectAll(event: Event) {
       </button>
       <button
         class="btn"
-        v-if="state.statuses.length || state.tagIds.length"
+        v-if="filtered"
         data-remove-filter="all"
-        @click="emit('reset', false)"
+        @click="emit('reset', true)"
       >
         清除
       </button>

@@ -2,7 +2,11 @@
 import { Ellipsis } from "lucide-vue-next";
 import { computed } from "vue";
 import { state } from "../app/state.ts";
-import { getItemTags, getCategoryPath } from "../app/core/query.ts";
+import {
+  expandParents,
+  getItemTags,
+  getCategoryPath,
+} from "../app/core/query.ts";
 import { formatDate } from "../app/utils/date.ts";
 import { openMore } from "../app/components/itemActions.ts";
 import { openItemDetail } from "../app/components/modal.ts";
@@ -12,6 +16,11 @@ const props = defineProps<{ item: Item; card?: boolean }>();
 const path = computed(() => getCategoryPath(props.item.categoryId) || "未分类");
 const tags = computed(() => getItemTags(props.item.id));
 const limit = computed(() => (props.card ? 2 : 3));
+function filterPath() {
+  if (state.selection) return pick();
+  state.categoryId = props.item.categoryId;
+  expandParents(state.categoryId, state.expandedCategories);
+}
 function pick() {
   const id = props.item.id;
   state.selection ??= new Set();
@@ -62,16 +71,26 @@ function activate() {
         <div class="item-card-name" :title="item.name">{{ item.name }}</div>
         <QuickField :item="item" quantity :readonly="!!state.selection" />
       </div>
-      <span class="item-card-meta" :title="path"
-        ><bdi>{{ path }}</bdi></span
+      <button
+        type="button"
+        @click.stop="filterPath"
+        class="category-path item-card-meta"
+        :title="path"
       >
+        <bdi>{{ path }}</bdi>
+      </button>
     </template>
     <template v-else>
       <td><QuickField :item="item" :readonly="!!state.selection" /></td>
       <td class="muted">
-        <span class="path-tail" :title="path"
-          ><bdi>{{ path }}</bdi></span
+        <button
+          type="button"
+          @click.stop="filterPath"
+          class="category-path path-tail"
+          :title="path"
         >
+          <bdi>{{ path }}</bdi>
+        </button>
       </td>
       <td>
         <QuickField :item="item" quantity :readonly="!!state.selection" />

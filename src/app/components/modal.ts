@@ -9,6 +9,7 @@ export type Panel =
       systemId?: string;
       parentId?: string;
     }
+  | { kind: "pending"; code: string; view: () => void }
   | { kind: "manager"; systemId?: string }
   | { kind: "detail"; item: Item }
   | {

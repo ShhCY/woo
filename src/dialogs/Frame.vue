@@ -58,7 +58,8 @@ onMounted(() => {
       @keydown.esc.stop.prevent="cancel"
     >
       <div class="modal-header">
-        <div class="modal-title">{{ title }}</div>
+        <div class="modal-title" style="flex: 1">{{ title }}</div>
+        <slot name="header" />
         <button
           type="button"
           class="icon-btn"
@@ -73,7 +74,7 @@ onMounted(() => {
         <div class="field-error" v-if="error" role="alert">{{ error }}</div>
         <slot />
       </div>
-      <div class="modal-footer">
+      <div v-if="!$slots.header || $slots.footer" class="modal-footer">
         <slot name="footer"
           ><button type="button" class="btn" id="cancelModal" @click="cancel">
             {{ saveId ? "取消" : "关闭" }}</button

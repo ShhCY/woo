@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import Frame from "./Frame.vue";
 import { computed, ref } from "vue";
-import { panels, openModal } from "../app/components/modal.ts";
+import MoreMenu from "../pages/MoreMenu.vue";
+import CreateButton from "../pages/CreateButton.vue";
+import { current } from "../app/core/lifecycle.ts";
+import { getDescendantCategoryIds } from "../app/core/query.ts";
+import { openModal } from "../app/components/modal.ts";
 import { db, updateDB } from "../app/core/database.ts";
 import { compareOrder, touch } from "../app/core/model.ts";
 import { deleteCategory } from "../app/forms/categoryForm.ts";
@@ -10,7 +14,6 @@ import { deleteSystem } from "../app/forms/systemForm.ts";
 const { systemId } = defineProps<{ systemId?: string }>();
 const folded = ref(new Set<string>());
 const rows = computed(() => {
-  void panels.value;
   if (!systemId)
     return db.systems
       .slice()
@@ -41,6 +44,49 @@ function edit(id: string | null = null, parentId?: string) {
     systemId,
     parentId,
   });
+}
+const counts = computed(() => {
+  const totals = new Map<string, { records: number; quantity: number }>();
+  for (const i of db.items.filter(current)) {
+    const key = systemId ? i.categoryId : i.systemId;
+    const t = totals.get(key) ?? { records: 0, quantity: 0 };
+    t.records++;
+    t.quantity += i.quantity;
+    totals.set(key, t);
+  }
+  return totals;
+});
+function count(id: string) {
+  let n = 0,
+    q = 0;
+  for (const k of systemId ? getDescendantCategoryIds(id) : [id]) {
+    const r = counts.value.get(k);
+    if (r) {
+      n += r.records;
+      q += r.quantity;
+    }
+  }
+  return n + " 条 · " + q + " 件";
+}
+function actions(id: string, i: number) {
+  return [
+    { label: "编辑", run: () => edit(id) },
+    ...(systemId
+      ? [{ label: "新增子分类", run: () => edit(null, id) }]
+      : [
+          { label: "上移", disabled: i === 0, run: () => move(i, i - 1) },
+          {
+            label: "下移",
+            disabled: i === rows.value.length - 1,
+            run: () => move(i, i + 1),
+          },
+        ]),
+    {
+      label: "删除",
+      danger: true,
+      run: () => (systemId ? deleteCategory(id) : deleteSystem(id)),
+    },
+  ];
 }
 let drag = -1;
 function move(from: number, to: number) {
@@ -85,50 +131,18 @@ function move(from: number, to: number) {
       >
         {{ folded.has(r.id) ? "▸" : "▾" }}
       </button>
-      <span>{{ r.name }}</span>
-      <template v-if="!systemId"
-        ><button
-          type="button"
-          class="btn small"
-          aria-label="上移"
-          :disabled="i === 0"
-          @click="move(i, i - 1)"
-        >
-          ↑</button
-        ><button
-          type="button"
-          class="btn small"
-          aria-label="下移"
-          :disabled="i === rows.length - 1"
-          @click="move(i, i + 1)"
-        >
-          ↓
-        </button></template
+      <span class="manager-name"
+        >{{ r.name }}<small class="muted">{{ count(r.id) }}</small></span
       >
-      <button type="button" v-else class="btn small" @click="edit(null, r.id)">
-        新增子分类
-      </button>
-      <button type="button" class="btn small" @click="edit(r.id)">编辑</button
-      ><button
-        type="button"
-        class="btn small danger"
-        @click="systemId ? deleteCategory(r.id) : deleteSystem(r.id)"
-      >
-        删除
-      </button>
+      <MoreMenu :label="r.name + '更多操作'" :actions="actions(r.id, i)" />
     </div>
     <div class="empty" v-if="!rows.length">
       暂无{{ systemId ? "分类" : "系统" }}
     </div>
-    <template #footer
-      ><button
-        type="button"
-        class="btn primary"
+    <template #header
+      ><CreateButton
         :id="systemId ? 'newCategory' : 'newSystem'"
-        @click="edit()"
-      >
-        新建{{ systemId ? "分类" : "系统" }}
-      </button></template
-    ></Frame
-  >
+        :label="systemId ? '新建分类' : '新建系统'"
+        @click="edit()" /></template
+  ></Frame>
 </template>
