@@ -2,7 +2,7 @@ import { openModal } from "../components/modal.ts";
 import { ask, showToast } from "../components/feedback.ts";
 import { getTag } from "../core/query.ts";
 import { removeTag } from "../services/tag.ts";
-import { render } from "../view.ts";
+
 export function openTagModal(id: string | null = null) {
   openModal({ kind: "definition", type: "tag", id });
 }
@@ -18,6 +18,6 @@ export async function deleteTag(tagId: string) {
   )
     return;
   removeTag(tagId);
-  render();
+
   showToast("标签已删除");
 }

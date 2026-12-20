@@ -12,14 +12,16 @@ import { state } from "../app/state.ts";
 import { formatDate } from "../app/utils/date.ts";
 const trash = state.page === "trash";
 const date = (i: Item) => (trash ? i.deletedAt : i.archivedAt) ?? "";
-const all = db.items.filter((i) => date(i) && (trash || !i.deletedAt));
+const all = computed(() =>
+  db.items.filter((i) => date(i) && (trash || !i.deletedAt)),
+);
 const keyword = ref(""),
   system = ref(""),
   reason = ref(""),
   sort = ref(0);
 const selected = ref(new Set<string>());
 const rows = computed(() =>
-  all
+  all.value
     .filter(
       (i) =>
         [i.name, i.description, i.archiveNote, i.archiveReason]
@@ -35,11 +37,11 @@ const rows = computed(() =>
         : date(a).localeCompare(date(b)) * (sort.value === 1 ? 1 : -1),
     ),
 );
-watch([keyword, system, reason], () => selected.value.clear());
+watch([all, keyword, system, reason], () => selected.value.clear());
 function apply(action: "restore" | "delete" | "purge", empty = false) {
   applyRecords(
     action,
-    empty ? new Set(all.map((i) => i.id)) : new Set(selected.value),
+    empty ? new Set(all.value.map((i) => i.id)) : new Set(selected.value),
     rows.value,
     trash,
   );

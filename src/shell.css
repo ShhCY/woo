@@ -1,4 +1,13 @@
+@import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities" source(none);
+@source "./components/ui";
+@theme inline {
+  --color-primary: var(--primary);
+  --color-input: var(--line);
+  --color-background: white;
+  --color-primary-foreground: white;
+  --color-accent: var(--bg);
+}
 #woo .app {
   --bar-height: 56px;
   height: 100dvh;

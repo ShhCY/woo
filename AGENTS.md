@@ -7,3 +7,6 @@
 - 只使用 Woo 存储键和 V2 模型。禁止清空站点数据或删除旧库存来处理冲突。
 - 使用 Node 24。依次运行 npm ci、npm run typecheck、npm run build、npm test、npx playwright test 和 git diff --check。浏览器测试需要 Chromium 与 WebKit。
 - 测试 /woo/ 子路径、离线启动、导航回退、触控与键盘操作。发布前同步应用版本、包版本与 CHANGELOG.md。不得发布未完成分支。
+
+## 组件与状态
+先查 shadcn-vue、Reka UI、VueUse 和 Lucide。组件复用 src/components/ui，保留上游许可。页面由 RouterView 管理，库存类型从 Zod 推导，页面禁止直接访问 localStorage 或强制重建视图。

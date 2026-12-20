@@ -3,7 +3,7 @@ import { ask, reportError, showToast } from "../components/feedback.ts";
 import { getSystem } from "../core/query.ts";
 import { removeSystem, systemReferences } from "../services/system.ts";
 import { state } from "../state.ts";
-import { render } from "../view.ts";
+import { navigate } from "../router";
 export function openSystemModal(id: string | null = null) {
   openModal({ kind: "definition", type: "system", id });
 }
@@ -36,11 +36,9 @@ export async function deleteSystem(systemId: string) {
 
   removeSystem(systemId);
   if (state.systemId === systemId) {
-    state.page = "home";
-    state.systemId = null;
-    state.categoryId = null;
+    void navigate("home");
     state.selectedItemId = null;
   }
-  render();
+
   showToast("系统已删除");
 }

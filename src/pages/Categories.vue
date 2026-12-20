@@ -6,9 +6,9 @@ import { compareOrder } from "../app/core/model.ts";
 import { getCategory, getDescendantCategoryIds } from "../app/core/query.ts";
 import { current } from "../app/core/lifecycle.ts";
 const emit = defineEmits(["close", "manage"]);
-const categories = db.categories
-  .filter((c) => c.systemId === state.systemId)
-  .sort(compareOrder);
+const categories = computed(() =>
+  db.categories.filter((c) => c.systemId === state.systemId).sort(compareOrder),
+);
 const visible = computed(() => {
   const rows: (Category & {
     depth: number;
@@ -17,7 +17,9 @@ const visible = computed(() => {
     count: number;
   })[] = [];
   function visit(parent: string | null, depth: number) {
-    for (const c of categories.filter((c) => (c.parentId || null) === parent)) {
+    for (const c of categories.value.filter(
+      (c) => (c.parentId || null) === parent,
+    )) {
       const ids = new Set(getDescendantCategoryIds(c.id));
       const expanded = state.expandedCategories.has(c.id);
       rows.push({

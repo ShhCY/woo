@@ -4,7 +4,7 @@ import { getCategory, getDescendantCategoryIds } from "../core/query.ts";
 import { removeCategories } from "../services/category.ts";
 import { state } from "../state.ts";
 import { db } from "../core/database.ts";
-import { render } from "../view.ts";
+
 export function openCategoryManager(systemId: string) {
   openModal({ kind: "manager", systemId });
 }
@@ -28,6 +28,6 @@ export async function deleteCategory(categoryId: string) {
     return;
   removeCategories(ids);
   if (state.categoryId === categoryId) state.categoryId = null;
-  render();
+
   showToast("分类已删除");
 }

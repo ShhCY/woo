@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import PageHeader from "./PageHeader.vue";
 import { db } from "../app/core/database.ts";
 import { compareOrder } from "../app/core/model.ts";
@@ -13,9 +14,9 @@ const tags = state.page === "tags";
 const name = tags ? "标签" : "属性";
 const edit = tags ? openTagModal : openAttributeModal;
 const remove = tags ? deleteTag : deleteAttribute;
-const rows = tags
-  ? db.tagDefinitions
-  : db.attributeDefinitions.slice().sort(compareOrder);
+const rows = computed(() =>
+  tags ? db.tagDefinitions : db.attributeDefinitions.slice().sort(compareOrder),
+);
 const types: Record<string, string> = {
   TEXT: "文本",
   NUMBER: "数字",
@@ -60,7 +61,7 @@ function description(row: TagDefinition | Attribute) {
         <div
           class="item-avatar"
           :style="{
-            color: 'color' in row ? row.color : '#465fea',
+            color: 'color' in row ? String(row.color) : '#465fea',
             backgroundColor: 'color' in row ? row.color + '20' : '#eef1ff',
           }"
         >

@@ -21,8 +21,6 @@ import {
   targetOf,
 } from "../app/services/supabase.ts";
 
-import { render } from "../app/view.ts";
-
 import { ref, computed, reactive } from "vue";
 const config = reactive({ ...getSupabaseConfig() });
 config.data_namespace ||= "default";
@@ -169,7 +167,7 @@ async function downloadSupabaseData() {
       direction: "下载",
     });
     resetNavigation();
-    render();
+
     setSupabaseStatus("云端数据已下载并覆盖本机数据。", "success");
     showToast("云端数据下载成功");
   } catch (error) {

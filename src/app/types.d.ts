@@ -5,41 +5,16 @@ interface Entity {
   createdAt?: string;
   updatedAt?: string;
 }
-interface System extends Entity, Ordered {
-  description: string;
-}
-interface Category extends System {
-  systemId: string;
-  parentId: string | null;
-}
-interface Attribute extends System {
-  systemId: string | null;
-  categoryId: string | null;
-  required: boolean;
-  dataType: string;
-  options: string[] | null;
-}
-interface TagDefinition extends Entity {
-  color: string;
-}
-interface Item extends Entity {
-  systemId: string;
-  categoryId: string;
-  description: string;
-  avatar?: string;
-  status: number;
-  quantity: number;
-  createdAt: string;
-  updatedAt: string;
-  deletedAt: string | null;
-  archivedAt: string | null;
-  archiveReason: string | null;
-  archiveNote: string | null;
-  sourceItemId: string | null;
-}
-type Value = string | string[] | number | boolean | null;
+type Known<T> = { [K in keyof T as string extends K ? never : K]: T[K] };
+type Inventory = Known<import("../schema").Data>;
+type System = Inventory["systems"][number];
+type Category = Inventory["categories"][number];
+type Attribute = Inventory["attributeDefinitions"][number];
+type TagDefinition = Inventory["tagDefinitions"][number];
+type Item = Inventory["items"][number];
+type Value = Inventory["itemAttributes"][number]["value"];
 type Fields<T> = Omit<
-  T,
+  Known<T>,
   | "id"
   | "createdAt"
   | "updatedAt"
@@ -49,21 +24,6 @@ type Fields<T> = Omit<
   | "archiveReason"
   | "sourceItemId"
 >;
-interface Inventory {
-  version: 2;
-  systems: System[];
-  categories: Category[];
-  attributeDefinitions: Attribute[];
-  tagDefinitions: TagDefinition[];
-  items: Item[];
-  itemTags: { itemId: string; tagId: string }[];
-  itemAttributes: {
-    id: string;
-    itemId: string;
-    attributeId: string;
-    value: Value;
-  }[];
-}
 type Collection = Exclude<keyof Inventory, "version">;
 interface Backup {
   id: string;

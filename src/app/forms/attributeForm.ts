@@ -2,7 +2,7 @@ import { openModal } from "../components/modal.ts";
 import { ask, showToast } from "../components/feedback.ts";
 import { getAttribute } from "../core/query.ts";
 import { removeAttribute } from "../services/attribute.ts";
-import { render } from "../view.ts";
+
 export function openAttributeModal(id: string | null = null) {
   openModal({ kind: "definition", type: "attribute", id });
 }
@@ -18,6 +18,6 @@ export async function deleteAttribute(attributeId: string) {
   )
     return;
   removeAttribute(attributeId);
-  render();
+
   showToast("属性已删除");
 }

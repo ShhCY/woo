@@ -6,7 +6,7 @@ import {
   exportJSON,
   resetData,
 } from "../app/services/localData.ts";
-import { db, loadWarning } from "../app/core/database.ts";
+import { db, inventoryStore } from "../app/core/database.ts";
 import { DATA_VERSION } from "../app/config.ts";
 import { offlineStatus } from "../app/pwa/install.ts";
 function chooseFile() {
@@ -22,7 +22,7 @@ function chooseFile() {
     @change="importJSON"
   />
   <PageHeader title="本地数据" />
-  <section v-if="!loadWarning" class="panel">
+  <section v-if="!inventoryStore.warning" class="panel">
     <div class="panel-header"><div class="panel-title">当前数据概况</div></div>
     <div class="panel-body detail-grid">
       <div>

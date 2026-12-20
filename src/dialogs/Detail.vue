@@ -17,7 +17,7 @@ import { ask } from "../app/components/feedback.ts";
 import { deleteItem } from "../app/services/item.ts";
 import { current } from "../app/core/lifecycle.ts";
 import { STATUS } from "../app/config.ts";
-import { render } from "../app/view.ts";
+
 const { item } = defineProps<{ item: Item }>();
 const tags = getItemTags(item.id);
 const attributes = getItemAttributes(item.id)
@@ -32,7 +32,6 @@ async function remove() {
   if (await ask("确定将「" + item.name + "」移入回收站吗？", "删除", true)) {
     deleteItem(item.id);
     closeModal();
-    render();
   }
 }
 function edit(copy = false) {

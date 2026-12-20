@@ -5,7 +5,6 @@ import { getItem } from "../core/query.ts";
 import { archiveDialog } from "../forms/recordActions.ts";
 import { deleteItem } from "../services/item.ts";
 import { openItemModal } from "../forms/itemForm.ts";
-import { render } from "../view.ts";
 
 export function openMore(button: EventTarget | null, id: string) {
   popup(
@@ -37,7 +36,6 @@ export function openMore(button: EventTarget | null, id: string) {
         ))
       ) {
         deleteItem(id);
-        render();
       }
     },
   );

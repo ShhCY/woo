@@ -14,7 +14,7 @@ import { getCategoryPath, getItemTags } from "../app/core/query.ts";
 import { archive } from "../app/services/records.ts";
 import { state } from "../app/state.ts";
 import { STATUS } from "../app/config.ts";
-import { render } from "../app/view.ts";
+
 const { panel: p } = defineProps<{
   panel: Extract<Panel, { kind: "archive" | "restore" | "batch" }>;
 }>();
@@ -87,7 +87,7 @@ async function submit() {
     );
     closeModal();
     state.selection = null;
-    render();
+
     showToast("归档已保存");
     return;
   }

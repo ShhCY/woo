@@ -2,7 +2,7 @@
 import { computed, ref, nextTick } from "vue";
 import { PanelLeft, X } from "lucide-vue-next";
 import { useShell } from "../shell";
-import { revision } from "../page";
+
 import { db } from "../app/core/database.ts";
 import { compareOrder } from "../app/core/model.ts";
 import { itemCount } from "../app/services/statistics.ts";
@@ -27,7 +27,7 @@ const groups = {
 };
 const systems = computed(() => {
   // 提交库存后从业务层读取新快照，避免为侧栏维护第二份库存。
-  revision.value;
+
   return db.systems
     .slice()
     .sort(compareOrder)

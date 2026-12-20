@@ -6,12 +6,10 @@ import { db, updateDB } from "../app/core/database.ts";
 import { compareOrder, touch } from "../app/core/model.ts";
 import { deleteCategory } from "../app/forms/categoryForm.ts";
 import { deleteSystem } from "../app/forms/systemForm.ts";
-import { render } from "../app/view.ts";
-import { revision } from "../page.ts";
+
 const { systemId } = defineProps<{ systemId?: string }>();
 const folded = ref(new Set<string>());
 const rows = computed(() => {
-  void revision.value;
   void panels.value;
   if (!systemId)
     return db.systems
@@ -59,7 +57,6 @@ function move(from: number, to: number) {
       }
     }
   });
-  render();
 }
 </script>
 <template>

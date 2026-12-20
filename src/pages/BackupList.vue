@@ -1,14 +1,12 @@
 <script setup lang="ts">
-import { STORAGE_KEY } from "../app/config.ts";
+import { readRaw } from "../app/repositories/inventory";
 import { db, replaceDB, loadWarning } from "../app/core/database.ts";
 import { backups, snapshot, forgetBackup } from "../app/core/backups.ts";
 import { difference } from "../app/core/lifecycle.ts";
 import { validateImportedDB } from "../app/core/validation.ts";
 import { showToast, ask, reportError } from "../app/components/feedback.ts";
 
-import { render } from "../app/view.ts";
-
-import { shallowRef, onMounted } from "vue";
+import { toRaw, shallowRef, onMounted } from "vue";
 const entries = shallowRef<Backup[]>([]);
 const message = shallowRef("正在读取备份…");
 async function draw() {
@@ -33,11 +31,7 @@ function count(b: Backup) {
 const size = (b: Backup) => Math.ceil(new Blob([b.raw]).size / 1024);
 async function manual() {
   try {
-    snapshot(
-      loadWarning ? localStorage.getItem(STORAGE_KEY)! : db,
-      "手动备份",
-      "manual",
-    );
+    snapshot(loadWarning ? readRaw()! : db, "手动备份", "manual");
     await draw();
   } catch (err) {
     reportError(err instanceof Error ? err.message : String(err));
@@ -75,7 +69,7 @@ async function action(b: Backup, op: string) {
         )
           return;
         replaceDB(next, "恢复备份前");
-        render();
+        await draw();
         showToast("备份已恢复");
       }
     }
@@ -86,8 +80,8 @@ async function action(b: Backup, op: string) {
 async function audit() {
   try {
     const next: Inventory = loadWarning
-        ? JSON.parse(localStorage.getItem(STORAGE_KEY)!)
-        : structuredClone(db),
+        ? JSON.parse(readRaw()!)
+        : structuredClone(toRaw(db)),
       seen = new Set();
     const before = next.itemTags.length;
     next.itemTags = next.itemTags.filter((x) => {
@@ -101,7 +95,7 @@ async function audit() {
     if (!count) return showToast("完整性检查通过");
     if (await ask("发现 " + count + " 个重复标签关联。备份后合并？", "修复")) {
       replaceDB(next, "完整性修复前");
-      render();
+      await draw();
     }
   } catch (err) {
     reportError(

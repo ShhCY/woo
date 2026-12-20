@@ -1,20 +1,15 @@
 import { showToast, ask, reportError } from "../components/feedback.ts";
 
 import { difference } from "../core/lifecycle.ts";
-import { STORAGE_KEY } from "../config.ts";
+import { readRaw } from "../repositories/inventory.ts";
 import { db, loadWarning, replaceDB } from "../core/database.ts";
 import { DEFAULT_DB, deepClone } from "../core/model.ts";
 import { validateImportedDB } from "../core/validation.ts";
 import { resetNavigation } from "../router.ts";
-import { render } from "../view.ts";
 
 export function exportJSON() {
   const blob = new Blob(
-    [
-      loadWarning
-        ? (localStorage.getItem(STORAGE_KEY) ?? "")
-        : JSON.stringify(db, null, 2),
-    ],
+    [loadWarning ? (readRaw() ?? "") : JSON.stringify(db, null, 2)],
     {
       type: "application/json;charset=utf-8",
     },
@@ -54,7 +49,7 @@ export function importJSON(event: Event) {
         return;
       replaceDB(imported, "导入覆盖前");
       resetNavigation();
-      render();
+
       showToast("数据导入成功");
     } catch (error) {
       reportError(
@@ -90,6 +85,6 @@ export async function resetData() {
     return;
   replaceDB(deepClone(DEFAULT_DB), "重置库存前");
   resetNavigation();
-  render();
+
   showToast("数据已重新初始化");
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useShell } from "../shell";
 const shell = useShell();
+import { Button } from "../components/ui/button";
 import { PanelLeft } from "lucide-vue-next";
 defineProps<{ title: string }>();
 </script>
@@ -8,7 +9,9 @@ defineProps<{ title: string }>();
   <div class="page-header">
     <div class="page-heading">
       <h1 class="page-title">{{ title }}</h1>
-      <button
+      <Button
+        variant="ghost"
+        size="icon"
         class="mobile-menu-btn"
         id="mobileMenuBtn"
         type="button"
@@ -18,7 +21,7 @@ defineProps<{ title: string }>();
         aria-label="打开侧边导航栏"
       >
         <PanelLeft :size="19" />
-      </button>
+      </Button>
     </div>
     <div class="actions"><slot /></div>
   </div>

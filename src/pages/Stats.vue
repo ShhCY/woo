@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import {
   itemCount,
   totalQuantity,
@@ -7,12 +8,12 @@ import {
 import { state } from "../app/state.ts";
 const { systemId } = defineProps({ systemId: String });
 defineEmits(["choose"]);
-const cards: [string, string, number][] = [
+const cards = computed<[string, string, number][]>(() => [
   ["all", "物品记录", itemCount(systemId)],
   ["quantity", "物品总量", totalQuantity(systemId)],
   ["0", "使用物品", statusCount(0, systemId)],
   ["4", "闲置物品", statusCount(4, systemId)],
-];
+]);
 </script>
 <template>
   <div class="stats">

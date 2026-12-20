@@ -18,7 +18,7 @@ import { saveTag } from "../app/services/tag.ts";
 import { saveAttribute } from "../app/services/attribute.ts";
 import { saveSystem } from "../app/services/system.ts";
 import { saveCategory } from "../app/services/category.ts";
-import { render } from "../app/view.ts";
+
 const { panel: p } = defineProps<{
   panel: Extract<Panel, { kind: "definition" }>;
 }>();
@@ -146,7 +146,7 @@ async function save() {
     });
   }
   closeModal();
-  render();
+
   showToast(label + "已保存");
 }
 </script>

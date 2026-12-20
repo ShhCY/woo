@@ -5,7 +5,6 @@ import { archiveDialog } from "../forms/recordActions.ts";
 import { applyBatch } from "../services/batch.ts";
 import { getFilteredItems } from "../services/search.ts";
 import { state } from "../state.ts";
-import { render } from "../view.ts";
 
 export const batchActions: Record<string, string> = {
   archive: "归档物品",
@@ -44,14 +43,13 @@ export function applyItems(
   try {
     changed = applyBatch(items, op, value);
   } catch (error) {
-    render();
     return reportError(error instanceof Error ? error.message : String(error));
   }
   if (op === "delete" && items.some((item) => item.id === state.selectedItemId))
     state.selectedItemId = null;
   state.selection = null;
   closeModal();
-  render();
+
   showToast(
     changed
       ? (op === "delete" ? "已删除" : "已更新") + " " + changed + " 项"

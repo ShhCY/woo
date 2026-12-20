@@ -2,7 +2,7 @@ import { db } from "../core/database.ts";
 import { openModal } from "../components/modal.ts";
 import { ask, reportError, showToast } from "../components/feedback.ts";
 import { changeRecords, mergeTarget } from "../services/records.ts";
-import { render } from "../view.ts";
+
 export function archiveDialog(items: Item[], editing = false) {
   openModal({ kind: "archive", items, editing });
 }
@@ -56,7 +56,7 @@ export async function applyRecords(
         merge,
         replacements,
       );
-      render();
+
       showToast("记录已" + label);
     };
     if (!missing.length) return finish();

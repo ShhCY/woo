@@ -1,54 +1,14 @@
-import { routes } from "../routes.ts";
-import { useShell } from "../shell.ts";
-
-import { loadWarning } from "./core/database.ts";
-
+import { useShell } from "../shell";
 import { nextTick } from "vue";
-import { showPage } from "../page.ts";
-import Overview from "../pages/Overview.vue";
-import System from "../pages/System.vue";
-import Definitions from "../pages/Definitions.vue";
-import Records from "../pages/Records.vue";
-import LocalData from "../pages/LocalData.vue";
-import CloudSync from "../pages/CloudSync.vue";
 import { registerOffline } from "./pwa/install.ts";
-import { navigate, queueViewSave, restoreLastPage } from "./router.ts";
+import { navigate, queueViewSave } from "./router.ts";
 import { state } from "./state.ts";
-import { registerViews } from "./view.ts";
-
-const views = {
-  home: Overview,
-  search: Overview,
-  system: System,
-  tags: Definitions,
-  attributes: Definitions,
-  archive: Records,
-  trash: Records,
-  settings: LocalData,
-  sync: CloudSync,
-};
-function drawPage() {
-  showPage(views[state.page as keyof typeof views]);
-
-  queueViewSave();
-}
-function drawApp() {
-  const target = {
-    name: state.page,
-    params: state.page === "system" ? { id: state.systemId } : {},
-  };
-  if (routes.resolve(target).path !== routes.currentRoute.value.path)
-    void routes.push(target);
-
-  drawPage();
-}
-registerViews(drawApp, drawPage);
 document
   .querySelector(".main")!
   .addEventListener("scroll", queueViewSave, { passive: true });
 const shell = useShell();
 
-document.addEventListener("keydown", (event) => {
+document.addEventListener("keydown", async (event) => {
   if (
     !(event.ctrlKey || event.metaKey) ||
     event.key.toLowerCase() !== "k" ||
@@ -60,7 +20,7 @@ document.addEventListener("keydown", (event) => {
     return;
   event.preventDefault();
   shell.close();
-  if (state.page !== "search") navigate("search");
+  if (state.page !== "search") await navigate("search");
   nextTick(() => {
     const input = document.querySelector<HTMLInputElement>("#globalSearch");
     if (!input) return;
@@ -85,24 +45,13 @@ document.addEventListener("keydown", function (event) {
   }
 });
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-const initialScroll = restoreLastPage();
-routes.afterEach((route, _from, failure) => {
-  if (
-    !failure &&
-    (route.name !== state.page || (route.params.id ?? null) !== state.systemId)
-  )
-    navigate(String(route.name), String(route.params.id || "") || null);
-});
-drawApp();
-nextTick(() => document.querySelector(".main")!.scrollTo(0, initialScroll));
 registerOffline();
-if (loadWarning) navigate("settings");
 
 const desktop = matchMedia("(min-width:1024px)");
 desktop.addEventListener("change", () => {
   if (desktop.matches) shell.close();
 });
-document.addEventListener("keydown", (event) => {
+document.addEventListener("keydown", async (event) => {
   if (
     event.defaultPrevented ||
     event.key !== "Tab" ||

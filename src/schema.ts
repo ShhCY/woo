@@ -53,4 +53,5 @@ export const inventory = z.looseObject({
       ]),
     })
     .array(),
-}) satisfies z.ZodType<Inventory>;
+});
+export type Data = z.infer<typeof inventory>;

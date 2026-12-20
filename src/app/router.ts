@@ -5,7 +5,7 @@ import { expandParents, getCategory, getSystem, getTag } from "./core/query.ts";
 import { SORT_OPTIONS } from "./services/search.ts";
 import { state } from "./state.ts";
 import { readJSON, writeJSON } from "./utils/storage.ts";
-import { render } from "./view.ts";
+import { loadWarning } from "./core/database";
 
 // 浏览偏好与物品数据独立，按系统保存。
 const pages = [
@@ -113,22 +113,50 @@ export function restorePage(page: unknown, systemId: unknown) {
   state.selectedItemId = null;
   return Number(saved.scroll) || 0;
 }
-export function navigate(page: string, systemId: string | null = null) {
-  rememberPage();
-  const scroll = restorePage(page, systemId);
-  if (page === "home") {
-    state.keyword = "";
-    state.overviewList = "";
-  }
-  render();
-  nextTick(() => {
-    document.querySelector(".main")!.scrollTo(0, page === "home" ? 0 : scroll);
+function target() {
+  return {
+    name: state.page,
+    params: state.systemId ? { id: state.systemId } : {},
+  };
+}
+export async function initNavigation() {
+  const scroll = loadWarning
+    ? restorePage("settings", null)
+    : restoreLastPage();
+  await routes.replace(target());
+  routes.afterEach((to, _from, failure) => {
+    if (failure) return;
     rememberPage();
+    const top = restorePage(to.name, to.params.id);
+    if (state.page !== to.name) {
+      void routes.replace(target());
+      return;
+    }
+    if (state.page === "home") {
+      state.keyword = "";
+      state.overviewList = "";
+    }
+    nextTick(() => {
+      document
+        .querySelector(".main")
+        ?.scrollTo(0, state.page === "home" ? 0 : top);
+      rememberPage();
+    });
   });
+  return scroll;
+}
+export function navigate(page: string, systemId: string | null = null) {
+  if (page === "home" && state.page === "home") {
+    state.overviewList = "";
+    state.keyword = "";
+    document.querySelector(".main")?.scrollTo(0, 0);
+  }
+  return routes.push({ name: page, params: systemId ? { id: systemId } : {} });
 }
 export function resetNavigation() {
   preferences = {};
   restorePage("home", null);
+  void routes.replace(target());
   document.querySelector(".main")!.scrollTo(0, 0);
   rememberPage();
 }

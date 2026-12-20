@@ -19,7 +19,7 @@ import QuickField from "./QuickField.vue";
 import Stats from "./Stats.vue";
 import SortButton from "./SortButton.vue";
 const search = state.page === "search";
-const systems = db.systems.slice().sort(compareOrder);
+const systems = computed(() => db.systems.slice().sort(compareOrder));
 const key = computed(() => (search ? "search" : state.overviewList));
 const title = computed(
   () =>

@@ -1,18 +1,25 @@
-import { STORAGE_KEY } from "../config.ts";
+import { pinia } from "../../pinia.ts";
+import { defineStore } from "pinia";
+import { shallowReactive, ref } from "vue";
+import {
+  readRaw,
+  persist,
+  backupDay,
+  markBackup,
+} from "../repositories/inventory.ts";
 import { DEFAULT_DB, deepClone } from "./model.ts";
 import { validateImportedDB } from "./validation.ts";
-import { writeJSON } from "../utils/storage.ts";
 
 import { snapshot } from "./backups.ts";
 export let loadWarning = "";
 let loadedRaw: string | null = null;
 function loadDB(): Inventory {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readRaw();
     loadedRaw = raw;
     if (!raw) {
       const initial = deepClone(DEFAULT_DB);
-      writeJSON(STORAGE_KEY, initial);
+      persist(initial);
       loadedRaw = JSON.stringify(initial);
       return initial;
     }
@@ -28,9 +35,13 @@ function loadDB(): Inventory {
     return deepClone(DEFAULT_DB);
   }
 }
-export let db = loadDB();
+export const inventoryStore = defineStore("inventory", () => ({
+  data: shallowReactive(loadDB()),
+  warning: ref(loadWarning),
+}))(pinia);
+export const db = inventoryStore.data;
 export function requireLatestLocal() {
-  if (localStorage.getItem(STORAGE_KEY) !== loadedRaw)
+  if (readRaw() !== loadedRaw)
     throw Error("库存已在其他窗口更新，请刷新后重试。");
 }
 
@@ -45,13 +56,13 @@ export function replaceDB(next: Inventory, reason?: string) {
     throw Error("原库存读取失败，请在本地数据中导入或恢复有效备份。");
 
   validateImportedDB(next);
-  const previous = localStorage.getItem(STORAGE_KEY);
+  const previous = readRaw();
   requireLatestLocal();
   if (previous) {
     const day = new Date().toLocaleDateString("sv-SE");
-    if (localStorage.getItem("woo_backup_day") !== day) {
+    if (backupDay() !== day) {
       snapshot(previous, "每日首次修改前", "daily");
-      localStorage.setItem("woo_backup_day", day);
+      markBackup(day);
     }
     if (
       reason ||
@@ -66,9 +77,13 @@ export function replaceDB(next: Inventory, reason?: string) {
     )
       snapshot(previous, reason || "删除配置前");
   }
-  writeJSON(STORAGE_KEY, next);
+  persist(next);
   loadedRaw = JSON.stringify(next);
-  db = next;
+  if (JSON.stringify(Object.keys(db)) !== JSON.stringify(Object.keys(next)))
+    for (const key of Object.keys(db)) Reflect.deleteProperty(db, key);
+  for (const [key, value] of Object.entries(next))
+    if (key !== "__proto__") Reflect.set(db, key, value);
+  inventoryStore.warning = "";
   loadWarning = "";
 }
 export function updateDB<T>(change: (draft: Inventory) => T, reason?: string) {

@@ -22,9 +22,9 @@ import {
 } from "../app/services/item.ts";
 import { STATUS } from "../app/config.ts";
 import { normalizeAvatarCharacter } from "../app/utils/format.ts";
-import { render } from "../app/view.ts";
+
 import { state } from "../app/state.ts";
-import { rememberPage, restorePage } from "../app/router.ts";
+import { navigate } from "../app/router.ts";
 const { panel } = defineProps<{ panel: Extract<Panel, { kind: "item" }> }>();
 const item = panel.item,
   id = panel.copy ? null : (item?.id ?? null);
@@ -55,7 +55,7 @@ const matches = computed(() => findDuplicates(form.system, id, form.name));
 const values = computed(() =>
   Object.fromEntries(attributes.value.map((a) => [a.id, form.values[a.id]])),
 );
-function save() {
+async function save() {
   if (!form.name.trim() || !form.system || !form.category)
     throw Error("请填写名称并选择系统和分类");
   if (!Number.isSafeInteger(form.quantity) || form.quantity < 1)
@@ -89,8 +89,7 @@ function save() {
   );
   closeModal();
   if (state.page !== "system" || state.systemId !== saved.systemId) {
-    rememberPage();
-    restorePage("system", saved.systemId);
+    await navigate("system", saved.systemId);
     Object.assign(state, {
       keyword: "",
       categoryId: null,
@@ -100,7 +99,7 @@ function save() {
     document.querySelector(".main")?.scrollTo(0, 0);
   }
   state.selectedItemId = saved.id;
-  render();
+
   showToast(id ? "物品已更新" : "物品已新增");
 }
 </script>

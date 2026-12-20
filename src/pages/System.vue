@@ -16,7 +16,7 @@ import SortButton from "./SortButton.vue";
 import Inventory from "./Inventory.vue";
 import Categories from "./Categories.vue";
 import Tag from "./Tag.vue";
-const system = getSystem(state.systemId)!;
+const system = computed(() => getSystem(state.systemId));
 const sheet = ref<HTMLDialogElement>(null!),
   filters = ref<HTMLDialogElement>(null!),
   showTree = ref(false);
@@ -54,7 +54,7 @@ function selectStat(code: string) {
   if (STATUS[code]) state.statuses = [code];
 }
 function add() {
-  openItemModal(system.id, state.categoryId);
+  openItemModal(system.value!.id, state.categoryId);
 }
 function showFilters(event: MouseEvent) {
   const dialog = filters.value;
@@ -88,14 +88,14 @@ function settings(e: MouseEvent) {
     ],
     (action) => {
       if (action === "category") manage();
-      else if (action === "edit") openSystemModal(system.id);
-      else if (action === "delete") void deleteSystem(system.id);
+      else if (action === "edit") openSystemModal(system.value!.id);
+      else if (action === "delete") void deleteSystem(system.value!.id);
     },
   );
 }
 function manage() {
   sheet.value.close();
-  openCategoryManager(system.id);
+  openCategoryManager(system.value!.id);
 }
 </script>
 <template>

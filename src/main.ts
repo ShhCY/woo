@@ -1,15 +1,18 @@
 import { routes } from "./routes";
 import { createApp } from "vue";
-import { createPinia } from "pinia";
+import { pinia } from "./pinia";
 
 import "./shell.css";
 
 async function boot() {
   const { default: App } = await import("./App.vue");
-  const app = createApp(App).use(createPinia()).use(routes);
+  const app = createApp(App).use(pinia).use(routes);
   await routes.isReady();
+  const { initNavigation } = await import("./app/router");
+  const scroll = await initNavigation();
   app.mount("#woo");
   await import("./app/main.ts");
+  document.querySelector(".main")?.scrollTo(0, scroll);
 }
 boot().catch((error) => {
   document.body.textContent = "启动失败，已保留原数据。" + error.message;
