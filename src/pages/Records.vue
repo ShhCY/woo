@@ -1,23 +1,23 @@
-<script setup>
+<script setup lang="ts">
 import PageHeader from "./PageHeader.vue";
 import { ref, computed, watch } from "vue";
 import {
   archiveDialog,
   inspectRecord,
   applyRecords,
-} from "../../js/forms/recordActions.js";
-import { db } from "../../js/core/database.js";
-import { reasons } from "../../js/core/lifecycle.js";
-import { state } from "../../js/state.js";
-import { formatDate } from "../../js/utils/date.js";
+} from "../app/forms/recordActions.ts";
+import { db } from "../app/core/database.ts";
+import { reasons } from "../app/core/lifecycle.ts";
+import { state } from "../app/state.ts";
+import { formatDate } from "../app/utils/date.ts";
 const trash = state.page === "trash";
-const date = (i) => (trash ? i.deletedAt : i.archivedAt);
+const date = (i: Item) => (trash ? i.deletedAt : i.archivedAt) ?? "";
 const all = db.items.filter((i) => date(i) && (trash || !i.deletedAt));
 const keyword = ref(""),
   system = ref(""),
   reason = ref(""),
   sort = ref(0);
-const selected = ref(new Set());
+const selected = ref(new Set<string>());
 const rows = computed(() =>
   all
     .filter(
@@ -36,7 +36,7 @@ const rows = computed(() =>
     ),
 );
 watch([keyword, system, reason], () => selected.value.clear());
-function apply(action, empty = false) {
+function apply(action: "restore" | "delete" | "purge", empty = false) {
   applyRecords(
     action,
     empty ? new Set(all.map((i) => i.id)) : new Set(selected.value),
@@ -102,7 +102,9 @@ function apply(action, empty = false) {
             :indeterminate="selected.size > 0 && selected.size < rows.length"
             @change="
               selected = new Set(
-                $event.target.checked ? rows.map((i) => i.id) : [],
+                ($event.target as HTMLInputElement).checked
+                  ? rows.map((i) => i.id)
+                  : [],
               )
             "
           />

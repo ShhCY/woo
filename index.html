@@ -23,45 +23,6 @@
 </head>
 <body>
 <div id="woo"></div>
-<div id="modalRoot"></div>
-<div aria-live="polite" id="toastRoot"></div>
-<input id="importFile" type="file" accept="application/json,.json" hidden>
-<!-- 物品详情弹窗 -->
-<div class="item-detail-overlay" id="itemDetailOverlay">
-    <div class="item-detail-modal"
-         role="dialog"
-         aria-modal="true"
-         aria-labelledby="detailItemName">
-
-        <div class="item-detail-header">
-            <span class="detail-header-title">物品详情</span>
-            <button class="detail-close-btn"
-                    aria-label="关闭">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
-            </button>
-        </div>
-
-        <div class="item-detail-body" id="itemDetailBody">
-            <!-- JS 动态渲染 -->
-        </div>
-
-        <div class="item-detail-footer">
-            <button class="detail-btn detail-btn-secondary" id="detailArchive">归档</button>
-            <button class="detail-btn detail-btn-danger" id="detailDeleteBtn">
-                删除物品
-            </button>
-            <div class="detail-footer-right">
-                <button class="detail-btn detail-btn-secondary" id="detailCopyBtn">
-                    复制新增
-                </button>
-                <button class="detail-btn detail-btn-primary" id="detailEditBtn">
-                    编辑物品
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
 <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

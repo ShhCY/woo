@@ -7,7 +7,7 @@ test.beforeEach(({ page }) => {
 test("标签与属性独立保存，导航切换不串页", async ({ page }) => {
   await page.goto("./#/tags");
   await page.locator("#addTagBtn").click();
-  await page.locator("#tagName").fill("旅行 <A>");
+  await page.locator("#tagTitle").fill("旅行 <A>");
   await page.locator("#saveTagBtn").click();
   await expect(page.locator(".management-list")).toContainText("旅行 <A>");
   await page.locator('[data-page="attributes"]').click();

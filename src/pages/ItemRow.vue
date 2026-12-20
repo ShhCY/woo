@@ -1,14 +1,14 @@
-<script setup>
+<script setup lang="ts">
 import { Ellipsis } from "lucide-vue-next";
 import { computed } from "vue";
-import { state } from "../../js/state.js";
-import { getItemTags, getCategoryPath } from "../../js/core/query.js";
-import { formatDate } from "../../js/utils/date.js";
-import { openMore } from "../../js/components/itemActions.js";
-import { openItemDetail } from "../../js/components/itemDetail.js";
+import { state } from "../app/state.ts";
+import { getItemTags, getCategoryPath } from "../app/core/query.ts";
+import { formatDate } from "../app/utils/date.ts";
+import { openMore } from "../app/components/itemActions.ts";
+import { openItemDetail } from "../app/components/modal.ts";
 import QuickField from "./QuickField.vue";
 import Tag from "./Tag.vue";
-const props = defineProps({ item: Object, card: Boolean });
+const props = defineProps<{ item: Item; card?: boolean }>();
 const path = computed(() => getCategoryPath(props.item.categoryId) || "未分类");
 const tags = computed(() => getItemTags(props.item.id));
 const limit = computed(() => (props.card ? 2 : 3));

@@ -1,0 +1,95 @@
+import { test, expect } from "@playwright/test";
+test.beforeEach(({ page }) => {
+  page.on("pageerror", (err) => {
+    throw err;
+  });
+});
+test("手机编辑保留嵌套标签、动态属性和取消放弃后的草稿", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 820 });
+  await page.goto("./#/systems/sys-digital");
+  await page.locator("#addItemBtn").click();
+  await page.locator("#itemName").fill("测试手机");
+  await page.locator("#itemCategoryButton").click();
+  await page.locator('[data-pick-category="cat-phone"]').click();
+  await page.locator('[data-attr="attr-brand"]').fill("草稿品牌");
+  await page.locator("#itemStatusButton").click();
+  await page.locator('[data-choice="4"]').click();
+  await page.locator("#createTagFromItem").click();
+  await page.locator("#tagTitle").fill("草稿标签");
+  await page.locator("#saveTagBtn").click();
+  await expect(page.locator("#itemName")).toHaveValue("测试手机");
+  await page
+    .locator("#itemTagList label")
+    .filter({ hasText: "草稿标签" })
+    .click();
+  await page.keyboard.press("Escape");
+  await page.locator(".confirm-dialog [value=cancel]").click();
+  await expect(page.locator('[data-attr="attr-brand"]')).toHaveValue(
+    "草稿品牌",
+  );
+  await page.locator("#saveItemBtn").click();
+  await page.locator(".item-name").filter({ hasText: "测试手机" }).click();
+  for (const text of ["草稿品牌", "草稿标签", "闲置"])
+    await expect(page.locator("#itemDetailBody")).toContainText(text);
+  await page.locator("#detailCopyBtn").click();
+  await expect(page.locator("#duplicates")).toContainText("同名记录");
+  await expect(page.locator("#itemQuantity")).toHaveValue("1");
+  await page.locator("#itemName").fill("另一部手机");
+  await page.locator("#saveItemBtn").click();
+  await expect(
+    page.locator(".item-name").filter({ hasText: "另一部手机" }),
+  ).toHaveCount(1);
+});
+test("系统管理与父子分类的新增和排序", async ({ page }) => {
+  await page.goto("./");
+  await page.locator("#addSystemBtn").click();
+  await page.locator("#newSystem").click();
+  await page.locator("#systemName").fill("旅行用品");
+  await page.locator("#saveSystemBtn").click();
+  const row = page.locator(".order-row").filter({ hasText: "旅行用品" });
+  await row.getByLabel("上移").click();
+  await expect(page.locator(".order-row").nth(4)).toContainText("旅行用品");
+  await page.keyboard.press("Escape");
+  await page.locator(".system-card").filter({ hasText: "旅行用品" }).click();
+  await page.locator("#systemSettings").click();
+  await page.getByText("管理分类", { exact: true }).click();
+  await page.locator("#newCategory").click();
+  await page.locator("#categoryName").fill("收纳");
+  await page.locator("#saveCategoryBtn").click();
+  await page.getByText("新增子分类").click();
+  await page.locator("#categoryName").fill("收纳袋");
+  await page.locator("#saveCategoryBtn").click();
+  await expect(page.locator(".order-row")).toHaveCount(2);
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await expect(page.locator(".page-title")).toHaveText("旅行用品");
+  await page.locator("#addItemBtn").click();
+  await page.locator("#itemCategoryButton").click();
+  await page
+    .locator(".choice-popup")
+    .getByText("收纳袋", { exact: true })
+    .click();
+  await expect(page.locator("#itemCategoryButton")).toContainText(
+    "收纳 / 收纳袋",
+  );
+});
+test("快捷数量、部分归档、合并恢复", async ({ page }) => {
+  await page.goto("./#/systems/sys-home");
+  await page.locator(".item-row [data-quantity]").click();
+  await page.locator("#plusQty").click();
+  await page.locator("#saveQty").click();
+  await page.locator(".item-row .item-more").click();
+  await page.locator("[data-choice=archive]").click();
+  await page.locator("#archiveQty").fill("1");
+  await page.locator("#saveArchive").click();
+  await page.locator("[data-page=archive]").click();
+  await page.locator("#recordAll").check();
+  await page.locator("#recordRestore").click();
+  await page.locator(".confirm-dialog [value=ok]").click();
+  await expect(page.locator("#confirmMessage")).toContainText("来源物品");
+  await page.locator(".confirm-dialog [value=ok]").click();
+  await expect(page.locator("#recordCount")).toContainText("0 条");
+  await page.locator("[data-system=sys-home]").click();
+  await expect(page.locator(".item-row")).toHaveCount(1);
+  await expect(page.locator(".item-row [data-quantity]")).toContainText("2");
+});

@@ -1,0 +1,140 @@
+<script setup lang="ts">
+import Frame from "./Frame.vue";
+import Tag from "../pages/Tag.vue";
+import {
+  getItemTags,
+  getItemAttributes,
+  getAttribute,
+  getCategoryPath,
+  getSystem,
+} from "../app/core/query.ts";
+import { formatAttributeValue, isEmptyAttribute } from "../app/utils/format.ts";
+import { formatDetailDate } from "../app/utils/date.ts";
+import { closeModal } from "../app/components/modal.ts";
+import { openItemModal } from "../app/forms/itemForm.ts";
+import { archiveDialog } from "../app/forms/recordActions.ts";
+import { ask } from "../app/components/feedback.ts";
+import { deleteItem } from "../app/services/item.ts";
+import { current } from "../app/core/lifecycle.ts";
+import { STATUS } from "../app/config.ts";
+import { render } from "../app/view.ts";
+const { item } = defineProps<{ item: Item }>();
+const tags = getItemTags(item.id);
+const attributes = getItemAttributes(item.id)
+  .flatMap((a) => {
+    const def = getAttribute(a.attributeId);
+    return def && !isEmptyAttribute(a.value)
+      ? [{ def, value: formatAttributeValue(def, a.value) }]
+      : [];
+  })
+  .sort((a, b) => a.def.order - b.def.order);
+async function remove() {
+  if (await ask("确定将「" + item.name + "」移入回收站吗？", "删除", true)) {
+    deleteItem(item.id);
+    closeModal();
+    render();
+  }
+}
+function edit(copy = false) {
+  closeModal();
+  openItemModal(null, null, copy ? null : item.id, copy ? item.id : null);
+}
+</script>
+<template>
+  <Frame title="物品详情" wide>
+    <div id="itemDetailBody">
+      <div class="detail-item-main">
+        <div class="detail-item-icon emoji-avatar">
+          {{ item.avatar || "📦" }}
+        </div>
+        <div class="detail-item-title">
+          <h2 class="detail-item-name" id="detailItemName">{{ item.name }}</h2>
+          <div class="detail-item-id">物品编号：{{ item.id }}</div>
+        </div>
+      </div>
+      <div class="detail-section">
+        <h3 class="detail-section-title">基本信息</h3>
+        <div class="detail-info-grid">
+          <div
+            class="detail-info-item"
+            v-for="[label, value] in [
+              ['所属系统', getSystem(item.systemId)?.name],
+              ['所属分类', getCategoryPath(item.categoryId) || '原分类已失效'],
+              ['数量', '× ' + item.quantity],
+            ]"
+            :key="label"
+          >
+            <div class="detail-info-label">{{ label }}</div>
+            <div class="detail-info-value">{{ value }}</div>
+          </div>
+          <div>
+            <div class="detail-info-label">当前状态</div>
+            <span :class="['status', STATUS[item.status].className]">{{
+              STATUS[item.status].name
+            }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-section" v-if="tags.length">
+        <h3 class="detail-section-title">标签</h3>
+        <div class="detail-tags">
+          <Tag v-for="tag in tags" :key="tag.id" :tag="tag" />
+        </div>
+      </div>
+      <div class="detail-section" v-if="attributes.length">
+        <h3 class="detail-section-title">属性</h3>
+        <div
+          class="detail-attribute-row"
+          v-for="a in attributes"
+          :key="a.def.id"
+        >
+          <span class="detail-attribute-name">{{ a.def.name }}</span><span
+            class="detail-attribute-value"
+            >{{ a.value }}</span
+          >
+        </div>
+      </div>
+      <p v-if="item.description" style="white-space: pre-wrap">
+        {{ item.description }}
+      </p>
+      <p v-if="item.archivedAt">
+        归档于 {{ item.archivedAt }} · {{ item.archiveReason }}
+        {{ item.archiveNote }}
+      </p>
+      <p v-if="item.deletedAt">删除于 {{ formatDetailDate(item.deletedAt) }}</p>
+      <div class="muted">
+        创建于 {{ formatDetailDate(item.createdAt) }}<br />更新于
+        {{ formatDetailDate(item.updatedAt) }}
+      </div>
+    </div>
+    <template #footer v-if="current(item)"
+      ><button
+        type="button"
+        class="btn"
+        id="detailArchive"
+        @click="
+          closeModal();
+          archiveDialog([item]);
+        "
+      >
+        归档</button
+      ><button
+        type="button"
+        class="btn danger"
+        id="detailDeleteBtn"
+        @click="remove"
+      >
+        删除</button
+      ><button type="button" class="btn" id="detailCopyBtn" @click="edit(true)">
+        复制</button
+      ><button
+        type="button"
+        class="btn primary"
+        id="detailEditBtn"
+        @click="edit()"
+      >
+        编辑
+      </button></template
+    >
+  </Frame>
+</template>

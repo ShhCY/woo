@@ -1,14 +1,13 @@
-<script setup>
+<script setup lang="ts">
 import PageHeader from "./PageHeader.vue";
-import { formatDetailDate, now } from "../../js/utils/date.js";
-import { difference } from "../../js/core/lifecycle.js";
-import { snapshot } from "../../js/core/backups.js";
-import { ask } from "../../js/components/feedback.js";
+import { formatDetailDate, now } from "../app/utils/date.ts";
+import { difference } from "../app/core/lifecycle.ts";
+import { snapshot } from "../app/core/backups.ts";
+import { showToast, ask } from "../app/components/feedback.ts";
 
-import { showToast } from "../../js/components/toast.js";
-import { db, replaceDB } from "../../js/core/database.js";
-import { deepClone } from "../../js/core/model.js";
-import { resetNavigation } from "../../js/router.js";
+import { db, replaceDB } from "../app/core/database.ts";
+import { deepClone } from "../app/core/model.ts";
+import { resetNavigation } from "../app/router.ts";
 import {
   getSupabaseConfig,
   getSupabaseSyncMeta,
@@ -20,9 +19,9 @@ import {
   saveSupabaseConfig,
   saveSupabaseSyncMeta,
   targetOf,
-} from "../../js/services/supabase.js";
+} from "../app/services/supabase.ts";
 
-import { render } from "../../js/view.js";
+import { render } from "../app/view.ts";
 
 import { ref, computed, reactive } from "vue";
 const config = reactive({ ...getSupabaseConfig() });
@@ -40,7 +39,7 @@ const status = ref(
 const tone = ref("");
 const connected = ref(false);
 const direction = ref(getSupabaseSyncMeta().direction);
-function setSupabaseStatus(message, type = "") {
+function setSupabaseStatus(message: string, type = "") {
   status.value = message;
   tone.value = type;
 }
@@ -48,7 +47,7 @@ function changed() {
   dirty.value = true;
   setSupabaseStatus("请先保存并连接。切换命名空间不会自动替换本机数据。");
 }
-async function run(task) {
+async function run(task: () => Promise<void>) {
   if (busy.value) return;
   if (
     task !== configureSupabase &&
@@ -66,7 +65,7 @@ async function run(task) {
 async function configureSupabase() {
   const url = config.url?.trim() || "";
   const key = config.key?.trim() || "";
-  const namespace = config.data_namespace.trim() || "default";
+  const namespace = (config.data_namespace ?? "").trim() || "default";
   if (!url || !key)
     return setSupabaseStatus(
       "请填写 Supabase Project URL 和 Publishable/anon key。",
@@ -100,7 +99,10 @@ async function configureSupabase() {
     );
     dirty.value = false;
   } catch (error) {
-    setSupabaseStatus("连接失败：" + error.message, "error");
+    setSupabaseStatus(
+      "连接失败：" + (error instanceof Error ? error.message : String(error)),
+      "error",
+    );
   }
 }
 async function readSupabaseSnapshot(config = getSupabaseConfig()) {
@@ -125,7 +127,10 @@ async function checkSupabaseRemote() {
       changed ? "warning" : "success",
     );
   } catch (error) {
-    setSupabaseStatus("检查失败：" + error.message, "error");
+    setSupabaseStatus(
+      "检查失败：" + (error instanceof Error ? error.message : String(error)),
+      "error",
+    );
   }
 }
 async function downloadSupabaseData() {
@@ -162,7 +167,10 @@ async function downloadSupabaseData() {
     setSupabaseStatus("云端数据已下载并覆盖本机数据。", "success");
     showToast("云端数据下载成功");
   } catch (error) {
-    setSupabaseStatus("下载失败：" + error.message, "error");
+    setSupabaseStatus(
+      "下载失败：" + (error instanceof Error ? error.message : String(error)),
+      "error",
+    );
   }
 }
 async function uploadSupabaseData() {
@@ -199,7 +207,10 @@ async function uploadSupabaseData() {
     );
     showToast("云端数据上传成功");
   } catch (error) {
-    setSupabaseStatus("上传失败：" + error.message, "error");
+    setSupabaseStatus(
+      "上传失败：" + (error instanceof Error ? error.message : String(error)),
+      "error",
+    );
   }
 }
 
@@ -209,10 +220,10 @@ async function copySQL() {
     showToast("SQL 已复制");
   } catch {
     const range = document.createRange();
-    range.selectNodeContents(document.getElementById("sqlText"));
+    range.selectNodeContents(document.getElementById("sqlText")!);
     const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
+    selection?.removeAllRanges();
+    selection?.addRange(range);
     showToast(
       document.execCommand("copy") ? "SQL 已复制" : "已选中 SQL，请手动复制",
     );

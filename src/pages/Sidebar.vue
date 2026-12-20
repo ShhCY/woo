@@ -1,16 +1,16 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref, nextTick } from "vue";
 import { PanelLeft, X } from "lucide-vue-next";
 import { useShell } from "../shell";
 import { revision } from "../page";
-import { db } from "../../js/core/database.js";
-import { compareOrder } from "../../js/core/model.js";
-import { itemCount } from "../../js/services/statistics.js";
-import { openSystemModal } from "../../js/forms/systemForm.js";
-import { state } from "../../js/state.js";
-import { navigate } from "../../js/router.js";
-import { APP_VERSION, APP_AUTHOR } from "../../js/config.js";
-import { installWoo } from "../../js/pwa/install.js";
+import { db } from "../app/core/database.ts";
+import { compareOrder } from "../app/core/model.ts";
+import { itemCount } from "../app/services/statistics.ts";
+import { openSystemModal } from "../app/forms/systemForm.ts";
+import { state } from "../app/state.ts";
+import { navigate } from "../app/router.ts";
+import { APP_VERSION, APP_AUTHOR } from "../app/config.ts";
+import { installWoo } from "../app/pwa/install.ts";
 const shell = useShell();
 const about = ref();
 const showing = ref(false);
@@ -33,7 +33,7 @@ const systems = computed(() => {
     .sort(compareOrder)
     .map((s) => ({ ...s, count: itemCount(s.id) }));
 });
-function go(page, id = null) {
+function go(page: string, id: string | null = null) {
   shell.close();
   navigate(page, id);
 }

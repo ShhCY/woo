@@ -1,14 +1,14 @@
-<script setup>
-import { STATUS } from "../../js/config.js";
-import { statusPopup } from "../../js/components/statusPicker.js";
-import { applyItems } from "../../js/components/batch.js";
-import { openQuantity } from "../../js/components/quickEdit.js";
-const props = defineProps({
-  item: Object,
-  quantity: Boolean,
-  readonly: Boolean,
-});
-function change(event) {
+<script setup lang="ts">
+import { STATUS } from "../app/config.ts";
+import { statusPopup } from "../app/components/menu.ts";
+import { openQuantity, applyItems } from "../app/components/batch.ts";
+
+const props = defineProps<{
+  item: Item;
+  quantity?: boolean;
+  readonly?: boolean;
+}>();
+function change(event: MouseEvent) {
   const item = props.item;
   if (props.quantity) return openQuantity(item);
   statusPopup(event.currentTarget, item.status, (value) =>

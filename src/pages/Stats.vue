@@ -1,13 +1,13 @@
-<script setup>
+<script setup lang="ts">
 import {
   itemCount,
   totalQuantity,
   statusCount,
-} from "../../js/services/statistics.js";
-import { state } from "../../js/state.js";
+} from "../app/services/statistics.ts";
+import { state } from "../app/state.ts";
 const { systemId } = defineProps({ systemId: String });
 defineEmits(["choose"]);
-const cards = [
+const cards: [string, string, number][] = [
   ["all", "物品记录", itemCount(systemId)],
   ["quantity", "物品总量", totalQuantity(systemId)],
   ["0", "使用物品", statusCount(0, systemId)],

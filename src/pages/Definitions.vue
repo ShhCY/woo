@@ -1,14 +1,14 @@
-<script setup>
+<script setup lang="ts">
 import PageHeader from "./PageHeader.vue";
-import { db } from "../../js/core/database.js";
-import { compareOrder } from "../../js/core/model.js";
-import { getCategoryPath, getSystem } from "../../js/core/query.js";
-import { openTagModal, deleteTag } from "../../js/forms/tagForm.js";
+import { db } from "../app/core/database.ts";
+import { compareOrder } from "../app/core/model.ts";
+import { getCategoryPath, getSystem } from "../app/core/query.ts";
+import { openTagModal, deleteTag } from "../app/forms/tagForm.ts";
 import {
   openAttributeModal,
   deleteAttribute,
-} from "../../js/forms/attributeForm.js";
-import { state } from "../../js/state.js";
+} from "../app/forms/attributeForm.ts";
+import { state } from "../app/state.ts";
 const tags = state.page === "tags";
 const name = tags ? "标签" : "属性";
 const edit = tags ? openTagModal : openAttributeModal;
@@ -16,7 +16,7 @@ const remove = tags ? deleteTag : deleteAttribute;
 const rows = tags
   ? db.tagDefinitions
   : db.attributeDefinitions.slice().sort(compareOrder);
-const types = {
+const types: Record<string, string> = {
   TEXT: "文本",
   NUMBER: "数字",
   DATE: "日期",
@@ -24,8 +24,8 @@ const types = {
   SELECT: "单选",
   MULTI_SELECT: "多选",
 };
-function description(row) {
-  if (tags)
+function description(row: TagDefinition | Attribute) {
+  if ("color" in row)
     return (
       "关联 " +
       db.itemTags.filter((t) => t.tagId === row.id).length +
@@ -60,8 +60,8 @@ function description(row) {
         <div
           class="item-avatar"
           :style="{
-            color: tags ? row.color : '#465fea',
-            backgroundColor: tags ? row.color + '20' : '#eef1ff',
+            color: 'color' in row ? row.color : '#465fea',
+            backgroundColor: 'color' in row ? row.color + '20' : '#eef1ff',
           }"
         >
           <svg
@@ -85,7 +85,11 @@ function description(row) {
         <div class="management-main">
           <div class="management-title">
             {{ row.name }}
-            <span v-if="row.required" class="status status-1">必填</span>
+            <span
+              v-if="'required' in row && row.required"
+              class="status status-1"
+              >必填</span
+            >
           </div>
           <div class="management-description">{{ description(row) }}</div>
         </div>

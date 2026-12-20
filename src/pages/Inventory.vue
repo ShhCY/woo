@@ -1,10 +1,10 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from "vue";
-import { state } from "../../js/state.js";
-import { getFilteredItems } from "../../js/services/search.js";
-import { getTag } from "../../js/core/query.js";
-import { STATUS } from "../../js/config.js";
-import { batchActions, openBatch } from "../../js/components/batch.js";
+import { state } from "../app/state.ts";
+import { getFilteredItems } from "../app/services/search.ts";
+import { getTag } from "../app/core/query.ts";
+import { STATUS } from "../app/config.ts";
+import { batchActions, openBatch } from "../app/components/batch.ts";
 import ItemRow from "./ItemRow.vue";
 import Tag from "./Tag.vue";
 const emit = defineEmits(["reset", "add"]);
@@ -16,9 +16,11 @@ const filtered = computed(
     state.statuses.length ||
     state.tagIds.length,
 );
-function selectAll(event) {
+function selectAll(event: Event) {
   state.selection = new Set(
-    event.target.checked ? items.value.map((i) => i.id) : [],
+    (event.target as HTMLInputElement).checked
+      ? items.value.map((i) => i.id)
+      : [],
   );
 }
 </script>
@@ -83,7 +85,7 @@ function selectAll(event) {
         :data-tag="id"
         @click="state.tagIds = state.tagIds.filter((x) => x !== id)"
       >
-        <Tag v-if="getTag(id)" :tag="getTag(id)" /> ×
+        <Tag v-if="getTag(id)" :tag="getTag(id)!" /> ×
       </button>
       <button
         class="btn"

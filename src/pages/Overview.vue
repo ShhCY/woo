@@ -1,19 +1,19 @@
-<script setup>
-import { Plus } from "lucide-vue-next";
+<script setup lang="ts">
+import { Plus, ChevronRight } from "lucide-vue-next";
 import { computed, nextTick } from "vue";
-import { state } from "../../js/state.js";
-import { db } from "../../js/core/database.js";
-import { current } from "../../js/core/lifecycle.js";
-import { compareOrder } from "../../js/core/model.js";
-import { getSystem, getCategoryPath } from "../../js/core/query.js";
-import { STATUS } from "../../js/config.js";
-import { navigate, queueViewSave } from "../../js/router.js";
-import { itemCount, statusCount } from "../../js/services/statistics.js";
-import { matchesItem, sortItems } from "../../js/services/search.js";
-import { manageSystems } from "../../js/forms/systemManager.js";
-import { archiveDialog } from "../../js/forms/recordActions.js";
-import { openItemModal } from "../../js/forms/itemForm.js";
-import { openItemDetail } from "../../js/components/itemDetail.js";
+import { state } from "../app/state.ts";
+import { db } from "../app/core/database.ts";
+import { current } from "../app/core/lifecycle.ts";
+import { compareOrder } from "../app/core/model.ts";
+import { getSystem, getCategoryPath } from "../app/core/query.ts";
+import { STATUS } from "../app/config.ts";
+import { navigate, queueViewSave } from "../app/router.ts";
+import { itemCount, statusCount } from "../app/services/statistics.ts";
+import { matchesItem, sortItems } from "../app/services/search.ts";
+import { manageSystems } from "../app/forms/systemManager.ts";
+import { archiveDialog } from "../app/forms/recordActions.ts";
+import { openItemModal } from "../app/forms/itemForm.ts";
+import { openItemDetail } from "../app/components/modal.ts";
 import PageHeader from "./PageHeader.vue";
 import QuickField from "./QuickField.vue";
 import Stats from "./Stats.vue";
@@ -46,10 +46,10 @@ const rows = computed(() =>
     }),
   ),
 );
-function show(code) {
+function show(code: string) {
   state.overviewList = code;
   queueViewSave();
-  nextTick(() => document.querySelector(".main").scrollTo(0, 0));
+  nextTick(() => document.querySelector(".main")?.scrollTo(0, 0));
 }
 </script>
 <template>
@@ -88,7 +88,7 @@ function show(code) {
         <div class="panel-header">
           <div class="panel-title">系统</div>
           <button class="btn" id="addSystemBtn" @click="manageSystems">
-            管理系统 →
+            管理系统
           </button>
         </div>
         <div class="panel-body system-grid-wrap">
@@ -101,9 +101,11 @@ function show(code) {
               :title="s.name"
               @click="navigate('system', s.id)"
             >
-              <span class="system-card-name">{{ s.name }}</span><span
-                class="system-card-count"
-                >{{ itemCount(s.id) }} 条物品记录</span
+              <ChevronRight class="overview-arrow" :size="20" /><span
+                class="system-card-name"
+                >{{ s.name }}</span
+              ><span class="system-card-count"
+                >{{ itemCount(s.id) }} 件物品</span
               >
             </button>
             <div v-if="!systems.length" class="empty">
@@ -123,7 +125,10 @@ function show(code) {
           :data-stat="code"
           @click="show(code)"
         >
-          {{ STATUS[code].name }} · {{ statusCount(Number(code)) }}
+          <ChevronRight class="overview-arrow" :size="20" /><span
+            :class="['pending-label', 'pending-' + code]"
+            >{{ STATUS[code].name }}</span
+          ><span class="pending-count">{{ statusCount(Number(code)) }}</span>
         </button>
       </div></template
     >
@@ -190,3 +195,138 @@ function show(code) {
     </section>
   </div>
 </template>
+<style>
+#woo #overviewBody {
+  container-type: inline-size;
+}
+#woo #overviewBody :is(.system-grid, .detail-grid, .stats) {
+  display: grid;
+  gap: 20px 16px;
+}
+#woo #overviewBody .stats .stat-card {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  padding: 18px;
+  min-height: 108px;
+}
+#woo #overviewBody .stat-value {
+  font-size: 34px;
+  line-height: 1.15;
+  color: var(--text);
+  font-weight: 400;
+  margin: 0;
+}
+#woo #overviewBody .stat-label {
+  font-size: 13px;
+  margin: 0;
+}
+#woo #overviewBody .panel-title:not(.result-header *) {
+  font-size: 20px;
+  font-weight: 500;
+}
+#woo #overviewBody :is(.systems-section .panel-header, .todo-title) {
+  margin: 38px 0 14px;
+}
+#woo #addSystemBtn {
+  font-size: 13px;
+  min-height: 34px;
+  padding: 6px 16px;
+}
+#woo #overviewBody :is(.system-grid, .detail-grid) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#woo #overviewBody :is(.system-card, .detail-grid .stat-card) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  min-height: 90px;
+  height: auto;
+  padding: 14px 16px;
+  gap: 10px;
+  text-align: left;
+}
+#woo #overviewBody .system-card-name {
+  font-size: 15px;
+  max-width: calc(100% - 22px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#woo #overviewBody .system-card-count {
+  font-size: 12px;
+  margin: 0;
+}
+.overview-arrow {
+  position: absolute;
+  right: 10px;
+  top: 13px;
+  color: #98a2b5;
+}
+#woo .stat-card .pending-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.pending-label::before {
+  content: "";
+  background: currentColor;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.pending-1 {
+  color: #098960;
+}
+.pending-2 {
+  color: #d9434c;
+}
+.pending-3 {
+  color: #098b9b;
+}
+.pending-count {
+  font-size: 25px;
+  line-height: 1.1;
+  font-weight: 400;
+}
+@container (max-width:680px) {
+  #woo #overviewBody :is(.stats, .system-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #woo #overviewBody :is(.stats, .system-grid, .detail-grid) {
+    gap: 10px;
+  }
+  #woo #overviewBody :is(.systems-section .panel-header, .todo-title) {
+    margin: 24px 0 10px;
+  }
+  #woo #overviewBody .stats .stat-card {
+    min-height: 88px;
+    padding: 12px;
+  }
+  #woo #overviewBody .stat-value {
+    font-size: 28px;
+  }
+  #woo #overviewBody :is(.system-card, .detail-grid .stat-card) {
+    min-height: 78px;
+    padding: 12px;
+  }
+  #woo #overviewBody .detail-grid .overview-arrow {
+    display: none;
+  }
+}
+@container (max-width:360px) {
+  #woo #overviewBody .detail-grid .stat-card {
+    padding: 10px 7px;
+  }
+  .pending-label {
+    font-size: 12px;
+    gap: 4px;
+  }
+}
+</style>

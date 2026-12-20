@@ -1,15 +1,26 @@
-<script setup>
+<script setup lang="ts">
 import PageHeader from "./PageHeader.vue";
 import BackupList from "./BackupList.vue";
-import { exportJSON, resetData } from "../../js/services/localData.js";
-import { db } from "../../js/core/database.js";
-import { DATA_VERSION } from "../../js/config.js";
-import { offlineStatus } from "../../js/pwa/install.js";
+import {
+  importJSON,
+  exportJSON,
+  resetData,
+} from "../app/services/localData.ts";
+import { db } from "../app/core/database.ts";
+import { DATA_VERSION } from "../app/config.ts";
+import { offlineStatus } from "../app/pwa/install.ts";
 function chooseFile() {
-  document.getElementById("importFile").click();
+  document.getElementById("importFile")?.click();
 }
 </script>
 <template>
+  <input
+    id="importFile"
+    type="file"
+    accept="application/json,.json"
+    hidden
+    @change="importJSON"
+  />
   <PageHeader title="本地数据" />
   <section class="panel">
     <div class="panel-header"><div class="panel-title">当前数据概况</div></div>

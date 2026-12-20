@@ -1,11 +1,11 @@
-<script setup>
-import { popup } from "../../js/components/menu.js";
-import { queueViewSave } from "../../js/router.js";
-import { SORT_OPTIONS } from "../../js/services/search.js";
-import { state } from "../../js/state.js";
+<script setup lang="ts">
+import { popup } from "../app/components/menu.ts";
+import { queueViewSave } from "../app/router.ts";
+import { SORT_OPTIONS } from "../app/services/search.ts";
+import { state } from "../app/state.ts";
 
 defineProps({ compact: Boolean });
-function choose(event) {
+function choose(event: MouseEvent) {
   const select = event.currentTarget;
   const [field, direction] = state.sort.split("-");
   popup(
@@ -35,7 +35,9 @@ function choose(event) {
         ? field + "-" + value
         : value + "-" + direction;
 
-      document.querySelector(".item-sort")?.focus({ preventScroll: true });
+      document
+        .querySelector<HTMLElement>(".item-sort")
+        ?.focus({ preventScroll: true });
       queueViewSave();
     },
   );

@@ -1,24 +1,24 @@
-<script setup>
+<script setup lang="ts">
 import { Plus, Ellipsis } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
-import { state } from "../../js/state.js";
-import { db } from "../../js/core/database.js";
-import { getSystem } from "../../js/core/query.js";
-import { STATUS } from "../../js/config.js";
-import { statusChoices } from "../../js/components/statusPicker.js";
-import { openItemModal } from "../../js/forms/itemForm.js";
-import { openCategoryManager } from "../../js/forms/categoryForm.js";
-import { deleteSystem, openSystemModal } from "../../js/forms/systemForm.js";
-import { queueViewSave } from "../../js/router.js";
+import { state } from "../app/state.ts";
+import { db } from "../app/core/database.ts";
+import { getSystem } from "../app/core/query.ts";
+import { STATUS } from "../app/config.ts";
+import { popup, statusChoices } from "../app/components/menu.ts";
+import { openItemModal } from "../app/forms/itemForm.ts";
+import { openCategoryManager } from "../app/forms/categoryForm.ts";
+import { deleteSystem, openSystemModal } from "../app/forms/systemForm.ts";
+import { queueViewSave } from "../app/router.ts";
 import PageHeader from "./PageHeader.vue";
 import Stats from "./Stats.vue";
 import SortButton from "./SortButton.vue";
 import Inventory from "./Inventory.vue";
 import Categories from "./Categories.vue";
 import Tag from "./Tag.vue";
-const system = getSystem(state.systemId);
-const sheet = ref(null),
-  filters = ref(null),
+const system = getSystem(state.systemId)!;
+const sheet = ref<HTMLDialogElement>(null!),
+  filters = ref<HTMLDialogElement>(null!),
   showTree = ref(false);
 const count = computed(() => state.statuses.length + state.tagIds.length);
 watch(
@@ -49,17 +49,17 @@ function reset(all = false) {
     state.categoryId = null;
   }
 }
-function selectStat(code) {
+function selectStat(code: string) {
   reset(true);
   if (STATUS[code]) state.statuses = [code];
 }
 function add() {
   openItemModal(system.id, state.categoryId);
 }
-function showFilters(event) {
+function showFilters(event: MouseEvent) {
   const dialog = filters.value;
   dialog.showModal();
-  const bounds = event.currentTarget.getBoundingClientRect();
+  const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
   if (innerWidth >= 768) {
     dialog.style.left =
       Math.max(8, Math.min(bounds.left, innerWidth - dialog.offsetWidth - 8)) +
@@ -74,6 +74,25 @@ function showFilters(event) {
     dialog.style.top = "";
   }
 }
+function settings(e: MouseEvent) {
+  popup(
+    e.currentTarget,
+    [
+      {
+        entries: [
+          ["category", "管理分类"],
+          ["edit", "编辑系统"],
+          ["delete", "删除系统"],
+        ],
+      },
+    ],
+    (action) => {
+      if (action === "category") manage();
+      else if (action === "edit") openSystemModal(system.id);
+      else if (action === "delete") void deleteSystem(system.id);
+    },
+  );
+}
 function manage() {
   sheet.value.close();
   openCategoryManager(system.id);
@@ -82,28 +101,17 @@ function manage() {
 <template>
   <template v-if="system">
     <PageHeader :title="system.name">
-      <details class="system-actions-menu">
-        <summary class="icon-btn" aria-label="系统设置" title="系统设置">
-          <Ellipsis :size="20" />
-        </summary>
-        <div class="system-actions-popover">
-          <button class="system-menu-action" @click="manage">管理分类</button>
-          <button
-            class="system-menu-action"
-            id="editCurrentSystemBtn"
-            @click="openSystemModal(system.id)"
-          >
-            编辑系统
-          </button>
-          <button
-            class="system-menu-action danger"
-            id="deleteCurrentSystemBtn"
-            @click="deleteSystem(system.id)"
-          >
-            删除系统
-          </button>
-        </div>
-      </details>
+      <button
+        type="button"
+        id="systemSettings"
+        class="icon-btn"
+        title="系统设置"
+        aria-label="系统设置"
+        aria-haspopup="menu"
+        @click="settings"
+      >
+        <Ellipsis :size="20" />
+      </button>
       <button
         class="btn primary"
         id="addItemBtn"
@@ -194,7 +202,7 @@ function manage() {
                     :checked="!state.statuses.length"
                     @change="
                       state.statuses = [];
-                      $event.target.checked = true;
+                      ($event.target as HTMLInputElement).checked = true;
                     "
                   /><span class="status status-0">全部</span></label
                 >

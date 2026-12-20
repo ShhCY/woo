@@ -1,45 +1,49 @@
-<script setup>
-import { STORAGE_KEY } from "../../js/config.js";
-import { db, replaceDB, loadWarning } from "../../js/core/database.js";
-import { backups, snapshot, forgetBackup } from "../../js/core/backups.js";
-import { difference } from "../../js/core/lifecycle.js";
-import { validateImportedDB } from "../../js/core/validation.js";
-import { ask, reportError } from "../../js/components/feedback.js";
-import { showToast } from "../../js/components/toast.js";
+<script setup lang="ts">
+import { STORAGE_KEY } from "../app/config.ts";
+import { db, replaceDB, loadWarning } from "../app/core/database.ts";
+import { backups, snapshot, forgetBackup } from "../app/core/backups.ts";
+import { difference } from "../app/core/lifecycle.ts";
+import { validateImportedDB } from "../app/core/validation.ts";
+import { showToast, ask, reportError } from "../app/components/feedback.ts";
 
-import { render } from "../../js/view.js";
+import { render } from "../app/view.ts";
 
 import { shallowRef, onMounted } from "vue";
-const entries = shallowRef([]);
+const entries = shallowRef<Backup[]>([]);
 const message = shallowRef("正在读取备份…");
 async function draw() {
   entries.value = await backups();
   message.value = "暂无备份";
 }
 onMounted(() =>
-  draw().catch((err) => (message.value = "备份库暂不可用：" + err.message)),
+  draw().catch(
+    (err) =>
+      (message.value =
+        "备份库暂不可用：" +
+        (err instanceof Error ? err.message : String(err))),
+  ),
 );
-function count(b) {
+function count(b: Backup) {
   try {
     return JSON.parse(b.raw).items.length + " 条记录";
   } catch {
     return "原始文件";
   }
 }
-const size = (b) => Math.ceil(new Blob([b.raw]).size / 1024);
+const size = (b: Backup) => Math.ceil(new Blob([b.raw]).size / 1024);
 async function manual() {
   try {
     snapshot(
-      loadWarning ? localStorage.getItem(STORAGE_KEY) : db,
+      loadWarning ? localStorage.getItem(STORAGE_KEY)! : db,
       "手动备份",
       "manual",
     );
     await draw();
   } catch (err) {
-    reportError(err.message);
+    reportError(err instanceof Error ? err.message : String(err));
   }
 }
-async function action(b, op) {
+async function action(b: Backup, op: string) {
   try {
     if (op === "导出") {
       const a = document.createElement("a");
@@ -70,13 +74,13 @@ async function action(b, op) {
       }
     }
   } catch (err) {
-    reportError(err.message);
+    reportError(err instanceof Error ? err.message : String(err));
   }
 }
 async function audit() {
   try {
-    const next = loadWarning
-        ? JSON.parse(localStorage.getItem(STORAGE_KEY))
+    const next: Inventory = loadWarning
+        ? JSON.parse(localStorage.getItem(STORAGE_KEY)!)
         : structuredClone(db),
       seen = new Set();
     const before = next.itemTags.length;
@@ -94,7 +98,10 @@ async function audit() {
       render();
     }
   } catch (err) {
-    reportError("请核对原始数据或选择有效备份：" + err.message);
+    reportError(
+      "请核对原始数据或选择有效备份：" +
+        (err instanceof Error ? err.message : String(err)),
+    );
   }
 }
 </script>

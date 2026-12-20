@@ -1,17 +1,22 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from "vue";
-import { db } from "../../js/core/database.js";
-import { state } from "../../js/state.js";
-import { compareOrder } from "../../js/core/model.js";
-import { getCategory, getDescendantCategoryIds } from "../../js/core/query.js";
-import { current } from "../../js/core/lifecycle.js";
+import { db } from "../app/core/database.ts";
+import { state } from "../app/state.ts";
+import { compareOrder } from "../app/core/model.ts";
+import { getCategory, getDescendantCategoryIds } from "../app/core/query.ts";
+import { current } from "../app/core/lifecycle.ts";
 const emit = defineEmits(["close", "manage"]);
 const categories = db.categories
   .filter((c) => c.systemId === state.systemId)
   .sort(compareOrder);
 const visible = computed(() => {
-  const rows = [];
-  function visit(parent, depth) {
+  const rows: (Category & {
+    depth: number;
+    branch: boolean;
+    expanded: boolean;
+    count: number;
+  })[] = [];
+  function visit(parent: string | null, depth: number) {
     for (const c of categories.filter((c) => (c.parentId || null) === parent)) {
       const ids = new Set(getDescendantCategoryIds(c.id));
       const expanded = state.expandedCategories.has(c.id);
@@ -29,7 +34,7 @@ const visible = computed(() => {
   visit(null, 0);
   return rows;
 });
-function choose(id) {
+function choose(id: string | null) {
   state.categoryId = id;
   emit("close");
 }
