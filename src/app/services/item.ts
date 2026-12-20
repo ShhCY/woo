@@ -12,7 +12,9 @@ export function removeItems(draft: Inventory, ids: Set<string>) {
 }
 export function deleteItem(itemId: string) {
   updateDB((draft) => {
-    draft.items.find((i) => i.id === itemId)!.deletedAt = now();
+    const row = draft.items.find((i) => i.id === itemId);
+    if (!row) throw Error("物品不存在");
+    row.deletedAt = row.updatedAt = now();
   }, "移入回收站前");
 }
 export function findDuplicates(

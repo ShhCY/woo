@@ -52,11 +52,13 @@ export function getApplicableAttributes(
   systemId: string | null,
   categoryId: string | null,
 ) {
-  const categoryIds = categoryId ? getDescendantCategoryIds(categoryId) : [];
+  const categoryIds = new Set<string>();
+  for (let c = getCategory(categoryId); c; c = getCategory(c.parentId))
+    categoryIds.add(c.id);
   return db.attributeDefinitions
     .filter((a) => {
       if (a.systemId && a.systemId !== systemId) return false;
-      if (a.categoryId && !categoryIds.includes(a.categoryId)) return false;
+      if (a.categoryId && !categoryIds.has(a.categoryId)) return false;
       return true;
     })
     .sort(compareOrder);

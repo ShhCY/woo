@@ -2,7 +2,6 @@ import { routes } from "../routes.ts";
 import { useShell } from "../shell.ts";
 
 import { loadWarning } from "./core/database.ts";
-import { reportError } from "./components/feedback.ts";
 
 import { nextTick } from "vue";
 import { showPage } from "../page.ts";
@@ -97,7 +96,7 @@ routes.afterEach((route, _from, failure) => {
 drawApp();
 nextTick(() => document.querySelector(".main")!.scrollTo(0, initialScroll));
 registerOffline();
-if (loadWarning) reportError(loadWarning);
+if (loadWarning) navigate("settings");
 
 const desktop = matchMedia("(min-width:1024px)");
 desktop.addEventListener("change", () => {

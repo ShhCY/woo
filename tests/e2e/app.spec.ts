@@ -1,4 +1,11 @@
 import { test, expect } from "@playwright/test";
+import { DEFAULT_DB } from "../sample";
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript((data) => {
+    if (!localStorage.getItem("woo_inventory_storage_v1"))
+      localStorage.setItem("woo_inventory_storage_v1", JSON.stringify(data));
+  }, DEFAULT_DB);
+});
 test("导航、库存和离线启动", async ({ page, context }) => {
   page.on("pageerror", (e) => {
     throw e;

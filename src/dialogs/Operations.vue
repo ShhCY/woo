@@ -64,6 +64,21 @@ async function submit() {
   }
   if (p.kind === "archive") {
     const { archiveReason, archiveNote, archivedAt } = f;
+    if (
+      !editing &&
+      state.selection &&
+      !(await ask(
+        "确定归档 " +
+          items.length +
+          " 条记录，共 " +
+          (items.length === 1
+            ? f.quantity
+            : items.reduce((sum, i) => sum + i.quantity, 0)) +
+          " 件物品？可在归档中恢复。",
+        "确认归档",
+      ))
+    )
+      return;
     archive(
       items.map((i) => i.id),
       { archiveReason, archiveNote, archivedAt },

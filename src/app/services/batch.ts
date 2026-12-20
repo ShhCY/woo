@@ -13,7 +13,9 @@ export function applyBatch(
   if (op === "delete") {
     next.items
       .filter((item) => ids.has(item.id))
-      .forEach((item) => (item.deletedAt = new Date().toISOString()));
+      .forEach((item) => {
+        item.deletedAt = item.updatedAt = new Date().toISOString();
+      });
     changed = ids.size;
   } else {
     if (op === "categoryId") {
@@ -74,10 +76,6 @@ export function applyBatch(
       changed++;
     }
   }
-  try {
-    replaceDB(next, op === "delete" ? "批量移入回收站前" : undefined);
-  } catch {
-    throw new Error("本地保存失败，请检查存储空间。");
-  }
+  replaceDB(next, op === "delete" ? "批量移入回收站前" : undefined);
   return changed;
 }

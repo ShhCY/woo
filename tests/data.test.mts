@@ -1,7 +1,8 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { STORAGE_KEY, DATA_VERSION } from "../src/app/config.ts";
-import { DEFAULT_DB, deepClone } from "../src/app/core/model.ts";
+import { DEFAULT_DB } from "./sample.ts";
+import { deepClone } from "../src/app/core/model.ts";
 import { validateImportedDB } from "../src/app/core/validation.ts";
 
 // 只使用内存和测试数据，不读取用户浏览器或真实 Supabase 项目。
@@ -216,4 +217,29 @@ test("归档信息修改、属性不匹配和分类失效恢复", async () => {
   });
   assert.equal(getItem(id)!.categoryId, item.categoryId);
   assert.equal(getItem(id)!.status, 0);
+});
+test("属性只向后代继承，必填校验覆盖批量移动", async () => {
+  const { getApplicableAttributes } = await import("../src/app/core/query.ts");
+  database.updateDB((d) => {
+    for (const id of ["cat-furniture", "cat-sofa"])
+      d.attributeDefinitions.push({
+        ...d.attributeDefinitions[0],
+        id,
+        systemId: "sys-home",
+        categoryId: id,
+        required: true,
+      });
+  });
+  const ids = (id: string) =>
+    getApplicableAttributes("sys-home", id)
+      .filter((a) => a.categoryId)
+      .map((a) => a.id);
+  assert.deepEqual(ids("cat-furniture"), ["cat-furniture"]);
+  assert.deepEqual(ids("cat-sofa"), ["cat-furniture", "cat-sofa"]);
+  assert.throws(
+    () => applyBatch([getItem("item-3")!], "categoryId", "cat-sofa"),
+    /必填/,
+  );
+  applyBatch([getItem("item-3")!], "delete", []);
+  assert.equal(getItem("item-3")!.updatedAt, getItem("item-3")!.deletedAt);
 });

@@ -1,5 +1,6 @@
 import { showToast, ask, reportError } from "../components/feedback.ts";
 
+import { difference } from "../core/lifecycle.ts";
 import { STORAGE_KEY } from "../config.ts";
 import { db, loadWarning, replaceDB } from "../core/database.ts";
 import { DEFAULT_DB, deepClone } from "../core/model.ts";
@@ -37,10 +38,18 @@ export function importJSON(event: Event) {
       if (!validateImportedDB(imported)) throw Error("无效库存");
       if (
         !(await ask(
-          "导入将覆盖当前浏览器中的全部数据，建议先导出备份。确定继续吗？",
+          (loadWarning ? "原库存损坏，无法比较。" : difference(db, imported)) +
+            "\n" +
+            "导入将覆盖当前浏览器中的全部数据，建议先导出备份。确定继续吗？",
           "导入并覆盖",
           true,
         ))
+      )
+        return;
+      if (
+        !imported.items.length &&
+        db.items.length &&
+        !(await ask("导入文件没有物品，将清空本机物品。", "仍然覆盖", true))
       )
         return;
       replaceDB(imported, "导入覆盖前");

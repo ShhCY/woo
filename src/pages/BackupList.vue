@@ -68,6 +68,12 @@ async function action(b: Backup, op: string) {
           true,
         )
       ) {
+        if (
+          !next.items.length &&
+          db.items.length &&
+          !(await ask("备份中没有物品，将清空本机物品。", "仍然恢复", true))
+        )
+          return;
         replaceDB(next, "恢复备份前");
         render();
         showToast("备份已恢复");

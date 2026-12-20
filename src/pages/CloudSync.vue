@@ -156,6 +156,12 @@ async function downloadSupabaseData() {
       return setSupabaseStatus("已取消下载。", "warning");
     if (targetOf(config) !== targetOf(getSupabaseConfig()))
       throw Error("同步目标已变化");
+    if (
+      !remote.data.items.length &&
+      db.items.length &&
+      !(await ask("云端物品为空，将清空本机物品。", "仍然覆盖", true))
+    )
+      return setSupabaseStatus("已取消下载。");
     replaceDB(deepClone(remote.data), "下载覆盖前");
     saveSupabaseSyncMeta({
       updatedAt: remote.updatedAt,
@@ -196,6 +202,13 @@ async function uploadSupabaseData() {
         "上传本机数据",
         remote.exists,
       ))
+    )
+      return setSupabaseStatus("已取消上传。");
+    if (
+      remote.exists &&
+      remote.data.items.length &&
+      !db.items.length &&
+      !(await ask("本机物品为空，将清空云端物品。", "仍然覆盖", true))
     )
       return setSupabaseStatus("已取消上传。");
     if (remote.exists)
