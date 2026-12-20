@@ -10,7 +10,7 @@
 }
 #woo .app {
   --bar-height: 56px;
-  height: 100dvh;
+  height: calc(100dvh - var(--shell-inset, 0px));
   min-height: 0;
   background: var(--bg);
 }
@@ -291,7 +291,8 @@
   padding: 0;
   border-radius: 8px;
 }
-#woo .page-header #systemSettings {
+#woo .page-header .more-trigger {
+  color: #525d6c;
   background: transparent;
 }
 #woo .page-header #systemSettings:is(:hover, :focus-visible) {
@@ -500,14 +501,15 @@
   min-height: 96px;
   padding: 16px;
 }
-#woo .stats .stat-value {
+#woo .stat-card .stat-value {
   font-size: 24px;
   line-height: 1.2;
   font-weight: 700;
   margin: 0;
 }
-#woo .stats .stat-label {
+#woo .stat-card .stat-label {
   font-size: 13px;
+  font-weight: 400;
   margin: 0;
 }
 #woo #addSystemBtn:hover,

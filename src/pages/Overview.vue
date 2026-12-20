@@ -124,9 +124,9 @@ function show(code: string) {
           @click="openModal({ kind: 'pending', code, view: () => show(code) })"
         >
           <ChevronRight class="overview-arrow" :size="20" /><span
-            :class="['pending-label', 'pending-' + code]"
+            :class="['stat-label pending-label', 'pending-' + code]"
             >{{ STATUS[code].name }}</span
-          ><span class="pending-count">{{ statusCount(Number(code)) }}</span>
+          ><span class="stat-value">{{ statusCount(Number(code)) }}</span>
         </button>
       </div></template
     >
@@ -250,8 +250,6 @@ function show(code: string) {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 14px;
-  font-weight: 400;
 }
 .pending-label::before {
   content: "";
@@ -261,18 +259,13 @@ function show(code: string) {
   border-radius: 50%;
 }
 .pending-1 {
-  color: #098960;
+  color: var(--green);
 }
 .pending-2 {
-  color: #d9434c;
+  color: var(--red);
 }
 .pending-3 {
-  color: #098b9b;
-}
-.pending-count {
-  font-size: 25px;
-  line-height: 1.1;
-  font-weight: 400;
+  color: var(--cyan);
 }
 @container (max-width:680px) {
   #woo #overviewBody :is(.stats, .system-grid) {
@@ -297,7 +290,6 @@ function show(code: string) {
     padding: 10px 7px;
   }
   .pending-label {
-    font-size: 12px;
     gap: 4px;
   }
 }

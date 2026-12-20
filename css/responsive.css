@@ -282,12 +282,13 @@
 }
 @media (display-mode: standalone), (max-width: 1023px) {
   html {
-    background: #fff;
+    background: var(--bg);
   }
   body {
     padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
       env(safe-area-inset-left, 0px);
-    background: #fff;
+    background: var(--bg);
+    --shell-inset: calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
   }
   .app {
     background: var(--bg);

@@ -8,6 +8,7 @@ import {
 } from "reka-ui";
 import { Ellipsis } from "lucide-vue-next";
 defineProps<{
+  triggerId?: string;
   label: string;
   actions: {
     label: string;
@@ -22,6 +23,8 @@ defineProps<{
     ><DropdownMenuTrigger
       type="button"
       class="icon-btn more-trigger"
+      :id="triggerId"
+      :title="label"
       :aria-label="label"
       ><Ellipsis :size="20"
     /></DropdownMenuTrigger>

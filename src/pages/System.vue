@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import CreateButton from "./CreateButton.vue";
 import { useSwipe } from "@vueuse/core";
-import { Ellipsis } from "lucide-vue-next";
+import MoreMenu from "./MoreMenu.vue";
 import { computed, ref, watch } from "vue";
 import { state } from "../app/state.ts";
 import { db } from "../app/core/database.ts";
 import { getSystem } from "../app/core/query.ts";
 import { STATUS } from "../app/config.ts";
-import { popup, statusChoices } from "../app/components/menu.ts";
+import { statusChoices } from "../app/components/menu.ts";
 import { openItemModal } from "../app/forms/itemForm.ts";
 import { openCategoryManager } from "../app/forms/categoryForm.ts";
 import { deleteSystem, openSystemModal } from "../app/forms/systemForm.ts";
@@ -83,44 +83,21 @@ function showFilters(event: MouseEvent) {
     dialog.style.top = "";
   }
 }
-function settings(e: MouseEvent) {
-  popup(
-    e.currentTarget,
-    [
-      {
-        entries: [
-          ["category", "管理分类"],
-          ["edit", "编辑系统"],
-          ["delete", "删除系统"],
-        ],
-      },
-    ],
-    (action) => {
-      if (action === "category") manage();
-      else if (action === "edit") openSystemModal(system.value!.id);
-      else if (action === "delete") void deleteSystem(system.value!.id);
-    },
-  );
-}
-function manage() {
-  sheet.value.close();
-  openCategoryManager(system.value!.id);
+function settings(id: string) {
+  return [
+    { label: "管理分类", run: () => openCategoryManager(id) },
+    { label: "编辑系统", run: () => openSystemModal(id) },
+    { label: "删除系统", danger: true, run: () => deleteSystem(id) },
+  ];
 }
 </script>
 <template>
   <template v-if="system">
     <PageHeader :title="system.name">
-      <button
-        type="button"
-        id="systemSettings"
-        class="icon-btn"
-        title="系统设置"
-        aria-label="系统设置"
-        aria-haspopup="menu"
-        @click="settings"
-      >
-        <Ellipsis :size="20" />
-      </button>
+      <MoreMenu
+        trigger-id="systemSettings"
+        label="系统设置"
+        :actions="settings(system.id)" />
       <CreateButton id="addItemBtn" label="新增物品" @click="add"
     /></PageHeader>
     <Stats :system-id="system.id" @choose="selectStat" />

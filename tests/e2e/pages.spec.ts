@@ -306,3 +306,48 @@ test("离线注册失败仍可读取库存", async ({ page }) => {
   await expect(page.locator("#storageOffline")).toContainText("注册失败");
   await expect(page.locator("#settingsExportBtn")).toBeEnabled();
 });
+test("页头与侧栏只显示一个导航入口，待办复用统计字体", async ({ page }) => {
+  await page.goto("./");
+  for (const width of [1440, 1024, 1023, 820, 390, 320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(page.locator("#mobileMenuBtn")).toHaveCount(
+      width < 1024 ? 1 : 0,
+    );
+    await expect(
+      page.locator(".fold:visible,#mobileMenuBtn:visible"),
+    ).toHaveCount(1);
+    for (const field of ["stat-label", "stat-value"]) {
+      const fonts = await page
+        .locator(".stat-card ." + field)
+        .evaluateAll((nodes) =>
+          nodes.map((el) => {
+            const s = getComputedStyle(el);
+            return [s.fontFamily, s.fontSize, s.fontWeight].join("/");
+          }),
+        );
+      expect(fonts).toHaveLength(7);
+      expect(new Set(fonts).size).toBe(1);
+    }
+  }
+});
+test("小屏阻止删除时分行展示关联数，保留原库存", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 600 });
+  await page.goto("./#/systems/sys-home");
+  await page.locator("#systemSettings").click();
+  await page.getByRole("menuitem", { name: "删除系统" }).click();
+  const d = page.getByRole("dialog", { name: "暂时无法删除系统" });
+  await expect(d).toBeVisible();
+  await expect(d.locator("dt")).toHaveText(["物品记录", "分类"]);
+  await expect(d.locator("dd")).toHaveText(["1", "3"]);
+  expect(
+    await d.evaluate(
+      (el) =>
+        el.scrollWidth <= el.clientWidth &&
+        el.getBoundingClientRect().right <= innerWidth,
+    ),
+  ).toBeTruthy();
+  await d.getByRole("button", { name: "知道了" }).click();
+  await expect(d).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator(".page-title")).toHaveText("家具家电");
+});

@@ -77,9 +77,25 @@ onErrorCaptured((e) => {
       aria-describedby="confirmMessage"
       @close="answer"
     >
-      <div class="modal-title" id="confirmTitle">{{ question.action }}</div>
+      <div class="modal-title" id="confirmTitle">
+        {{ question.info?.title ?? question.action }}
+      </div>
       <p id="confirmMessage">{{ question.message }}</p>
-      <form method="dialog">
+      <template v-if="question.info"
+        ><dl class="reference-counts">
+          <div v-for="[label, count] in question.info.rows" :key="label">
+            <dt>{{ label }}</dt>
+            <dd>{{ count }}</dd>
+          </div>
+        </dl>
+        <p class="muted reference-hint">{{ question.info.hint }}</p></template
+      >
+      <form v-if="question.info" method="dialog">
+        <button class="btn primary" autofocus value="ok">
+          {{ question.action }}
+        </button>
+      </form>
+      <form v-else method="dialog">
         <button class="btn" autofocus value="cancel">取消</button
         ><button
           class="btn"
@@ -100,3 +116,33 @@ onErrorCaptured((e) => {
     </div>
   </Teleport>
 </template>
+<style scoped>
+.reference-counts {
+  margin: 16px 0;
+  padding: 4px 14px;
+  background: var(--bg);
+  border-radius: var(--radius);
+}
+.reference-counts div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  gap: 12px;
+}
+.reference-counts dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.reference-hint {
+  font-size: 13px;
+  color: #525d6c;
+}
+@media (max-width: 480px) {
+  .reference-hint + form .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+</style>

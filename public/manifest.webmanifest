@@ -2,7 +2,7 @@
   "id":"/woo/", "name":"东西", "short_name":"东西", "lang":"zh-CN",
   "description":"管理个人物品、分类、标签与自定义属性。",
   "start_url":"/woo/", "scope":"/woo/", "display":"standalone",
-  "background_color":"#ffffff", "theme_color":"#ffffff",
+  "background_color":"#f7f8fa", "theme_color":"#f7f8fa",
   "icons":[
     {"src":"./assets/icons/icon-192.png","sizes":"192x192","type":"image/png"},
     {"src":"./assets/icons/icon-512.png","sizes":"512x512","type":"image/png"}
