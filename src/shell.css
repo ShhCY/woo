@@ -1,8 +1,9 @@
 @import "tailwindcss/utilities" source(none);
 #woo .app {
+  --bar-height: 56px;
   height: 100dvh;
   min-height: 0;
-  background: white;
+  background: var(--bg);
 }
 #woo .main {
   overflow: auto;
@@ -12,8 +13,10 @@
   position: sticky;
   top: 0;
   z-index: 25;
-  background: white;
-  min-height: 56px;
+  background: var(--bg);
+  height: var(--bar-height);
+  flex-flow: row nowrap;
+  gap: 8px;
   align-items: center;
   margin: 0 0 16px;
   padding: 8px 0;
@@ -69,8 +72,8 @@
     align-items: center;
     gap: 12px;
   }
-  #woo .page-header {
-    min-height: 52px;
+  #woo .app {
+    --bar-height: 52px;
   }
 }
 @media (max-width: 650px) {
@@ -92,7 +95,7 @@
   display: flex;
   flex-wrap: wrap;
   position: sticky;
-  top: 56px;
+  top: var(--bar-height);
   z-index: 10;
 }
 #woo .item-cards {
@@ -109,10 +112,7 @@
     min-width: 0;
     padding: 8px;
   }
-  #woo .item-card-top {
-    flex-wrap: wrap;
-    gap: 4px;
-  }
+
   #woo .batch-bar {
     position: fixed;
     inset: auto 0 0;
@@ -130,33 +130,6 @@
   }
   #woo #applyBatch {
     display: inline-flex;
-  }
-  #woo .item-table,
-  #woo .item-table tbody {
-    display: block;
-    min-width: 0;
-    width: 100%;
-  }
-  #woo .item-table thead {
-    display: none;
-  }
-  #woo .item-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding: 10px;
-    border-bottom: 1px solid #e8ebef;
-  }
-  #woo .item-row td {
-    display: block;
-    width: auto;
-    min-width: 0;
-    padding: 5px;
-    border: 0;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  #woo .item-row td:nth-child(n + 5) {
-    grid-column: 1/-1;
   }
 }
 @media (max-width: 350px) {
@@ -191,15 +164,17 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-#woo .workspace > .panel {
+#woo .inventory-section {
   overflow: visible;
   min-width: 0;
 }
 #woo .inventory-tools {
   position: sticky;
-  top: 56px;
+  top: var(--bar-height);
   z-index: 8;
-  background: white;
+  background: var(--bg);
+  padding: 8px 0 10px;
+  border-bottom: 1px solid var(--line);
 }
 #woo #openTree {
   display: none;
@@ -236,9 +211,9 @@
     border-radius: 14px 14px 0 0;
   }
   #woo .inventory-tools {
-    top: 52px;
+    top: var(--bar-height);
     display: grid;
-    grid-template-columns: auto auto auto minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(88px, 1.55fr);
     gap: 6px;
   }
   #woo .inventory-search,
@@ -259,34 +234,7 @@
   align-items: center;
   overflow: hidden;
 }
-#woo .item-card {
-  height: auto;
-  min-height: 116px;
-  gap: 8px;
-}
-#woo .item-card-top {
-  gap: 6px;
-  flex-wrap: wrap;
-}
-#woo .item-card-top .emoji-avatar {
-  margin-right: auto;
-}
-#woo .item-more {
-  font-size: 19px;
-}
-@media (hover: hover) and (pointer: fine) {
-  #woo :is(.item-row, .item-card):not(:hover, :focus-within) .item-more {
-    opacity: 0;
-  }
-}
 @media (max-width: 767px) {
-  #woo .item-row td:last-child {
-    grid-area: 3/2;
-    justify-self: end;
-  }
-  #woo .item-row td:nth-child(5) {
-    grid-column: 1;
-  }
   .modal-backdrop .modal:has(.form-grid),
   .item-detail-overlay .item-detail-modal {
     width: 100%;
@@ -299,5 +247,240 @@
   .modal-backdrop:has(.form-grid),
   .item-detail-overlay:has(.item-detail-modal) {
     padding: 0;
+  }
+}
+#woo .page-heading {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  gap: 6px;
+}
+#woo .page-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#woo .mobile-menu-btn {
+  margin: 0 0 0 -8px;
+  flex: none;
+}
+#woo .page-header > .actions {
+  width: auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+}
+#woo .page-header :is(summary, #addItemBtn, #homeAddBtn) {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 8px;
+}
+#woo .page-header summary {
+  background: transparent;
+}
+#woo .page-header summary:is(:hover, :focus-visible) {
+  background: var(--line);
+}
+#woo .global-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#woo #globalSearch {
+  flex: 1;
+  min-width: 0;
+  padding-right: 12px;
+}
+#woo .global-search label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 14px;
+}
+#woo #searchArchives {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+}
+#woo .global-search kbd {
+  position: static;
+  transform: none;
+}
+#woo
+  :is(.systems-section, .definitions-section)
+  :is(.panel-header, .panel-body) {
+  padding: 0;
+  border: none;
+}
+#woo .systems-section .panel-header {
+  margin: 22px 0 12px;
+}
+#woo .todo-title {
+  margin: 24px 0 12px;
+}
+#woo .definitions-section .panel-header {
+  margin: 0 0 10px;
+}
+#woo .records-section .management-row {
+  flex-wrap: wrap;
+}
+#woo .records-section .actions {
+  align-items: center;
+}
+#woo .inventory-results {
+  padding: 10px 0;
+  border: none;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+#woo .inventory-results button {
+  flex: none;
+}
+#woo .inventory-tools :is(button, input, .view-toggle) {
+  height: 40px;
+  min-height: 40px;
+}
+#woo .inventory-tools .view-toggle {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+#woo .inventory-tools .view-toggle button {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  padding-inline: 6px;
+}
+#woo .inventory-tools .item-sort {
+  gap: 3px;
+  white-space: nowrap;
+}
+#woo .sort-short {
+  display: none;
+}
+#woo .inventory-section:has(.batch-bar) .inventory-tools {
+  display: none;
+}
+#woo .item-table-scroll {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow-x: auto;
+  max-width: 100%;
+}
+#woo .item-table td {
+  white-space: nowrap;
+}
+#woo .item-table .item-name {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#woo .item-cards {
+  padding: 0;
+}
+#woo .item-card {
+  min-width: 0;
+  gap: 8px;
+  grid-template-rows: auto auto auto 1fr;
+  border: 1px solid #dfe3eb;
+  border-radius: 12px;
+  overflow: hidden;
+  background-clip: padding-box;
+  padding: 12px 12px 4px;
+}
+#woo .item-card:hover {
+  background-color: var(--hover);
+}
+#woo .item-card:has(:checked) {
+  background-color: var(--selected);
+  border-color: var(--primary);
+}
+#woo .item-card-name {
+  color: var(--text);
+}
+#woo .item-card-top {
+  flex-wrap: nowrap;
+  min-width: 0;
+  gap: 4px;
+}
+#woo .item-card-top .item-avatar {
+  width: 32px;
+  height: 32px;
+}
+#woo .card-footer {
+  align-self: end;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 36px;
+  margin-inline: -6px;
+}
+#woo .card-tags {
+  min-width: 0;
+  flex: 1;
+}
+#woo :is(.card-select, .item-more) {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 34px;
+  width: 30px;
+  cursor: pointer;
+}
+#woo .card-select input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+  margin: 0;
+  cursor: pointer;
+}
+@media (max-width: 767px) {
+  #woo .inventory-tools .sort-label {
+    display: none;
+  }
+  #woo .sort-short {
+    display: inline;
+  }
+  #woo .inventory-tools .btn {
+    padding-inline: 3px;
+    font-size: 13px;
+  }
+  #woo .inventory-tools .view-toggle button {
+    padding-inline: 2px;
+    font-size: 13px;
+  }
+  #woo .item-table {
+    width: max-content;
+    min-width: 100%;
+  }
+  #woo .item-table td {
+    width: auto;
+  }
+  #woo .item-card {
+    padding: 10px 10px 2px;
+  }
+  #woo .page-title {
+    font-size: 18px;
+  }
+}
+@media (max-width: 767px) {
+  #woo .record-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #woo .record-filters .field {
+    min-width: 0;
+    width: 100%;
+    height: 40px;
   }
 }

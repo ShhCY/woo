@@ -52,6 +52,8 @@ function choose(event) {
     :aria-label="'物品排序，' + SORT_OPTIONS.get(state.sort)"
     @click="choose"
   >
-    {{ compact ? "排序" : SORT_OPTIONS.get(state.sort) }} ▾
+    <span class="sort-label">{{
+      compact ? "排序" : SORT_OPTIONS.get(state.sort)
+    }}</span><span v-if="!compact" class="sort-short">排序</span> ▾
   </button>
 </template>

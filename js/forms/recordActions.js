@@ -22,7 +22,11 @@ export function archiveDialog(items, editing = false, onSaved) {
   const item = items[0],
     single = items.length === 1;
   openModal(
-    editing ? "编辑归档" : "归档 " + items.length + " 条物品",
+    editing
+      ? "编辑归档"
+      : state.selection
+        ? "归档物品 · 已选 " + items.length + " 项"
+        : "归档物品",
     `
     <div class="form-grid"><label>原因<select class="form-control" id="archiveReason">${options(reasons)}</select></label>
     <label>归档日期<input class="form-control" id="archiveDate" type="date"></label>

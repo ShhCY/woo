@@ -130,14 +130,9 @@ test("部分归档保留数量、关联；回收站恢复原位置；确认后�
   assert.equal(getItemTags(i.id).length, 0);
 });
 
-test("V1 迁移保留库存及关联，拒绝分类环和非法数量", async () => {
-  const { migrate } = await import("../js/core/lifecycle.js");
-  const old = deepClone(DEFAULT_DB);
-  old.version = 1;
-  delete old.items[0].archivedAt;
-  const next = migrate(old);
-  assert.equal(next.items[0].archivedAt, null);
-  assert.equal(old.version, 1);
+test("仅接受 V2，拒绝分类环和非法数量", () => {
+  const next = deepClone(DEFAULT_DB);
+  assert.throws(()=>validateImportedDB({...next,version:1}),/V2/);
   assert.equal(validateImportedDB(next), true);
   next.categories[0].parentId = next.categories[0].id;
   assert.throws(() => validateImportedDB(next), /分类层级/);

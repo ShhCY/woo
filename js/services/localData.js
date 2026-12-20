@@ -1,4 +1,3 @@
-import { migrate } from "../core/lifecycle.js";
 import { ask, reportError } from "../components/feedback.js";
 import { showToast } from "../components/toast.js";
 import { STORAGE_KEY } from "../config.js";
@@ -34,7 +33,7 @@ export function importJSON(event) {
   const reader = new FileReader();
   reader.onload = async () => {
     try {
-      const imported = migrate(JSON.parse(reader.result));
+      const imported = JSON.parse(reader.result);
       validateImportedDB(imported);
       if (
         !(await ask(

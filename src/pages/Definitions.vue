@@ -49,7 +49,7 @@ function description(row) {
       新建{{ name }}
     </button></PageHeader
   >
-  <section class="panel">
+  <section class="definitions-section">
     <div class="panel-header">
       <div class="panel-title">
         {{ tags ? "全部标签" : "属性定义" }}（{{ rows.length }}）

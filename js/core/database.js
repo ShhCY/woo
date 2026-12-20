@@ -4,7 +4,6 @@ import { validateImportedDB } from "./validation.js";
 import { writeJSON } from "../utils/storage.js";
 
 import { snapshot } from "./backups.js";
-import { migrate } from "./lifecycle.js";
 export let loadWarning = "";
 let loadedRaw;
 function loadDB() {
@@ -17,14 +16,8 @@ function loadDB() {
       loadedRaw = JSON.stringify(initial);
       return initial;
     }
-    const parsed = JSON.parse(raw);
-    const next = migrate(parsed);
+    const next = JSON.parse(raw);
     validateImportedDB(next);
-    if (next !== parsed) {
-      snapshot(raw, "V1 升级原始数据", "migration");
-      writeJSON(STORAGE_KEY, next);
-      loadedRaw = JSON.stringify(next);
-    }
     return next;
   } catch (error) {
     console.error(error);
@@ -42,7 +35,7 @@ export function requireLatestLocal() {
 export function replaceDB(next, reason) {
   if (loadWarning && !["恢复备份前", "导入覆盖前", "下载覆盖前", "重置库存前"].includes(reason))
     throw Error("原库存读取失败，请在本地数据中导入或恢复有效备份。");
-  next = migrate(next);
+
   validateImportedDB(next);
   const previous = localStorage.getItem(STORAGE_KEY);
   requireLatestLocal();

@@ -1,4 +1,3 @@
-import { migrate } from "../core/lifecycle.js";
 import { validateImportedDB } from "../core/validation.js";
 import { now } from "../utils/date.js";
 import { SUPABASE_CONFIG_KEY, SUPABASE_SYNC_META_KEY } from "../config.js";
@@ -59,18 +58,6 @@ export async function inventoryRequest(config, method = "GET", version = null) {
 }
 
 export const setupSQL = `begin;
-do $$ begin
- if to_regclass('public.wuji_inventory_data') is not null then
-   if to_regclass('public.woo_inventory_data') is not null then
-     raise exception '新旧库存表同时存在，请先核对数据';
-   end if;
-   alter table public.wuji_inventory_data rename to woo_inventory_data;
-   drop trigger if exists wuji_stamp on public.woo_inventory_data;
-   drop policy if exists wuji_read on public.woo_inventory_data;
-   drop policy if exists wuji_insert on public.woo_inventory_data;
-   drop policy if exists wuji_update on public.woo_inventory_data;
- end if;
-end $$;
 create table if not exists public.woo_inventory_data (
   data_namespace text primary key default 'default' check (char_length(data_namespace) between 1 and 128),
   data jsonb not null,
@@ -100,7 +87,7 @@ export async function fetchSnapshot(config) {
   const data = await inventoryRequest(config);
   if (targetOf(config) !== targetOf(getSupabaseConfig())) throw new Error("同步目标已变更，请重试。");
   if (!data) return { exists: false, data: null, updatedAt: null };
-  validateImportedDB(migrate(data.data));
+  validateImportedDB(data.data);
   return { exists: true, data: data.data, updatedAt: data.updated_at };
 }
 

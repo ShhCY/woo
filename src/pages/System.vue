@@ -1,4 +1,5 @@
 <script setup>
+import { Plus, Ellipsis } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import { state } from "../../js/state.js";
 import { db } from "../../js/core/database.js";
@@ -82,7 +83,9 @@ function manage() {
   <template v-if="system">
     <PageHeader :title="system.name">
       <details class="system-actions-menu">
-        <summary class="btn">系统设置</summary>
+        <summary class="icon-btn" aria-label="系统设置" title="系统设置">
+          <Ellipsis :size="20" />
+        </summary>
         <div class="system-actions-popover">
           <button class="system-menu-action" @click="manage">管理分类</button>
           <button
@@ -101,7 +104,15 @@ function manage() {
           </button>
         </div>
       </details>
-      <button class="btn primary" id="addItemBtn" @click="add">新增物品</button>
+      <button
+        class="btn primary"
+        id="addItemBtn"
+        @click="add"
+        title="新增物品"
+        aria-label="新增物品"
+      >
+        <Plus :size="20" />
+      </button>
     </PageHeader>
     <Stats :system-id="system.id" @choose="selectStat" />
     <div class="workspace">
@@ -117,7 +128,7 @@ function manage() {
         <button class="btn" id="closeTree" @click="sheet.close()">关闭</button
         ><Categories v-if="showTree" @manage="manage" @close="sheet.close()" />
       </dialog>
-      <section class="panel">
+      <section class="inventory-section">
         <div class="inventory-tools">
           <div class="inventory-search">
             <input

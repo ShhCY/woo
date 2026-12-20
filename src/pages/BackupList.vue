@@ -2,7 +2,7 @@
 import { STORAGE_KEY } from "../../js/config.js";
 import { db, replaceDB, loadWarning } from "../../js/core/database.js";
 import { backups, snapshot, forgetBackup } from "../../js/core/backups.js";
-import { difference, migrate } from "../../js/core/lifecycle.js";
+import { difference } from "../../js/core/lifecycle.js";
 import { validateImportedDB } from "../../js/core/validation.js";
 import { ask, reportError } from "../../js/components/feedback.js";
 import { showToast } from "../../js/components/toast.js";
@@ -55,7 +55,7 @@ async function action(b, op) {
         await draw();
       }
     } else {
-      const next = migrate(JSON.parse(b.raw));
+      const next = JSON.parse(b.raw);
       validateImportedDB(next);
       if (
         await ask(
@@ -76,7 +76,7 @@ async function action(b, op) {
 async function audit() {
   try {
     const next = loadWarning
-        ? migrate(JSON.parse(localStorage.getItem(STORAGE_KEY)))
+        ? JSON.parse(localStorage.getItem(STORAGE_KEY))
         : structuredClone(db),
       seen = new Set();
     const before = next.itemTags.length;

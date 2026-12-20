@@ -47,9 +47,9 @@ function apply(action, empty = false) {
 </script>
 <template>
   <PageHeader :title="trash ? '回收站' : '物品归档'" />
-  <section class="panel">
-    <div class="panel-body">
-      <div class="actions">
+  <section class="records-section">
+    <div>
+      <div class="actions record-filters">
         <input
           class="field"
           type="search"

@@ -4,6 +4,6 @@
 
 - 新组件采用 Vue 3、严格 TypeScript 和共享样式。优先复用，按需迁移存量页面，不预建未使用模块。
 - 库存修改只通过 updateDB 或 replaceDB。保留数据模型版本、关联校验和原文备份。禁止使用真实库存、密钥或线上命名空间测试。
-- 旧键仅用于兼容迁移和测试。禁止清空站点数据或删除旧库存来处理冲突。
+- 只使用 Woo 存储键和 V2 模型。禁止清空站点数据或删除旧库存来处理冲突。
 - 使用 Node 24。依次运行 npm ci、npm run typecheck、npm run build、npm test、npx playwright test 和 git diff --check。浏览器测试需要 Chromium 与 WebKit。
 - 测试 /woo/ 子路径、离线启动、导航回退、触控与键盘操作。发布前同步应用版本、包版本与 CHANGELOG.md。不得发布未完成分支。

@@ -43,9 +43,7 @@
   .main {
     padding: 20px 14px;
   }
-  .page-header {
-    flex-direction: column;
-  }
+
   .stats {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -336,7 +334,7 @@
   }
 }
 @media (max-width: 767px) {
-  .global-search input {
+  .global-search input[type="search"] {
     padding-right: 10px;
     font-size: var(--font-base);
   }
@@ -440,9 +438,7 @@
   .stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .page-header {
-    flex-direction: column;
-  }
+
   .category-layout {
     grid-template-columns: 1fr;
   }
@@ -563,9 +559,7 @@
   .inventory-results {
     padding-block: 0;
   }
-  .inventory-results [data-remove-filter] {
-    display: none;
-  }
+
   #inventoryFilters {
     inset: auto 0 0 !important;
     width: 100%;

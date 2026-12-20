@@ -1,4 +1,5 @@
 <script setup>
+import { Plus } from "lucide-vue-next";
 import { computed, nextTick } from "vue";
 import { state } from "../../js/state.js";
 import { db } from "../../js/core/database.js";
@@ -60,16 +61,15 @@ function show(code) {
       aria-label="新增物品"
       @click="openItemModal()"
     >
-      ＋
-    </button></PageHeader
-  >
+      <Plus :size="20" /></button
+  ></PageHeader>
   <div v-if="search" class="global-search">
     <input
       type="search"
       id="globalSearch"
       class="field"
       aria-label="全局搜索"
-      placeholder="搜索物品、系统、分类、标签或属性值"
+      placeholder="搜索物品…"
       v-model="state.keyword"
       @input="queueViewSave"
     /><label
@@ -84,12 +84,12 @@ function show(code) {
   <div id="overviewBody">
     <Stats v-if="!search" @choose="show" />
     <template v-if="!key"
-      ><section class="panel">
+      ><section class="systems-section">
         <div class="panel-header">
           <div class="panel-title">系统</div>
           <button class="btn" id="addSystemBtn" @click="manageSystems">
-            管理系统 →</button
-          ><span class="muted">{{ systems.length }} 个系统</span>
+            管理系统 →
+          </button>
         </div>
         <div class="panel-body system-grid-wrap">
           <div class="system-grid">
@@ -114,6 +114,7 @@ function show(code) {
           </div>
         </div>
       </section>
+      <h2 class="panel-title todo-title">待办</h2>
       <div class="detail-grid">
         <button
           class="stat-card"

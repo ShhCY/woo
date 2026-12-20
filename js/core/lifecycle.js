@@ -7,10 +7,6 @@ export const lifecycleFields = {
   sourceItemId: null,
   deletedAt: null,
 };
-export function migrate(data) {
-  if (data?.version !== 1) return data;
-  return { ...data, version: 2, items: data.items.map((item) => ({ ...item, ...lifecycleFields })) };
-}
 export function difference(before, after) {
   const changes = [];
   for (const [key, label] of Object.entries({

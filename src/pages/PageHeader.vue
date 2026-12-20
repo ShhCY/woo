@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useShell } from "../shell";
 const shell = useShell();
-import { Menu } from "lucide-vue-next";
+import { PanelLeft } from "lucide-vue-next";
 defineProps<{ title: string }>();
 </script>
 <template>
@@ -17,7 +17,7 @@ defineProps<{ title: string }>();
         @click="shell.expand()"
         aria-label="打开侧边导航栏"
       >
-        <Menu />
+        <PanelLeft :size="19" />
       </button>
     </div>
     <div class="actions"><slot /></div>

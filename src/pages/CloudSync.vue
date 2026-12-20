@@ -1,7 +1,7 @@
 <script setup>
 import PageHeader from "./PageHeader.vue";
 import { formatDetailDate, now } from "../../js/utils/date.js";
-import { difference, migrate } from "../../js/core/lifecycle.js";
+import { difference } from "../../js/core/lifecycle.js";
 import { snapshot } from "../../js/core/backups.js";
 import { ask } from "../../js/components/feedback.js";
 
@@ -141,7 +141,7 @@ async function downloadSupabaseData() {
           "」（云端版本 " +
           formatDetailDate(remote.updatedAt) +
           "）将覆盖当前浏览器中的全部东西数据。差异如下：\n" +
-          difference(db, migrate(remote.data)) +
+          difference(db, remote.data) +
           (remote.data.items.length === 0 ? "\n警告：云端物品为空。" : "") +
           "\n确定继续吗？",
         "下载并覆盖",
@@ -151,7 +151,7 @@ async function downloadSupabaseData() {
       return setSupabaseStatus("已取消下载。", "warning");
     if (targetOf(config) !== targetOf(getSupabaseConfig()))
       throw Error("同步目标已变化");
-    replaceDB(migrate(deepClone(remote.data)), "下载覆盖前");
+    replaceDB(deepClone(remote.data), "下载覆盖前");
     saveSupabaseSyncMeta({
       updatedAt: remote.updatedAt,
       syncedAt: now(),
@@ -172,7 +172,7 @@ async function uploadSupabaseData() {
     const remote = await readSupabaseSnapshot(config);
     const meta = checkUpload(config, remote);
     const message = remote.exists
-      ? difference(migrate(remote.data), db)
+      ? difference(remote.data, db)
       : "首次上传，共 " + db.items.length + " 条物品记录";
     if (
       !(await ask(

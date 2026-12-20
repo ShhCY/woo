@@ -91,3 +91,86 @@ test("关于弹层关闭后可通过快捷键搜索", async ({ page }) => {
   await page.locator("#globalSearch").fill("MacBook");
   await expect(page.locator(".recent-row")).toHaveCount(1);
 });
+test("手机列表独立横滚，卡片选择后按批量归档", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto("./#/systems/sys-digital");
+  const scroll = page.locator(".item-table-scroll");
+  await expect(scroll.locator(".item-row").first().locator("td")).toHaveCount(
+    7,
+  );
+  expect(
+    await scroll.evaluate((el) => {
+      el.scrollLeft = 160;
+      return el.scrollLeft;
+    }),
+  ).toBeGreaterThan(0);
+  expect(
+    await page
+      .locator(".main")
+      .evaluate((el) => el.scrollWidth - el.clientWidth),
+  ).toBeLessThanOrEqual(1);
+  await page.locator('[data-view="card"]').click();
+  await page.locator(".card-select input").first().click();
+  await page.locator('[data-batch="archive"]').click();
+  await expect(
+    page.getByText("归档物品 · 已选 1 项", { exact: true }),
+  ).toBeVisible();
+});
+test("仅使用 Woo 库存与云表", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("wuji_inventory_storage_v1", "untouched"),
+  );
+  await page.goto("./#/sync");
+  await expect(page.locator("#sqlText")).toContainText("woo_inventory_data");
+  await expect(page.locator("#sqlText")).not.toContainText("wuji");
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem("wuji_inventory_storage_v1"),
+    ),
+  ).toBe("untouched");
+});
+test("窄屏页头及搜索条件不换行", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  for (const route of [
+    "",
+    "systems/sys-home",
+    "tags",
+    "attributes",
+    "search",
+  ]) {
+    await page.goto("./#/" + route);
+    await expect(page.locator(".page-title")).toBeVisible();
+    await expect
+      .poll(() =>
+        page.locator(".page-header").evaluate((el) => {
+          const mid = (node: Element) => {
+            const r = node.getBoundingClientRect();
+            return r.y + r.height / 2;
+          };
+          return Math.max(
+            ...Array.from(
+              el.querySelectorAll(
+                ".page-title,#mobileMenuBtn,.actions > button,summary",
+              ),
+            )
+              .filter((n) => n.getBoundingClientRect().width)
+              .map((n) => Math.abs(mid(n) - mid(el))),
+          );
+        }),
+      )
+      .toBeLessThan(4);
+  }
+  await expect(page.locator("#globalSearch")).toBeVisible();
+  expect(
+    await page.locator(".global-search").evaluate((el) => {
+      const a = el.querySelector("input")!.getBoundingClientRect(),
+        b = el.querySelector("label")!.getBoundingClientRect();
+      return (
+        b.left >= a.right &&
+        b.top >= a.top &&
+        b.bottom <= a.bottom &&
+        b.right <= innerWidth
+      );
+    }),
+  ).toBeTruthy();
+});

@@ -1,4 +1,5 @@
 <script setup>
+import { Ellipsis } from "lucide-vue-next";
 import { computed } from "vue";
 import { state } from "../../js/state.js";
 import { getItemTags, getCategoryPath } from "../../js/core/query.js";
@@ -38,6 +39,7 @@ function activate() {
         :style="card ? { display: 'contents' } : null"
       >
         <input
+          v-if="!card"
           type="checkbox"
           :aria-label="'选择' + item.name"
           :data-pick="state.selection ? '' : undefined"
@@ -52,16 +54,8 @@ function activate() {
         </div>
       </div>
       <template v-if="card"
-        ><QuickField :item="item" :readonly="!!state.selection" /><button
-          v-if="!state.selection"
-          class="icon-btn item-more"
-          aria-label="更多物品操作"
-          aria-haspopup="menu"
-          @click.stop="openMore($event.currentTarget, item.id)"
-        >
-          ⋯
-        </button></template
-      >
+        ><QuickField :item="item" :readonly="!!state.selection"
+      /></template>
     </component>
     <template v-if="card">
       <div class="item-card-bottom">
@@ -83,16 +77,38 @@ function activate() {
         <QuickField :item="item" quantity :readonly="!!state.selection" />
       </td>
     </template>
-    <component
-      v-if="!card || tags.length"
-      :is="card ? 'div' : 'td'"
-      :class="{ 'card-tags': card }"
-      ><Tag v-for="tag in tags.slice(0, limit)" :key="tag.id" :tag="tag" /><span
-        v-if="tags.length > limit"
+    <component :is="card ? 'div' : 'td'" :class="{ 'card-footer': card }">
+      <label v-if="card" class="card-select" @click.stop
+        ><input
+          type="checkbox"
+          :aria-label="'选择' + item.name"
+          :data-pick="state.selection ? '' : undefined"
+          :data-start="state.selection ? undefined : ''"
+          :checked="!!state.selection?.has(item.id)"
+          @click.stop
+          @change="pick"
+        />
+      </label>
+      <span :class="{ 'card-tags': card }"
+        ><Tag
+          v-for="tag in tags.slice(0, limit)"
+          :key="tag.id"
+          :tag="tag"
+        /><span v-if="tags.length > limit"
+          >+{{ tags.length - limit }}</span
+        ></span
       >
-        +{{ tags.length - limit }}</span
-      ></component
-    >
+      <template v-if="card"
+        ><button
+          v-if="!state.selection"
+          class="icon-btn item-more"
+          aria-label="更多物品操作"
+          aria-haspopup="menu"
+          @click.stop="openMore($event.currentTarget, item.id)"
+        >
+          <Ellipsis :size="18" /></button
+      ></template>
+    </component>
     <template v-if="!card"
       ><td class="muted">{{ formatDate(item.updatedAt) }}</td>
       <td>
@@ -103,9 +119,8 @@ function activate() {
           aria-haspopup="menu"
           @click.stop="openMore($event.currentTarget, item.id)"
         >
-          ⋯
-        </button>
-      </td></template
-    >
+          <Ellipsis :size="18" />
+        </button></td
+    ></template>
   </component>
 </template>
