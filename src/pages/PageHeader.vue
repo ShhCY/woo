@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useShell } from "../shell";
-import { useMediaQuery } from "@vueuse/core";
+import { useLayout } from "../breakpoints";
 const shell = useShell();
-const desktop = useMediaQuery("(min-width: 1024px)");
+const { desktop } = useLayout();
 import { Button } from "../components/ui/button";
 import { PanelLeft } from "lucide-vue-next";
 defineProps<{ title: string }>();

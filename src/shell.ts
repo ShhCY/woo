@@ -1,7 +1,13 @@
+import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { nextTick } from "vue";
 export const useShell = defineStore("shell", {
-  state: () => ({ collapsed: false, open: false }),
+  state: () => ({
+    collapsed: useLocalStorage("woo_sidebar_collapsed", false, {
+      writeDefaults: false,
+    }),
+    open: false,
+  }),
   actions: {
     close() {
       this.open = false;

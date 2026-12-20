@@ -513,12 +513,12 @@
   color: var(--primary);
 }
 #inventoryFilters {
-  position: fixed;
+  background:var(--surface);overflow:auto;z-index:4010;
   inset: auto;
   margin: 0;
   padding: 0;
   width: min(360px, 96vw);
-  max-height: calc(100dvh - 16px);
+  max-height: min(calc(100dvh - 16px),var(--reka-popper-available-height,100dvh));
   border: 1px solid var(--line);
   border-radius: var(--radius);
   color: var(--text);

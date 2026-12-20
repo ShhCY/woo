@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { VueDraggable } from "vue-draggable-plus";
+import { GripVertical } from "lucide-vue-next";
+
 import Frame from "./Frame.vue";
 import { computed, ref } from "vue";
 import MoreMenu from "../pages/MoreMenu.vue";
@@ -88,7 +91,7 @@ function actions(id: string, i: number) {
     },
   ];
 }
-let drag = -1;
+
 function move(from: number, to: number) {
   if (systemId || from < 0 || to < 0 || to >= rows.value.length || from === to)
     return;
@@ -107,35 +110,42 @@ function move(from: number, to: number) {
 </script>
 <template>
   <Frame :title="systemId ? '管理分类' : '管理系统'" wide>
-    <div
-      class="order-row"
-      v-for="(r, i) in rows"
-      :key="r.id"
-      :draggable="!systemId"
-      @dragstart="drag = i"
-      @dragend="drag = -1"
-      @dragover.prevent
-      @drop.prevent="move(drag, i)"
-      :style="{
-        paddingLeft: Math.min(4, r.depth) * 12 + 'px',
-        flexWrap: 'wrap',
-      }"
-    >
-      <button
-        v-if="r.branch"
-        type="button"
-        class="icon-btn"
-        :aria-expanded="!folded.has(r.id)"
-        aria-label="切换子分类"
-        @click="folded.has(r.id) ? folded.delete(r.id) : folded.add(r.id)"
+    <VueDraggable
+      :model-value="rows"
+      handle=".grip"
+      :disabled="!!systemId"
+      :animation="140"
+      @end="move($event.oldIndex ?? -1, $event.newIndex ?? -1)"
+      ><div
+        class="order-row"
+        v-for="(r, i) in rows"
+        :key="r.id"
+        :style="{
+          paddingLeft: Math.min(4, r.depth) * 12 + 'px',
+          flexWrap: 'wrap',
+        }"
       >
-        {{ folded.has(r.id) ? "▸" : "▾" }}
-      </button>
-      <span class="manager-name"
-        >{{ r.name }}<small class="muted">{{ count(r.id) }}</small></span
-      >
-      <MoreMenu :label="r.name + '更多操作'" :actions="actions(r.id, i)" />
-    </div>
+        <GripVertical
+          v-if="!systemId"
+          class="grip"
+          :size="18"
+          aria-hidden="true"
+        /><button
+          v-if="r.branch"
+          type="button"
+          class="icon-btn"
+          :aria-expanded="!folded.has(r.id)"
+          aria-label="切换子分类"
+          @click="folded.has(r.id) ? folded.delete(r.id) : folded.add(r.id)"
+        >
+          {{ folded.has(r.id) ? "▸" : "▾" }}
+        </button>
+        <span class="manager-name"
+          >{{ r.name }}<small class="muted">{{ count(r.id) }}</small></span
+        >
+        <MoreMenu :label="r.name + '更多操作'" :actions="actions(r.id, i)" />
+      </div>
+    </VueDraggable>
     <div class="empty" v-if="!rows.length">
       暂无{{ systemId ? "分类" : "系统" }}
     </div>

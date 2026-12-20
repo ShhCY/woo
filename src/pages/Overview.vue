@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ItemAvatar from "./ItemAvatar.vue";
+
 import Input from "../components/ui/Input.vue";
 import CreateButton from "./CreateButton.vue";
 import { Switch } from "../components/ui/switch";
@@ -157,9 +159,7 @@ function show(code: string) {
           :data-open-item="item.id"
           @click="openItemDetail(item.id)"
         >
-          <span class="item-avatar emoji-avatar">{{
-            item.avatar || "📦"
-          }}</span><button class="recent-main">
+          <ItemAvatar :item="item" /><button class="recent-main">
             <span class="recent-name" :title="item.name">{{
               item.name
             }}</span><span class="recent-meta"

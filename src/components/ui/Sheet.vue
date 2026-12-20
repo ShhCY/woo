@@ -18,7 +18,8 @@ const open = defineModel<boolean>({ required: true });
         :aria-describedby="undefined"
         v-bind="$attrs"
         class="woo-sheet"
-        @escape-key-down.stop
+        @woo-dismiss="open = false"
+        @escape-key-down.stop.prevent="open = false"
         ><VisuallyHidden
           ><DialogTitle>{{ title }}</DialogTitle></VisuallyHidden
         ><slot /></DialogContent></DialogPortal

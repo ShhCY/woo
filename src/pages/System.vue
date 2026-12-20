@@ -1,6 +1,14 @@
 <script setup lang="ts">
-import { ToggleGroupRoot, ToggleGroupItem } from "reka-ui";
-import TagChoices from "../dialogs/TagChoices.vue";
+import InventoryFilters from "./InventoryFilters.vue";
+import Sheet from "../components/ui/Sheet.vue";
+import {
+  ToggleGroupRoot,
+  ToggleGroupItem,
+  PopoverRoot,
+  PopoverContent,
+} from "reka-ui";
+import { useLayout } from "../breakpoints";
+const { mobile } = useLayout();
 
 import Input from "../components/ui/Input.vue";
 import CreateButton from "./CreateButton.vue";
@@ -8,10 +16,10 @@ import { useSwipe } from "@vueuse/core";
 import MoreMenu from "./MoreMenu.vue";
 import { computed, ref, watch } from "vue";
 import { state } from "../app/state.ts";
-import { db } from "../app/core/database.ts";
+
 import { getSystem } from "../app/core/query.ts";
 import { STATUS } from "../app/config.ts";
-import { statusChoices } from "../app/components/menu.ts";
+
 import { openItemModal } from "../app/forms/itemForm.ts";
 import { openCategoryManager } from "../app/forms/categoryForm.ts";
 import { deleteSystem, openSystemModal } from "../app/forms/systemForm.ts";
@@ -22,14 +30,15 @@ import SortButton from "./SortButton.vue";
 import Inventory from "./Inventory.vue";
 import Categories from "./Categories.vue";
 const system = computed(() => getSystem(state.systemId));
-const sheet = ref<HTMLDialogElement>(null!),
-  filters = ref<HTMLDialogElement>(null!),
-  showTree = ref(false);
+const sheet = ref<HTMLElement>(),
+  filters = ref(false),
+  showTree = ref(false),
+  trigger = ref<HTMLButtonElement>();
 useSwipe(sheet, {
   threshold: 60,
   onSwipeEnd(_, direction) {
-    if (direction === "down" && sheet.value.scrollTop === 0)
-      sheet.value.close();
+    if (direction === "down" && sheet.value?.parentElement?.scrollTop === 0)
+      showTree.value = false;
   },
 });
 const count = computed(() => state.statuses.length + state.tagIds.length);
@@ -68,23 +77,8 @@ function selectStat(code: string) {
 function add() {
   openItemModal(system.value!.id, state.categoryId);
 }
-function showFilters(event: MouseEvent) {
-  const dialog = filters.value;
-  dialog.showModal();
-  const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  if (innerWidth >= 768) {
-    dialog.style.left =
-      Math.max(8, Math.min(bounds.left, innerWidth - dialog.offsetWidth - 8)) +
-      "px";
-    dialog.style.top =
-      Math.max(
-        8,
-        Math.min(bounds.bottom + 6, innerHeight - dialog.offsetHeight - 8),
-      ) + "px";
-  } else {
-    dialog.style.left = "";
-    dialog.style.top = "";
-  }
+function outside(e: CustomEvent) {
+  if (trigger.value?.contains(e.target as Node)) e.preventDefault();
 }
 function settings(id: string) {
   return [
@@ -108,15 +102,9 @@ function settings(id: string) {
       <aside id="treeDock">
         <Categories v-if="!showTree" />
       </aside>
-      <dialog
-        id="categorySheet"
-        aria-label="分类"
-        ref="sheet"
-        @click.self="sheet.close()"
-        @close="showTree = false"
-      >
-        <Categories v-if="showTree" @close="sheet.close()" />
-      </dialog>
+      <Sheet title="分类" v-model="showTree" id="categorySheet"
+        ><div ref="sheet"><Categories @close="showTree = false" /></div
+      ></Sheet>
       <section class="inventory-section">
         <div class="inventory-tools">
           <div class="inventory-search">
@@ -127,21 +115,16 @@ function settings(id: string) {
               aria-label="系统内搜索"
               v-model="state.keyword"
             />
-            <button
-              class="btn"
-              id="openTree"
-              @click="
-                showTree = true;
-                sheet.showModal();
-              "
-            >
+            <button class="btn" id="openTree" @click="showTree = true">
               分类
             </button>
             <button
               class="btn"
               id="openFilters"
               aria-haspopup="dialog"
-              @click="showFilters"
+              ref="trigger"
+              :aria-expanded="filters"
+              @click="filters = !filters"
             >
               筛选{{ count ? " (" + count + ")" : "" }}
             </button>
@@ -171,83 +154,26 @@ function settings(id: string) {
             >
           </div>
         </div>
-        <dialog
-          ref="filters"
+        <Sheet
+          v-if="mobile"
+          title="筛选"
           id="inventoryFilters"
-          aria-labelledby="filterTitle"
-          @click.self="filters.close()"
-        >
-          <form method="dialog">
-            <header>
-              <strong id="filterTitle">筛选</strong
-              ><button class="btn" aria-label="关闭">×</button>
-            </header>
-            <fieldset>
-              <legend>物品状态</legend>
-              <div class="filter-options">
-                <label class="tag-filter-option"
-                  ><input
-                    type="checkbox"
-                    name="filterStatus"
-                    value=""
-                    :checked="!state.statuses.length"
-                    @change="
-                      state.statuses = [];
-                      ($event.target as HTMLInputElement).checked = true;
-                    "
-                  /><span class="status status-0">全部</span></label
-                >
-                <label
-                  class="tag-filter-option"
-                  v-for="[id, label] in statusChoices"
-                  :key="id"
-                  ><input
-                    type="checkbox"
-                    name="filterStatus"
-                    :value="id"
-                    v-model="state.statuses"
-                  /><span class="status" :class="STATUS[id].className">{{
-                    label
-                  }}</span></label
-                >
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend>标签</legend>
-              <TagChoices
-                :tags="db.tagDefinitions"
-                name="filterTag"
-                v-model="state.tagIds"
-              />
-            </fieldset>
-            <fieldset>
-              <legend>标签匹配</legend>
-              <div class="filter-options">
-                <label
-                  class="tag-filter-option"
-                  v-for="(label, mode) in { OR: '包含任一', AND: '同时包含' }"
-                  :key="mode"
-                  ><input
-                    type="radio"
-                    name="tagMatch"
-                    :value="mode"
-                    v-model="state.tagMatch"
-                  />{{ label }}</label
-                >
-              </div>
-            </fieldset>
-            <footer>
-              <button
-                type="button"
-                class="btn"
-                id="resetFilterDraft"
-                @click="reset()"
-              >
-                重置</button
-              ><button class="btn primary">关闭</button>
-            </footer>
-          </form>
-        </dialog>
+          v-model="filters"
+          ><InventoryFilters @reset="reset()" @close="filters = false"
+        /></Sheet>
+        <PopoverRoot v-else v-model:open="filters"
+          ><PopoverContent
+            id="inventoryFilters"
+            :reference="trigger"
+            align="end"
+            :side-offset="6"
+            :collision-padding="8"
+            aria-labelledby="filterTitle"
+            @interact-outside="outside"
+            ><InventoryFilters
+              @reset="reset()"
+              @close="filters = false" /></PopoverContent
+        ></PopoverRoot>
         <Inventory @add="add" @reset="reset" />
       </section></div
   ></template>

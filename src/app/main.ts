@@ -17,7 +17,11 @@ useEventListener(document, "keydown", async (event) => {
     event.isComposing
   )
     return;
-  if (document.querySelector("dialog[open],.modal,.item-detail-overlay.active"))
+  if (
+    document.querySelector(
+      "dialog[open],.modal,.woo-sheet,.confirm-dialog,#inventoryFilters",
+    )
+  )
     return;
   event.preventDefault();
   shell.close();
@@ -39,8 +43,8 @@ document.addEventListener("keydown", function (event) {
   )
     return;
   if (event.key === "Escape" && !event.isComposing) {
-    event.preventDefault();
     if (document.querySelector(".sidebar.mobile-open")) {
+      event.preventDefault();
       shell.close();
       document.getElementById("mobileMenuBtn")?.focus();
       return;

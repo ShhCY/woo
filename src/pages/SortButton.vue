@@ -2,14 +2,14 @@
 import Sheet from "../components/ui/Sheet.vue";
 
 import { ref } from "vue";
-import { useMediaQuery } from "@vueuse/core";
+import { useLayout } from "../breakpoints";
 import { popup } from "../app/components/menu.ts";
 import { queueViewSave } from "../app/router.ts";
 import { SORT_OPTIONS } from "../app/services/search.ts";
 import { state } from "../app/state.ts";
 
 defineProps({ compact: Boolean });
-const mobile = useMediaQuery("(max-width:767px)");
+const { mobile } = useLayout();
 const sheet = ref(false);
 const fields: [string, string][] = [
   ["updatedAt", "更新时间"],

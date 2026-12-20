@@ -138,11 +138,9 @@ export async function initNavigation() {
       alert.click();
       return false;
     }
-    const sheet = document.querySelector<HTMLElement>(
-      ".woo-sheet [data-close]",
-    );
+    const sheet = document.querySelector<HTMLElement>(".woo-sheet");
     if (sheet) {
-      sheet.click();
+      sheet.dispatchEvent(new Event("woo-dismiss"));
       return false;
     }
     const dialog = document.querySelector<HTMLDialogElement>("dialog[open]");

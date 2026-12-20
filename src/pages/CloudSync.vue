@@ -29,6 +29,7 @@ let visibleTarget = targetOf(config);
 const configured = ref(!!(config.url && config.key));
 const dirty = ref(false),
   busy = ref(false);
+const initiallyOpen = !configured.value;
 const disabled = computed(() => dirty.value || busy.value || !configured.value);
 const status = ref(
   configured.value
@@ -245,73 +246,77 @@ async function copySQL() {
 <template>
   <PageHeader title="云端同步" />
   <section class="panel">
-    <div class="panel-header">
-      <div class="panel-title">Supabase 连接配置</div>
-      <span class="muted" id="syncBadge" style="font-size: 12px">{{
-        dirty
-          ? "待保存"
-          : connected
-            ? "已连接"
-            : configured
-              ? "已配置"
-              : "未连接"
-      }}</span>
-    </div>
+    <details :open="initiallyOpen">
+      <summary class="panel-header">
+        <div class="panel-title">Supabase 连接配置</div>
+        <span class="muted" id="syncBadge" style="font-size: 12px">{{
+          dirty
+            ? "待保存"
+            : connected
+              ? "已连接"
+              : configured
+                ? "已配置"
+                : "未连接"
+        }}</span>
+      </summary>
+      <div class="panel-body">
+        <p class="muted" style="margin-top: 0; line-height: 1.7">
+          所有设备填写相同的 Project URL 和 Publishable
+          Key，使用相同命名空间同步同一份数据。不同命名空间的云端数据互不影响。
+        </p>
+        <div class="sync-grid">
+          <div class="sync-field full">
+            <label for="supabaseUrl">Project URL</label
+            ><Input
+              class="form-control"
+              id="supabaseUrl"
+              type="url"
+              placeholder="https://xxxx.supabase.co"
+              v-model="config.url"
+              :disabled="busy"
+              @input="changed"
+            />
+          </div>
+          <div class="sync-field full">
+            <label for="supabaseKey">Publishable key / anon key</label
+            ><Input
+              class="form-control"
+              id="supabaseKey"
+              type="password"
+              autocomplete="off"
+              placeholder="sb_publishable_... 或 anon key"
+              v-model="config.key"
+              :disabled="busy"
+              @input="changed"
+            />
+          </div>
+          <div class="sync-field full">
+            <label for="supabaseNamespace"
+              >数据命名空间（可选，同一项目内区分多份数据）</label
+            ><Input
+              class="form-control"
+              id="supabaseNamespace"
+              maxlength="128"
+              placeholder="default"
+              v-model="config.data_namespace"
+              :disabled="busy"
+              @input="changed"
+            />
+          </div>
+        </div>
+        <div class="sync-actions" style="margin-top: 12px">
+          <button
+            class="btn primary"
+            id="saveSupabaseConfigBtn"
+            @click="run(configureSupabase)"
+            :disabled="busy"
+          >
+            保存并连接
+          </button>
+        </div>
+      </div>
+    </details>
     <div class="panel-body">
-      <p class="muted" style="margin-top: 0; line-height: 1.7">
-        所有设备填写相同的 Project URL 和 Publishable
-        Key，使用相同命名空间同步同一份数据。不同命名空间的云端数据互不影响。
-      </p>
-      <div class="sync-grid">
-        <div class="sync-field full">
-          <label for="supabaseUrl">Project URL</label
-          ><Input
-            class="form-control"
-            id="supabaseUrl"
-            type="url"
-            placeholder="https://xxxx.supabase.co"
-            v-model="config.url"
-            :disabled="busy"
-            @input="changed"
-          />
-        </div>
-        <div class="sync-field full">
-          <label for="supabaseKey">Publishable key / anon key</label
-          ><Input
-            class="form-control"
-            id="supabaseKey"
-            type="password"
-            autocomplete="off"
-            placeholder="sb_publishable_... 或 anon key"
-            v-model="config.key"
-            :disabled="busy"
-            @input="changed"
-          />
-        </div>
-        <div class="sync-field full">
-          <label for="supabaseNamespace"
-            >数据命名空间（可选，同一项目内区分多份数据）</label
-          ><Input
-            class="form-control"
-            id="supabaseNamespace"
-            maxlength="128"
-            placeholder="default"
-            v-model="config.data_namespace"
-            :disabled="busy"
-            @input="changed"
-          />
-        </div>
-      </div>
-      <div class="sync-actions" style="margin-top: 12px">
-        <button
-          class="btn primary"
-          id="saveSupabaseConfigBtn"
-          @click="run(configureSupabase)"
-          :disabled="busy"
-        >
-          保存并连接
-        </button>
-      </div>
       <div
         class="sync-status"
         :class="tone"
@@ -354,19 +359,17 @@ async function copySQL() {
       </p>
     </div>
   </section>
-  <section class="panel" style="min-width: 0; overflow: hidden">
-    <div class="panel-header">
-      <div class="panel-title">首次使用：云端建表 SQL</div>
+  <details class="panel">
+    <summary class="panel-header">首次使用 · 云端建表 SQL</summary>
+    <div class="panel-body">
       <button class="btn sync-copy" id="copySQL" @click="copySQL">
         复制 SQL
       </button>
-    </div>
-    <div class="panel-body">
       <p class="muted" style="margin-top: 0; line-height: 1.7">
         在 Supabase 控制台打开 SQL Editor，新建查询并执行以下
         SQL（只需执行一次）。之后回到本页填写 URL 和 Key 即可同步。
       </p>
       <pre class="sync-sql" id="sqlText">{{ setupSQL }}</pre>
     </div>
-  </section>
+  </details>
 </template>

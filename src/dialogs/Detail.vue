@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ItemAvatar from "../pages/ItemAvatar.vue";
+
 import Frame from "./Frame.vue";
 import Tag from "../pages/Tag.vue";
 import {
@@ -43,9 +45,7 @@ function edit(copy = false) {
   <Frame title="物品详情" wide>
     <div id="itemDetailBody">
       <div class="detail-item-main">
-        <div class="detail-item-icon emoji-avatar">
-          {{ item.avatar || "📦" }}
-        </div>
+        <div><ItemAvatar :item="item" detail /></div>
         <div class="detail-item-title">
           <h2 class="detail-item-name" id="detailItemName">{{ item.name }}</h2>
           <div class="detail-item-id">物品编号：{{ item.id }}</div>

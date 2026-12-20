@@ -52,7 +52,9 @@ function selectAll(event: Event) {
         :disabled="!state.selection.size"
         @click="openBatch"
       >
-        {{ label }}
+        <span class="full-label">{{ label }}</span><span class="brief-label">{{
+          code === "archive" ? "归档" : label.slice(2)
+        }}</span>
       </button>
       <button
         class="btn small primary"

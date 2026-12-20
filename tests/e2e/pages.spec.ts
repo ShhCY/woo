@@ -366,3 +366,22 @@ test("子分类路径展开与返回时草稿保护", async ({ page }) => {
   await expect(page.locator("#itemName")).toHaveValue("草稿");
   await expect(page).toHaveURL(/systems\/sys-home$/);
 });
+test("折叠导航偏好与移动列表操作列", async ({ page }) => {
+  await page.goto("./#/systems/sys-digital");
+  await page.locator(".fold").click();
+  await page.reload();
+  await expect(page.locator(".brand-logo")).toBeHidden();
+  await page.setViewportSize({ width: 375, height: 812 });
+  const table = page.locator(".item-table-scroll");
+  const cell = page.locator(".item-row td:last-child").first();
+  await expect(cell).toHaveCSS("position", "sticky");
+  const x = (await cell.boundingBox())!.x;
+  await table.evaluate((el) => (el.scrollLeft = el.scrollWidth));
+  await expect
+    .poll(async () => (await cell.boundingBox())!.x)
+    .toBeCloseTo(x, 0);
+  await page.locator("#openFilters").click();
+  await expect(page.locator("#inventoryFilters")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#inventoryFilters")).toBeHidden();
+});

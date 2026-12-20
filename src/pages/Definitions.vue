@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import MoreMenu from "./MoreMenu.vue";
+
 import CreateButton from "./CreateButton.vue";
 import { computed } from "vue";
 import PageHeader from "./PageHeader.vue";
@@ -93,10 +95,13 @@ function description(row: TagDefinition | Attribute) {
           <div class="management-description">{{ description(row) }}</div>
         </div>
         <div class="row-actions">
-          <button class="btn small" @click="edit(row.id)">编辑</button
-          ><button class="btn small danger" @click="remove(row.id)">
-            删除
-          </button>
+          <MoreMenu
+            :label="row.name + '更多操作'"
+            :actions="[
+              { label: '编辑', run: () => edit(row.id) },
+              { label: '删除', danger: true, run: () => remove(row.id) },
+            ]"
+          />
         </div>
       </div>
       <div v-if="!rows.length" class="empty">

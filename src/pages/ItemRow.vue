@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ItemAvatar from "./ItemAvatar.vue";
+
 import { Ellipsis } from "lucide-vue-next";
 import { computed } from "vue";
 import { state } from "../app/state.ts";
@@ -8,7 +10,7 @@ import {
   getItemTags,
   getCategoryPath,
 } from "../app/core/query.ts";
-import { formatDate } from "../app/utils/date.ts";
+import { shortDate, formatDetailDate } from "../app/utils/date.ts";
 import { openMore } from "../app/components/itemActions.ts";
 import { openItemDetail } from "../app/components/modal.ts";
 import QuickField from "./QuickField.vue";
@@ -59,7 +61,7 @@ function activate() {
           @click.stop
           @change="pick"
         />
-        <div class="item-avatar emoji-avatar">{{ item.avatar || "📦" }}</div>
+        <ItemAvatar :item="item" />
         <div v-if="!card">
           <div class="item-name" :title="item.name">{{ item.name }}</div>
         </div>
@@ -131,7 +133,9 @@ function activate() {
       ></template>
     </component>
     <template v-if="!card"
-      ><td class="muted">{{ formatDate(item.updatedAt) }}</td>
+      ><td class="muted" :title="formatDetailDate(item.updatedAt)">
+        {{ shortDate(item.updatedAt) }}
+      </td>
       <td>
         <button
           v-if="!state.selection"

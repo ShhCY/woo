@@ -175,7 +175,7 @@
   overflow: auto;
 }
 #woo #treeDock .panel-header,
-#woo #categorySheet .panel-header {
+#categorySheet .panel-header {
   flex-wrap: wrap;
   gap: 8px;
 }
@@ -194,7 +194,7 @@
 #woo #openTree {
   display: none;
 }
-#woo #categorySheet {
+#categorySheet {
   border: 0;
   margin: 0;
   padding: 12px;
@@ -202,10 +202,13 @@
   height: 100dvh;
   max-height: 100dvh;
 }
-#woo #categorySheet::backdrop {
+#categorySheet::backdrop {
   background: #12182755;
 }
-@media (max-width: 1140px) {
+#appContent {
+  container-type: inline-size;
+}
+@container (max-width:880px) {
   #woo .workspace {
     display: block;
   }
@@ -217,7 +220,7 @@
   }
 }
 @media (max-width: 767px) {
-  #woo #categorySheet {
+  #categorySheet {
     margin: auto 0 0;
     width: 100%;
     max-width: 100%;
@@ -398,7 +401,7 @@
 }
 #woo .item-card {
   min-width: 0;
-  gap: 4px;
+  gap: 1px;
   grid-template-rows: auto auto auto 1fr;
   border: 1px solid #dfe3eb;
   border-radius: 12px;
@@ -726,5 +729,91 @@ button.create-action {
     width: 1px;
     height: 1px;
     clip-path: inset(50%);
+  }
+}
+.grip {
+  cursor: grab;
+  color: var(--muted);
+  touch-action: none;
+}
+summary.panel-header {
+  cursor: pointer;
+}
+summary.panel-header::after {
+  content: "⌄";
+  margin-left: auto;
+}
+details[open] > summary.panel-header::after {
+  transform: rotate(180deg);
+}
+#woo .record-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  text-align: left;
+  min-width: 0;
+  color: var(--text);
+}
+.record-name > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#woo .item-table :is(td, th):last-child {
+  position: sticky;
+  right: 0;
+  background: var(--surface);
+  box-shadow: -1px 0 var(--line);
+  width: 56px;
+  text-align: center;
+}
+#woo .item-table tr:hover td:last-child {
+  background: var(--hover);
+}
+#woo .item-table tr:has(:checked) td:last-child {
+  background: var(--selected);
+}
+#woo .item-table :is(td, th):nth-child(4) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  #woo
+    .item-table
+    tr:not(:hover, :focus-within)
+    .item-more:not([aria-expanded="true"]) {
+    opacity: 0;
+  }
+}
+.brief-label {
+  display: none;
+}
+@media (max-width: 767px) {
+  #woo .batch-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #woo .batch-bar #pickedCount {
+    grid-column: 2/4;
+    text-align: center;
+  }
+  #woo .batch-bar #exitBatch {
+    grid-area: 1/4;
+  }
+  #woo .batch-bar button {
+    min-height: 44px;
+    padding-inline: 4px;
+    justify-content: center;
+  }
+  .full-label {
+    display: none;
+  }
+  .brief-label {
+    display: inline;
+  }
+  #categorySheet {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
   }
 }

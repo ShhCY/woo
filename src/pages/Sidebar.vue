@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { useLayout } from "../breakpoints";
+const { desktop } = useLayout();
+
 import { FocusScope } from "reka-ui";
 
 import { computed, ref, nextTick } from "vue";
@@ -41,7 +44,7 @@ function go(page: string, id: string | null = null) {
 }
 function focusTrigger() {
   if (document.getElementById("installDone")) return;
-  const id = innerWidth < 1024 ? "mobileMenuBtn" : "aboutWoo";
+  const id = !desktop.value ? "mobileMenuBtn" : "aboutWoo";
   document.getElementById(id)?.focus({ preventScroll: true });
 }
 </script>
@@ -75,6 +78,7 @@ function focusTrigger() {
           v-for="(label, name) in { home: '总览', search: '搜索' }"
           :key="name"
           class="nav-item"
+          :aria-current="state.page === name ? 'page' : undefined"
           :class="{ active: state.page === name }"
           :data-page="name"
           @click="go(name)"
@@ -90,6 +94,11 @@ function focusTrigger() {
             :class="{
               active: state.systemId === s.id && state.page === 'system',
             }"
+            :aria-current="
+              state.systemId === s.id && state.page === 'system'
+                ? 'page'
+                : undefined
+            "
             :data-system="s.id"
             @click="go('system', s.id)"
           >
@@ -109,6 +118,7 @@ function focusTrigger() {
             :key="name"
             :data-page="name"
             class="nav-item"
+            :aria-current="state.page === name ? 'page' : undefined"
             :class="{ active: state.page === name }"
             @click="go(name)"
           >

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ItemAvatar from "./ItemAvatar.vue";
+
 import Select from "../components/ui/Select.vue";
 
 import Input from "../components/ui/Input.vue";
@@ -157,8 +159,12 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
             :value="i.id"
             v-model="selected"
           />
-          <button class="btn" :data-inspect="i.id" @click="inspectRecord(i)">
-            {{ i.name }} × {{ i.quantity }}
+          <button
+            class="record-name"
+            :data-inspect="i.id"
+            @click="inspectRecord(i)"
+          >
+            <ItemAvatar :item="i" /><span>{{ i.name }}</span> × {{ i.quantity }}
           </button>
           <span class="muted"
             >{{ i.archiveReason }} {{ formatDate(date(i)) }}
