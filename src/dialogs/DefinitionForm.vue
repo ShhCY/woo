@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import Checkbox from "../components/ui/Checkbox.vue";
+
+import Select from "../components/ui/Select.vue";
+
+import Textarea from "../components/ui/Textarea.vue";
+import Input from "../components/ui/Input.vue";
 import { reactive, computed, watch } from "vue";
 import Frame from "./Frame.vue";
 import CategoryField from "./CategoryField.vue";
@@ -161,7 +167,7 @@ async function save() {
   >
     <div class="form-grid">
       <label class="form-group"
-        >{{ label }}名称<input
+        >{{ label }}名称<Input
           class="form-control"
           :id="type === 'tag' ? 'tagTitle' : prefix + 'Name'"
           v-model="f.name"
@@ -193,22 +199,13 @@ async function save() {
         /></label>
         <template v-if="type === 'attribute'">
           <label class="form-group"
-            >类型<select
+            >类型<Select
               id="attrType"
               class="form-control"
               v-model="f.dataType"
-            >
-              <option v-for="(title, key) in types" :value="key" :key="key">
-                {{ title }}
-              </option>
-            </select></label
-          >
-          <label
-            ><input
-              type="checkbox"
-              id="attrRequired"
-              v-model="f.required"
-            />必填</label
+              :options="Object.entries(types)" /></label
+          ><label
+            ><Checkbox id="attrRequired" v-model="f.required" />必填</label
           >
           <Scope
             prefix="attr"
@@ -217,7 +214,7 @@ async function save() {
             v-model:category="f.category"
           />
           <label class="form-group" v-if="enumeration"
-            >选项（每行一项）<textarea
+            >选项（每行一项）<Textarea
               class="form-control"
               id="attrOptions"
               v-model="f.options"
@@ -225,7 +222,7 @@ async function save() {
           </label>
         </template>
         <label class="form-group" style="grid-column: 1/-1"
-          >说明<textarea
+          >说明<Textarea
             class="form-control"
             :id="prefix + 'Description'"
             v-model="f.description"

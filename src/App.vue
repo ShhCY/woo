@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { TooltipProvider } from "reka-ui";
+
 import { backupWarning } from "./app/core/backups.ts";
 import { inventoryStore } from "./app/core/database.ts";
 import { state } from "./app/state.ts";
@@ -10,43 +12,46 @@ import { useShell } from "./shell";
 const shell = useShell();
 </script>
 <template>
-  <Dialogs />
-  <div class="app" :class="{ collapsed: shell.collapsed }">
-    <Sidebar />
-    <main class="main">
-      <div class="content" id="appContent">
-        <section
-          v-if="inventoryStore.warning"
-          class="panel panel-body"
-          role="alert"
-        >
-          <h2>库存需要恢复</h2>
-          <p>{{ inventoryStore.warning }}</p>
-          <button
-            v-if="state.page !== 'settings'"
-            class="btn"
-            @click="navigate('settings')"
+  <TooltipProvider :delay-duration="450">
+    <Dialogs />
+    <div class="app" :class="{ collapsed: shell.collapsed }">
+      <Sidebar />
+      <main class="main">
+        <div class="content" id="appContent">
+          <section
+            v-if="inventoryStore.warning"
+            class="panel panel-body"
+            role="alert"
           >
-            导出原文或恢复备份
-          </button>
-        </section>
-        <div
-          role="alert"
-          v-if="backupWarning && state.page !== 'settings'"
-          class="sync-note"
-        >
-          {{ backupWarning }}
-          <button class="btn small" @click="navigate('settings')">
-            本地数据
-          </button>
+            <h2>库存需要恢复</h2>
+            <p>{{ inventoryStore.warning }}</p>
+            <button
+              v-if="state.page !== 'settings'"
+              class="btn"
+              @click="navigate('settings')"
+            >
+              导出原文或恢复备份
+            </button>
+          </section>
+          <div
+            role="alert"
+            v-if="backupWarning && state.page !== 'settings'"
+            class="sync-note"
+          >
+            {{ backupWarning }}
+            <button class="btn small" @click="navigate('settings')">
+              本地数据
+            </button>
+          </div>
+          <RouterView
+            v-if="
+              !inventoryStore.warning ||
+              ['settings', 'sync'].includes(state.page)
+            "
+            :key="$route.path"
+          />
         </div>
-        <RouterView
-          v-if="
-            !inventoryStore.warning || ['settings', 'sync'].includes(state.page)
-          "
-          :key="$route.path"
-        />
-      </div>
-    </main>
-  </div>
+      </main>
+    </div>
+  </TooltipProvider>
 </template>

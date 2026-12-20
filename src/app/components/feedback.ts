@@ -1,4 +1,5 @@
-import { ref, shallowRef } from "vue";
+import { toast } from "vue-sonner";
+import { shallowRef } from "vue";
 export const question = shallowRef<{
   info?: { title: string; rows: [string, number][]; hint: string };
   message: string;
@@ -25,14 +26,9 @@ export function ask(message: string, action = "确认", danger = false) {
     question.value = { message, action, danger, resolve };
   });
 }
-export const notice = ref(""),
-  failed = ref(false);
-let timer: ReturnType<typeof setTimeout>;
 export function showToast(message: string, error = false) {
-  clearTimeout(timer);
-  notice.value = message;
-  failed.value = error;
-  if (!error) timer = setTimeout(() => (notice.value = ""), 2200);
+  if (error) toast.error(message, { duration: Infinity, closeButton: true });
+  else toast.success(message, { duration: 2200 });
 }
 export function reportError(message: string) {
   showToast(message, true);

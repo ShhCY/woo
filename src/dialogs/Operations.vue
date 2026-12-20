@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { RadioGroupRoot, RadioGroupItem } from "reka-ui";
+
+import Select from "../components/ui/Select.vue";
+
+import Textarea from "../components/ui/Textarea.vue";
 import CategoryTree from "./CategoryTree.vue";
 import { reactive } from "vue";
 import Frame from "./Frame.vue";
@@ -129,14 +134,12 @@ async function submit() {
   >
     <div class="form-grid" v-if="op === 'archive'">
       <label
-        >原因<select
+        >原因<Select
           class="form-control"
           id="archiveReason"
           v-model="f.archiveReason"
-        >
-          <option v-for="r in reasons" :key="r">{{ r }}</option>
-        </select></label
-      >
+          :options="reasons.map((r) => [r, r])"
+      /></label>
       <label
         >归档日期<input
           id="archiveDate"
@@ -156,7 +159,7 @@ async function submit() {
           v-model.number="f.quantity"
       /></label>
       <label
-        >说明<textarea
+        >说明<Textarea
           class="form-control"
           id="archiveNote"
           v-model="f.archiveNote"
@@ -214,20 +217,20 @@ async function submit() {
       </div></template
     >
     <div v-else id="batchValue">
-      <template v-if="op === 'status'"
-        ><label
+      <RadioGroupRoot
+        v-if="op === 'status'"
+        v-model="f.target"
+        aria-label="物品状态"
+        class="filter-options"
+        ><RadioGroupItem
           class="tag-filter-option"
           v-for="[id, name] in statusChoices"
           :key="id"
-          ><input
-            type="radio"
-            name="target"
-            :value="id"
-            v-model="f.target"
-          /><span :class="['status', STATUS[id].className]">{{
+          :value="id"
+          ><span :class="['status', STATUS[id].className]">{{
             name
-          }}</span></label
-        ></template
+          }}</span></RadioGroupItem
+        ></RadioGroupRoot
       >
       <CategoryTree
         v-else-if="op === 'categoryId'"

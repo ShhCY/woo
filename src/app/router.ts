@@ -131,6 +131,20 @@ export async function initNavigation() {
       dismissPopup(true);
       return false;
     }
+    const alert = document.querySelector<HTMLButtonElement>(
+      ".confirm-dialog [value=cancel],.confirm-dialog [value=ok]",
+    );
+    if (alert) {
+      alert.click();
+      return false;
+    }
+    const sheet = document.querySelector<HTMLElement>(
+      ".woo-sheet [data-close]",
+    );
+    if (sheet) {
+      sheet.click();
+      return false;
+    }
     const dialog = document.querySelector<HTMLDialogElement>("dialog[open]");
     if (dialog) {
       dialog.close("cancel");

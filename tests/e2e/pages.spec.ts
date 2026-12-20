@@ -335,7 +335,7 @@ test("小屏阻止删除时分行展示关联数，保留原库存", async ({ pa
   await page.goto("./#/systems/sys-home");
   await page.locator("#systemSettings").click();
   await page.getByRole("menuitem", { name: "删除系统" }).click();
-  const d = page.getByRole("dialog", { name: "暂时无法删除系统" });
+  const d = page.getByRole("alertdialog", { name: "暂时无法删除系统" });
   await expect(d).toBeVisible();
   await expect(d.locator("dt")).toHaveText(["物品记录", "分类"]);
   await expect(d.locator("dd")).toHaveText(["1", "3"]);

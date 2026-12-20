@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { DialogRoot, DialogContent, DialogTitle, DialogOverlay } from "reka-ui";
+import { Button } from "../components/ui/button";
+
 import { ref, onMounted } from "vue";
 import { X } from "lucide-vue-next";
 import { ask } from "../app/components/feedback.ts";
@@ -45,50 +48,67 @@ onMounted(() => {
 });
 </script>
 <template>
-  <div class="modal-backdrop" @click.self="cancel">
-    <form
-      class="modal"
-      :class="{ wide }"
-      role="dialog"
-      aria-modal="true"
-      :aria-label="title"
-      ref="root"
-      @submit.prevent="save"
-      @input="error = ''"
-      @keydown.esc.stop.prevent="cancel"
-    >
-      <div class="modal-header">
-        <div class="modal-title" style="flex: 1">{{ title }}</div>
-        <slot name="header" />
-        <button
-          type="button"
-          class="icon-btn"
-          aria-label="关闭"
-          data-close
-          @click="cancel"
+  <DialogRoot :open="true" @update:open="!$event && cancel()"
+    ><DialogOverlay class="modal-backdrop"
+      ><DialogContent
+        as-child
+        :aria-describedby="undefined"
+        @escape-key-down.stop
+      >
+        <form
+          class="modal"
+          :class="{ wide }"
+          role="dialog"
+          aria-modal="true"
+          :aria-label="title"
+          ref="root"
+          @submit.prevent="save"
+          @input="error = ''"
         >
-          <X :size="20" />
-        </button>
-      </div>
-      <div class="modal-body">
-        <div class="field-error" v-if="error" role="alert">{{ error }}</div>
-        <slot />
-      </div>
-      <div v-if="!$slots.header || $slots.footer" class="modal-footer">
-        <slot name="footer"
-          ><button type="button" class="btn" id="cancelModal" @click="cancel">
-            {{ saveId ? "取消" : "关闭" }}</button
-          ><button
-            v-if="saveId"
-            type="submit"
-            :id="saveId"
-            :disabled="busy"
-            class="btn primary"
-          >
-            {{ action || "保存" }}
-          </button></slot
-        >
-      </div>
-    </form>
-  </div>
+          <div class="modal-header">
+            <DialogTitle class="modal-title" style="flex: 1">{{
+              title
+            }}</DialogTitle>
+            <slot name="header" />
+            <Button
+              variant="ghost"
+              type="button"
+              class="icon-btn"
+              aria-label="关闭"
+              data-close
+              @click="cancel"
+            >
+              <X :size="20" />
+            </Button>
+          </div>
+          <div class="modal-body">
+            <div class="field-error" v-if="error" role="alert">{{ error }}</div>
+            <slot />
+          </div>
+          <div v-if="!$slots.header || $slots.footer" class="modal-footer">
+            <slot name="footer"
+              ><Button
+                variant="ghost"
+                type="button"
+                class="btn"
+                id="cancelModal"
+                @click="cancel"
+              >
+                {{ saveId ? "取消" : "关闭" }}</Button
+              ><Button
+                variant="ghost"
+                v-if="saveId"
+                type="submit"
+                :id="saveId"
+                :disabled="busy"
+                class="btn primary"
+              >
+                {{ action || "保存" }}
+              </Button></slot
+            >
+          </div>
+        </form></DialogContent
+      ></DialogOverlay
+    ></DialogRoot
+  >
 </template>

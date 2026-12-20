@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Input from "../components/ui/Input.vue";
 import PageHeader from "./PageHeader.vue";
 import { formatDetailDate, now } from "../app/utils/date.ts";
 import { difference } from "../app/core/lifecycle.ts";
@@ -264,7 +265,7 @@ async function copySQL() {
       <div class="sync-grid">
         <div class="sync-field full">
           <label for="supabaseUrl">Project URL</label
-          ><input
+          ><Input
             class="form-control"
             id="supabaseUrl"
             type="url"
@@ -276,7 +277,7 @@ async function copySQL() {
         </div>
         <div class="sync-field full">
           <label for="supabaseKey">Publishable key / anon key</label
-          ><input
+          ><Input
             class="form-control"
             id="supabaseKey"
             type="password"
@@ -290,7 +291,7 @@ async function copySQL() {
         <div class="sync-field full">
           <label for="supabaseNamespace"
             >数据命名空间（可选，同一项目内区分多份数据）</label
-          ><input
+          ><Input
             class="form-control"
             id="supabaseNamespace"
             maxlength="128"

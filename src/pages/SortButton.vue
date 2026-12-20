@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Sheet from "../components/ui/Sheet.vue";
+
 import { ref } from "vue";
 import { useMediaQuery } from "@vueuse/core";
 import { popup } from "../app/components/menu.ts";
@@ -8,7 +10,7 @@ import { state } from "../app/state.ts";
 
 defineProps({ compact: Boolean });
 const mobile = useMediaQuery("(max-width:767px)");
-const sheet = ref<HTMLDialogElement>();
+const sheet = ref(false);
 const fields: [string, string][] = [
   ["updatedAt", "更新时间"],
   ["createdAt", "创建时间"],
@@ -34,7 +36,7 @@ function apply(value: string) {
   queueViewSave();
 }
 function choose(event: MouseEvent) {
-  if (mobile.value) sheet.value?.showModal();
+  if (mobile.value) sheet.value = true;
   else popup(event.currentTarget, groups(), apply);
 }
 </script>
@@ -44,7 +46,7 @@ function choose(event: MouseEvent) {
     class="item-sort"
     :class="compact ? 'field' : 'btn'"
     :aria-haspopup="mobile ? 'dialog' : 'menu'"
-    aria-expanded="false"
+    :aria-expanded="sheet"
     :title="SORT_OPTIONS.get(state.sort)"
     :aria-label="'物品排序，' + SORT_OPTIONS.get(state.sort)"
     @click="choose"
@@ -52,28 +54,23 @@ function choose(event: MouseEvent) {
     <span class="sort-label">{{
       compact ? "排序" : SORT_OPTIONS.get(state.sort)
     }}</span><span v-if="!compact" class="sort-short">排序</span> ▾</button
-  ><Teleport to="body"
-    ><dialog
-      class="sort-sheet"
-      ref="sheet"
-      aria-label="物品排序"
-      @click.self="sheet?.close()"
-    >
-      <div>
-        <section v-for="g in groups()" :key="g.title">
-          <h3>{{ g.title }}</h3>
-          <button
-            type="button"
-            v-for="[key, text] in g.entries"
-            :key="key"
-            :aria-pressed="g.current === key"
-            @click="apply(key)"
-          >
-            {{ text }}
-          </button>
-        </section>
-        <button class="btn primary" @click="sheet?.close()">完成</button>
-      </div>
-    </dialog></Teleport
-  >
+  ><Sheet title="物品排序" class="sort-sheet" v-model="sheet">
+    <div>
+      <section v-for="g in groups()" :key="g.title">
+        <h3>{{ g.title }}</h3>
+        <button
+          type="button"
+          v-for="[key, text] in g.entries"
+          :key="key"
+          :aria-pressed="g.current === key"
+          @click="apply(key)"
+        >
+          {{ text }}
+        </button>
+      </section>
+      <button class="btn primary" data-close @click="sheet = false">
+        完成
+      </button>
+    </div>
+  </Sheet>
 </template>

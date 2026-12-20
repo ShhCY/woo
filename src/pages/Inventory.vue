@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Empty from "../components/ui/Empty.vue";
+
 import { computed } from "vue";
 import { state } from "../app/state.ts";
 import { getFilteredItems } from "../app/services/search.ts";
@@ -105,7 +107,7 @@ function selectAll(event: Event) {
         清除
       </button>
     </div>
-    <div v-if="!items.length" class="empty">
+    <Empty v-if="!items.length">
       {{ filtered ? "未找到符合条件的物品" : "暂无物品"
       }}<button
         class="btn"
@@ -113,7 +115,7 @@ function selectAll(event: Event) {
       >
         {{ filtered ? "清除筛选" : "新增物品" }}
       </button>
-    </div>
+    </Empty>
     <div v-else-if="state.view === 'card'" class="item-cards">
       <ItemRow v-for="item in items" :item="item" :key="item.id" card />
     </div>

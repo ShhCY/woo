@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import Select from "../components/ui/Select.vue";
+
+import Input from "../components/ui/Input.vue";
 import MoreMenu from "./MoreMenu.vue";
 import PageHeader from "./PageHeader.vue";
 import { ref, computed, watch } from "vue";
@@ -65,7 +68,7 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
   <section class="records-section">
     <div>
       <div class="actions record-filters">
-        <input
+        <Input
           class="field"
           type="search"
           placeholder="搜索物品"
@@ -73,35 +76,38 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
           id="recordSearch"
           v-model="keyword"
         />
-        <select
+        <Select
           class="field"
           aria-label="系统"
           id="recordSystem"
           v-model="system"
-        >
-          <option value="">全部系统</option>
-          <option v-for="s in db.systems" :key="s.id" :value="s.id">
-            {{ s.name }}
-          </option>
-        </select>
-        <select
+          :options="[
+            ['', '全部系统'],
+            ...db.systems.map((s): [string, string] => [s.id, s.name]),
+          ]"
+        />
+        <Select
           class="field"
           aria-label="归档原因"
           id="recordReason"
           v-model="reason"
-        >
-          <option value="">全部原因</option>
-          <option v-for="r in reasons" :key="r">{{ r }}</option>
-        </select>
-        <select class="field" aria-label="排序" id="recordSort" v-model="sort">
-          <option
-            v-for="(label, index) in ['最新优先', '最早优先', '名称']"
-            :key="label"
-            :value="index"
-          >
-            {{ label }}
-          </option>
-        </select>
+          :options="[
+            ['', '全部原因'],
+            ...reasons.map((r): [string, string] => [r, r]),
+          ]"
+        />
+        <Select
+          class="field"
+          aria-label="排序"
+          id="recordSort"
+          :model-value="String(sort)"
+          @update:model-value="sort = Number($event)"
+          :options="[
+            ['0', '最新优先'],
+            ['1', '最早优先'],
+            ['2', '名称'],
+          ]"
+        />
       </div>
       <p id="recordCount">
         {{ rows.length }} 条物品记录 · 共

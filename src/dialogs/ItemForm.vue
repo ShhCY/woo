@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Textarea from "../components/ui/Textarea.vue";
+import Input from "../components/ui/Input.vue";
 import { computed, reactive } from "vue";
 import Frame from "./Frame.vue";
 import TagChoices from "./TagChoices.vue";
@@ -113,14 +115,14 @@ async function save() {
   >
     <div id="itemForm" class="form-grid">
       <label class="form-group"
-        >物品名称<input
+        >物品名称<Input
           class="form-control"
           id="itemName"
           v-model.trim="form.name"
           required
       /></label>
       <label class="form-group"
-        >物品头像<input
+        >物品头像<Input
           class="form-control emoji-avatar"
           id="itemAvatar"
           maxlength="32"
@@ -232,7 +234,7 @@ async function save() {
         </label>
       </div>
       <label class="form-group" style="grid-column: 1/-1"
-        >说明<textarea
+        >说明<Textarea
           id="itemDescription"
           class="form-control"
           v-model="form.description"

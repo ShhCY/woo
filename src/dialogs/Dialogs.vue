@@ -1,12 +1,17 @@
 <script setup lang="ts">
-import { ref, watchPostEffect, onErrorCaptured } from "vue";
-import { panels, closeModal } from "../app/components/modal.ts";
+import { Toaster } from "vue-sonner";
+import "vue-sonner/style.css";
 import {
-  notice,
-  failed,
-  question,
-  reportError,
-} from "../app/components/feedback.ts";
+  AlertDialogRoot,
+  AlertDialogContent,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogOverlay,
+  AlertDialogCancel,
+} from "reka-ui";
+import { onErrorCaptured } from "vue";
+import { panels, closeModal } from "../app/components/modal.ts";
+import { question, reportError } from "../app/components/feedback.ts";
 import { menu } from "../app/components/menu.ts";
 import { offlineStatus } from "../app/pwa/install.ts";
 import ChoiceMenu from "./ChoiceMenu.vue";
@@ -17,15 +22,10 @@ import Manager from "./Manager.vue";
 import Pending from "./Pending.vue";
 import Detail from "./Detail.vue";
 import Operations from "./Operations.vue";
-const dialog = ref<HTMLDialogElement>();
-watchPostEffect(() => {
-  if (question.value && dialog.value && !dialog.value.open)
-    dialog.value.showModal();
-});
-function answer() {
+function answer(ok = false) {
   const q = question.value;
   question.value = undefined;
-  q?.resolve(dialog.value?.returnValue === "ok");
+  q?.resolve(ok);
 }
 onErrorCaptured((e) => {
   reportError(String(e));
@@ -69,51 +69,50 @@ onErrorCaptured((e) => {
       v-if="menu"
       :key="menu.anchor.id || menu.anchor.textContent || 'menu'"
     />
-    <dialog
+    <AlertDialogRoot
       v-if="question"
-      ref="dialog"
-      class="confirm-dialog"
-      aria-labelledby="confirmTitle"
-      aria-describedby="confirmMessage"
-      @close="answer"
-    >
-      <div class="modal-title" id="confirmTitle">
-        {{ question.info?.title ?? question.action }}
-      </div>
-      <p id="confirmMessage">{{ question.message }}</p>
-      <template v-if="question.info"
-        ><dl class="reference-counts">
-          <div v-for="[label, count] in question.info.rows" :key="label">
-            <dt>{{ label }}</dt>
-            <dd>{{ count }}</dd>
-          </div>
-        </dl>
-        <p class="muted reference-hint">{{ question.info.hint }}</p></template
-      >
-      <form v-if="question.info" method="dialog">
-        <button class="btn primary" autofocus value="ok">
-          {{ question.action }}
-        </button>
-      </form>
-      <form v-else method="dialog">
-        <button class="btn" autofocus value="cancel">取消</button
-        ><button
-          class="btn"
-          :class="question.danger ? 'danger' : 'primary'"
-          value="ok"
+      :open="true"
+      @update:open="!$event && answer()"
+      ><AlertDialogOverlay class="woo-alert-layer" /><AlertDialogContent
+        class="confirm-dialog"
+        @escape-key-down.stop
+        ><AlertDialogTitle class="modal-title">{{
+          question.info?.title ?? question.action
+        }}</AlertDialogTitle
+        ><AlertDialogDescription id="confirmMessage">{{
+          question.message
+        }}</AlertDialogDescription>
+        <template v-if="question.info"
+          ><dl class="reference-counts">
+            <div v-for="[label, count] in question.info.rows" :key="label">
+              <dt>{{ label }}</dt>
+              <dd>{{ count }}</dd>
+            </div>
+          </dl>
+          <p class="muted reference-hint">{{ question.info.hint }}</p></template
         >
-          {{ question.action }}
-        </button>
-      </form>
-    </dialog>
-    <div id="toastRoot" aria-live="polite">
-      <div v-if="notice" class="toast" :role="failed ? 'alert' : 'status'">
-        {{ notice }}
-        <button class="btn small" v-if="failed" @click="notice = ''">
-          关闭
-        </button>
-      </div>
-    </div>
+        <div class="woo-alert-actions">
+          <AlertDialogCancel
+            v-if="!question.info"
+            class="btn"
+            value="cancel"
+            @click="answer()"
+            >取消</AlertDialogCancel
+          ><button
+            class="btn"
+            :class="question.danger ? 'danger' : 'primary'"
+            value="ok"
+            @click="answer(true)"
+          >
+            {{ question.action }}
+          </button>
+        </div></AlertDialogContent
+      ></AlertDialogRoot
+    ><Toaster
+      position="bottom-center"
+      :visible-toasts="3"
+      :toast-options="{ style: { fontFamily: 'inherit' } }"
+    />
   </Teleport>
 </template>
 <style scoped>
@@ -140,7 +139,7 @@ onErrorCaptured((e) => {
   color: #525d6c;
 }
 @media (max-width: 480px) {
-  .reference-hint + form .btn {
+  .reference-hint + .woo-alert-actions .btn {
     width: 100%;
     min-height: 44px;
   }

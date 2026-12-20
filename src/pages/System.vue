@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { ToggleGroupRoot, ToggleGroupItem } from "reka-ui";
+import TagChoices from "../dialogs/TagChoices.vue";
+
+import Input from "../components/ui/Input.vue";
 import CreateButton from "./CreateButton.vue";
 import { useSwipe } from "@vueuse/core";
 import MoreMenu from "./MoreMenu.vue";
@@ -17,7 +21,6 @@ import Stats from "./Stats.vue";
 import SortButton from "./SortButton.vue";
 import Inventory from "./Inventory.vue";
 import Categories from "./Categories.vue";
-import Tag from "./Tag.vue";
 const system = computed(() => getSystem(state.systemId));
 const sheet = ref<HTMLDialogElement>(null!),
   filters = ref<HTMLDialogElement>(null!),
@@ -117,7 +120,7 @@ function settings(id: string) {
       <section class="inventory-section">
         <div class="inventory-tools">
           <div class="inventory-search">
-            <input
+            <Input
               class="field"
               id="keywordInput"
               placeholder="搜索物品…"
@@ -145,17 +148,27 @@ function settings(id: string) {
           </div>
           <div class="inventory-display">
             <SortButton />
-            <div class="view-toggle">
-              <button
+            <ToggleGroupRoot
+              type="single"
+              aria-label="物品视图"
+              class="view-toggle"
+              :model-value="state.view"
+              @update:model-value="
+                (v) => {
+                  if (v) state.view = String(v);
+                }
+              "
+            >
+              <ToggleGroupItem
+                :value="mode"
                 v-for="(label, mode) in { list: '列表', card: '卡片' }"
                 :key="mode"
                 :class="{ active: state.view === mode }"
                 :data-view="mode"
-                @click="state.view = mode"
               >
                 {{ label }}
-              </button>
-            </div>
+              </ToggleGroupItem></ToggleGroupRoot
+            >
           </div>
         </div>
         <dialog
@@ -201,20 +214,11 @@ function settings(id: string) {
             </fieldset>
             <fieldset>
               <legend>标签</legend>
-              <div class="checkbox-list">
-                <label
-                  class="checkbox-chip"
-                  v-for="tag in db.tagDefinitions"
-                  :key="tag.id"
-                  ><input
-                    type="checkbox"
-                    name="filterTag"
-                    :value="tag.id"
-                    v-model="state.tagIds" /><Tag :tag="tag" /></label
-                ><span v-if="!db.tagDefinitions.length" class="muted"
-                  >暂无标签</span
-                >
-              </div>
+              <TagChoices
+                :tags="db.tagDefinitions"
+                name="filterTag"
+                v-model="state.tagIds"
+              />
             </fieldset>
             <fieldset>
               <legend>标签匹配</legend>

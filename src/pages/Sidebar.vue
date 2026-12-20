@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { FocusScope } from "reka-ui";
+
 import { computed, ref, nextTick } from "vue";
 import { PanelLeft, X } from "lucide-vue-next";
 import { useShell } from "../shell";
@@ -44,80 +46,92 @@ function focusTrigger() {
 }
 </script>
 <template>
-  <aside class="sidebar" id="sidebar" :class="{ 'mobile-open': shell.open }">
-    <button
-      class="fold"
-      @click="shell.collapsed = !shell.collapsed"
-      :aria-label="shell.collapsed ? '展开导航' : '收起导航'"
-    >
-      <PanelLeft :size="19" />
-    </button>
-    <div class="sidebar-scroll">
-      <a
-        class="brand"
-        href="#/"
-        aria-label="东西总览"
-        @click.prevent="go('home')"
-        ><img
-          class="brand-logo"
-          :src="'/woo/assets/images/logo.svg'"
-          alt="东西 Logo"
-        /><span class="brand-text">东西</span></a
-      >
+  <FocusScope
+    as-child
+    :trapped="shell.open"
+    :loop="shell.open"
+    @mount-auto-focus.prevent
+    ><aside class="sidebar" id="sidebar" :class="{ 'mobile-open': shell.open }">
       <button
-        v-for="(label, name) in { home: '总览', search: '搜索' }"
-        :key="name"
-        class="nav-item"
-        :class="{ active: state.page === name }"
-        :data-page="name"
-        @click="go(name)"
+        class="fold"
+        @click="shell.collapsed = !shell.collapsed"
+        :aria-label="shell.collapsed ? '展开导航' : '收起导航'"
       >
-        {{ label }}
+        <PanelLeft :size="19" />
       </button>
-      <div class="nav-label system-nav-label">系统</div>
-      <div id="systemNav" class="system-nav">
-        <button
-          v-for="s in systems"
-          :key="s.id"
-          class="nav-item"
-          :class="{
-            active: state.systemId === s.id && state.page === 'system',
-          }"
-          :data-system="s.id"
-          @click="go('system', s.id)"
+      <div class="sidebar-scroll">
+        <a
+          class="brand"
+          href="#/"
+          aria-label="东西总览"
+          @click.prevent="go('home')"
+          ><img
+            class="brand-logo"
+            :src="'/woo/assets/images/logo.svg'"
+            alt="东西 Logo"
+          /><span class="brand-text">东西</span></a
         >
-          <span>{{ s.name }}</span><span class="nav-count">{{ s.count }}</span>
-        </button>
-      </div>
-      <div class="sidebar-group" v-for="(links, title) in groups" :key="title">
-        <div class="nav-label">{{ title }}</div>
         <button
-          v-for="(label, name) in links"
+          v-for="(label, name) in { home: '总览', search: '搜索' }"
           :key="name"
-          :data-page="name"
           class="nav-item"
           :class="{ active: state.page === name }"
+          :data-page="name"
           @click="go(name)"
         >
           {{ label }}
         </button>
-      </div>
-      <div class="about-woo">
-        <button
-          class="nav-item"
-          id="aboutWoo"
-          type="button"
-          aria-haspopup="dialog"
-          @click="
-            shell.close();
-            showAbout();
-          "
+        <div class="nav-label system-nav-label">系统</div>
+        <div id="systemNav" class="system-nav">
+          <button
+            v-for="s in systems"
+            :key="s.id"
+            class="nav-item"
+            :class="{
+              active: state.systemId === s.id && state.page === 'system',
+            }"
+            :data-system="s.id"
+            @click="go('system', s.id)"
+          >
+            <span>{{ s.name }}</span><span class="nav-count">{{
+              s.count
+            }}</span>
+          </button>
+        </div>
+        <div
+          class="sidebar-group"
+          v-for="(links, title) in groups"
+          :key="title"
         >
-          关于东西
-        </button>
+          <div class="nav-label">{{ title }}</div>
+          <button
+            v-for="(label, name) in links"
+            :key="name"
+            :data-page="name"
+            class="nav-item"
+            :class="{ active: state.page === name }"
+            @click="go(name)"
+          >
+            {{ label }}
+          </button>
+        </div>
+        <div class="about-woo">
+          <button
+            class="nav-item"
+            id="aboutWoo"
+            type="button"
+            aria-haspopup="dialog"
+            @click="
+              shell.close();
+              showAbout();
+            "
+          >
+            关于东西
+          </button>
+        </div>
       </div>
-    </div>
-  </aside>
+    </aside></FocusScope
+  >
   <div
     class="mobile-sidebar-backdrop"
     id="mobileSidebarBackdrop"

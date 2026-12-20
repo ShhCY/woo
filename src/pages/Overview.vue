@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Input from "../components/ui/Input.vue";
 import CreateButton from "./CreateButton.vue";
 import { Switch } from "../components/ui/switch";
 import { ChevronRight } from "lucide-vue-next";
@@ -63,7 +64,7 @@ function show(code: string) {
       @click="openItemModal()"
   /></PageHeader>
   <div v-if="search" class="global-search">
-    <input
+    <Input
       type="search"
       id="globalSearch"
       class="field"
