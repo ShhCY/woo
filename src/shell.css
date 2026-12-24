@@ -418,7 +418,7 @@
 #woo .item-card:hover {
   background-color: var(--hover);
 }
-#woo .item-card:has(:checked) {
+#woo .item-card:has(:checked, [aria-checked="true"]) {
   background-color: var(--selected);
   border-color: var(--primary);
 }
@@ -455,7 +455,7 @@
   width: 30px;
   cursor: pointer;
 }
-#woo .card-select input {
+#woo .card-select [role="checkbox"] {
   width: 16px;
   height: 16px;
   accent-color: var(--primary);
@@ -754,7 +754,7 @@ button.create-action {
 #woo .item-table tr:hover td:last-child {
   background: var(--hover);
 }
-#woo .item-table tr:has(:checked) td:last-child {
+#woo .item-table tr:has(:checked, [aria-checked="true"]) td:last-child {
   background: var(--selected);
 }
 #woo .item-table :is(td, th):nth-child(4) {

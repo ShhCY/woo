@@ -1,10 +1,8 @@
 <script setup lang="ts">
+import Tooltip from "../components/ui/Tooltip.vue";
+
 import {
   DropdownMenuRoot,
-  TooltipRoot,
-  TooltipTrigger,
-  TooltipContent,
-  TooltipPortal,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -24,19 +22,13 @@ defineProps<{
 </script>
 <template>
   <DropdownMenuRoot :modal="false"
-    ><TooltipRoot :disabled="!triggerId"
-      ><TooltipTrigger as-child
-        ><DropdownMenuTrigger
-          type="button"
-          class="icon-btn more-trigger"
-          :id="triggerId"
-          :aria-label="label"
-          ><Ellipsis :size="20" /></DropdownMenuTrigger></TooltipTrigger
-      ><TooltipPortal
-        ><TooltipContent class="woo-tip" :side-offset="6">{{
-          label
-        }}</TooltipContent></TooltipPortal
-      ></TooltipRoot
+    ><Tooltip :label="label" :disabled="!triggerId"
+      ><DropdownMenuTrigger
+        type="button"
+        class="icon-btn more-trigger"
+        :id="triggerId"
+        :aria-label="label"
+        ><Ellipsis :size="20" /></DropdownMenuTrigger></Tooltip
     ><DropdownMenuPortal
       ><DropdownMenuContent
         class="woo-more"

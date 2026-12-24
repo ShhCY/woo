@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { Button } from "../components/ui/button";
+import Empty from "../components/ui/Empty.vue";
+
 import MoreMenu from "./MoreMenu.vue";
 
 import CreateButton from "./CreateButton.vue";
@@ -104,10 +107,12 @@ function description(row: TagDefinition | Attribute) {
           />
         </div>
       </div>
-      <div v-if="!rows.length" class="empty">
+      <Empty v-if="!rows.length">
         暂无{{ name
-        }}<button class="btn" @click="edit()">新建{{ name }}</button>
-      </div>
+        }}<Button variant="ghost" class="btn" @click="edit()"
+          >新建{{ name }}</Button
+        >
+      </Empty>
     </div>
   </section>
 </template>

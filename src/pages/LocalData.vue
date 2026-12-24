@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Button } from "../components/ui/button";
+
 import { FileDown, FileUp } from "@lucide/vue";
 import PageHeader from "./PageHeader.vue";
 import BackupList from "./BackupList.vue";
@@ -89,9 +91,14 @@ function chooseFile() {
       <p class="muted">
         清空当前浏览器中的物品管理数据。此操作不可撤销，请先导出备份。
       </p>
-      <button class="btn danger" id="resetDataBtn" @click="resetData">
+      <Button
+        variant="ghost"
+        class="btn danger"
+        id="resetDataBtn"
+        @click="resetData"
+      >
         清空并重新初始化
-      </button>
+      </Button>
     </div>
   </section>
 </template>

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { Button } from "../components/ui/button";
+import Empty from "../components/ui/Empty.vue";
+
 import StatCard from "./StatCard.vue";
 
 import { routes } from "../routes.ts";
@@ -98,9 +101,14 @@ function show(code: string) {
       ><section class="systems-section">
         <div class="panel-header">
           <div class="panel-title">系统</div>
-          <button class="btn" id="addSystemBtn" @click="manageSystems">
+          <Button
+            variant="ghost"
+            class="btn"
+            id="addSystemBtn"
+            @click="manageSystems"
+          >
             管理系统
-          </button>
+          </Button>
         </div>
         <div class="panel-body system-grid-wrap">
           <div class="system-grid">
@@ -119,11 +127,15 @@ function show(code: string) {
                 >{{ itemCount(s.id) }} 条记录</span
               >
             </button>
-            <div v-if="!systems.length" class="empty">
-              还没有物品系统<button class="btn" @click="manageSystems">
+            <Empty v-if="!systems.length">
+              还没有物品系统<Button
+                variant="ghost"
+                class="btn"
+                @click="manageSystems"
+              >
                 新建系统
-              </button>
-            </div>
+              </Button>
+            </Empty>
           </div>
         </div>
       </section>
@@ -181,8 +193,9 @@ function show(code: string) {
                 quantity /></template
           ></span>
         </div>
-        <div v-if="!rows.length" class="empty">
-          未找到符合条件的物品<button
+        <Empty v-if="!rows.length">
+          未找到符合条件的物品<Button
+            variant="ghost"
             class="btn"
             v-if="search"
             @click="
@@ -191,8 +204,8 @@ function show(code: string) {
             "
           >
             清除筛选
-          </button>
-        </div>
+          </Button>
+        </Empty>
       </div>
     </section>
   </div>

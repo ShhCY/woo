@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue";
-import { Check } from "@lucide/vue";
+import { Check, Minus } from "@lucide/vue";
 import { reactiveOmit } from "@vueuse/core";
 import { cn } from "./cn";
 import {
@@ -38,7 +38,10 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
       class="grid place-content-center text-current transition-none"
     >
       <slot v-bind="slotProps">
-        <Check class="size-3.5" />
+        <Minus
+          v-if="props.modelValue === 'indeterminate'"
+          class="size-3.5"
+        /><Check v-else class="size-3.5" />
       </slot>
     </CheckboxIndicator>
   </CheckboxRoot>

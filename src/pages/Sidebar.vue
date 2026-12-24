@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Button } from "../components/ui/button";
+
 import { useLayout } from "../breakpoints";
 const { desktop } = useLayout();
 
@@ -187,7 +189,8 @@ function focusTrigger() {
             <p>支持离线使用、JSON 备份和 Supabase 多设备同步。</p>
           </div>
           <div class="modal-footer">
-            <button
+            <Button
+              variant="ghost"
               class="btn primary"
               id="installApp"
               @click="
@@ -196,7 +199,7 @@ function focusTrigger() {
               "
             >
               安装东西
-            </button>
+            </Button>
           </div>
         </DialogContent></DialogOverlay
       ></DialogPortal

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import Checkbox from "../components/ui/Checkbox.vue";
+
+import { Button } from "../components/ui/button";
+
 import Empty from "../components/ui/Empty.vue";
 
 import { computed } from "vue";
@@ -18,11 +22,9 @@ const filtered = computed(
     state.statuses.length ||
     state.tagIds.length,
 );
-function selectAll(event: Event) {
+function selectAll(checked: boolean | string) {
   state.selection = new Set(
-    (event.target as HTMLInputElement).checked
-      ? items.value.map((i) => i.id)
-      : [],
+    checked === true ? items.value.map((i) => i.id) : [],
   );
 }
 </script>
@@ -30,21 +32,21 @@ function selectAll(event: Event) {
   <div id="itemListRoot">
     <div class="batch-bar" v-if="state.selection">
       <label
-        ><input
-          type="checkbox"
+        ><Checkbox
           id="pickAll"
-          :checked="!!items.length && state.selection.size === items.length"
-          :indeterminate="
+          :model-value="
             state.selection.size > 0 && state.selection.size < items.length
+              ? 'indeterminate'
+              : !!items.length && state.selection.size === items.length
           "
-          @change="selectAll"
-        />
-        全选</label
+          @update:model-value="selectAll"
+        />全选</label
       >
       <span id="pickedCount" aria-live="polite"
         >已选 {{ state.selection.size }} 项</span
       >
-      <button
+      <Button
+        variant="ghost"
         v-for="(label, code) in batchActions"
         :key="code"
         class="btn small"
@@ -59,8 +61,9 @@ function selectAll(event: Event) {
               ? "移动"
               : label.slice(2)
         }}</span>
-      </button>
-      <button
+      </Button>
+      <Button
+        variant="ghost"
         class="btn small primary"
         id="applyBatch"
         aria-haspopup="menu"
@@ -68,14 +71,20 @@ function selectAll(event: Event) {
         @click="openBatch"
       >
         更多
-      </button>
-      <button class="btn small" id="exitBatch" @click="state.selection = null">
+      </Button>
+      <Button
+        variant="ghost"
+        class="btn small"
+        id="exitBatch"
+        @click="state.selection = null"
+      >
         退出
-      </button>
+      </Button>
     </div>
     <div v-else class="inventory-results">
       <span>{{ items.length }} 条物品</span
-      ><button
+      ><Button
+        variant="ghost"
         type="button"
         v-if="state.categoryId"
         data-remove-filter="category"
@@ -83,8 +92,9 @@ function selectAll(event: Event) {
         @click="state.categoryId = null"
       >
         {{ getCategoryPath(state.categoryId) }} ×
-      </button>
-      <button
+      </Button>
+      <Button
+        variant="ghost"
         class="btn"
         v-for="code in state.statuses"
         :key="code"
@@ -93,8 +103,9 @@ function selectAll(event: Event) {
         @click="state.statuses = state.statuses.filter((x) => x !== code)"
       >
         {{ STATUS[code].name }} ×
-      </button>
-      <button
+      </Button>
+      <Button
+        variant="ghost"
         class="btn"
         v-for="id in state.tagIds"
         :key="'tag' + id"
@@ -103,24 +114,26 @@ function selectAll(event: Event) {
         @click="state.tagIds = state.tagIds.filter((x) => x !== id)"
       >
         <Tag v-if="getTag(id)" :tag="getTag(id)!" /> ×
-      </button>
-      <button
+      </Button>
+      <Button
+        variant="ghost"
         class="btn"
         v-if="filtered"
         data-remove-filter="all"
         @click="emit('reset', true)"
       >
         清除
-      </button>
+      </Button>
     </div>
     <Empty v-if="!items.length">
       {{ filtered ? "未找到符合条件的物品" : "暂无物品"
-      }}<button
+      }}<Button
+        variant="ghost"
         class="btn"
         @click="filtered ? emit('reset', true) : emit('add')"
       >
         {{ filtered ? "清除筛选" : "新增物品" }}
-      </button>
+      </Button>
     </Empty>
     <div v-else-if="state.view === 'card'" class="item-cards">
       <ItemRow v-for="item in items" :item="item" :key="item.id" card />

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Button } from "../components/ui/button";
+
 import ItemAvatar from "../pages/ItemAvatar.vue";
 
 import Frame from "./Frame.vue";
@@ -112,14 +114,16 @@ function edit(copy = false) {
       </div>
     </div>
     <template #footer v-if="current(item)"
-      ><button
+      ><Button
+        variant="ghost"
         type="button"
         class="btn danger"
         id="detailDeleteBtn"
         @click="remove"
       >
-        删除</button
-      ><button
+        删除</Button
+      ><Button
+        variant="ghost"
         type="button"
         class="btn"
         id="detailArchive"
@@ -128,17 +132,24 @@ function edit(copy = false) {
           archiveDialog([item]);
         "
       >
-        归档</button
-      ><button type="button" class="btn" id="detailCopyBtn" @click="edit(true)">
-        复制</button
-      ><button
+        归档</Button
+      ><Button
+        variant="ghost"
+        type="button"
+        class="btn"
+        id="detailCopyBtn"
+        @click="edit(true)"
+      >
+        复制</Button
+      ><Button
+        variant="ghost"
         type="button"
         class="btn primary"
         id="detailEditBtn"
         @click="edit()"
       >
         编辑
-      </button></template
+      </Button></template
     >
   </Frame>
 </template>

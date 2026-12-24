@@ -1,16 +1,12 @@
 <script setup lang="ts">
+import QuantityField from "../components/ui/QuantityField.vue";
+import StatusBadge from "../components/ui/StatusBadge.vue";
+
 import FormField from "../components/ui/FormField.vue";
 import CreateButton from "../pages/CreateButton.vue";
 import CategoryField from "./CategoryField.vue";
 
-import {
-  NumberFieldRoot,
-  NumberFieldIncrement,
-  NumberFieldDecrement,
-  NumberFieldInput,
-  RadioGroupRoot,
-  RadioGroupItem,
-} from "reka-ui";
+import { RadioGroupRoot, RadioGroupItem } from "reka-ui";
 
 import Select from "../components/ui/Select.vue";
 
@@ -36,7 +32,6 @@ import { compareOrder } from "../app/core/model.ts";
 import { getSystem, getCategoryPath, getItemTags } from "../app/core/query.ts";
 import { archive } from "../app/services/records.ts";
 import { state } from "../app/state.ts";
-import { STATUS } from "../app/config.ts";
 
 const { panel: p } = defineProps<{
   panel: Extract<Panel, { kind: "archive" | "restore" | "batch" }>;
@@ -206,16 +201,13 @@ async function submit() {
           required
           v-model="f.archivedAt"
       /></label>
-      <label v-if="items.length === 1 && !editing"
-        >归档数量<input
+      <div v-if="items.length === 1 && !editing">
+        归档数量<QuantityField
           id="archiveQty"
-          class="form-control"
-          type="number"
-          min="1"
           :max="item.quantity"
-          required
-          v-model.number="f.quantity"
-      /></label>
+          v-model="f.quantity"
+        />
+      </div>
       <label
         >说明<Textarea
           class="form-control"
@@ -254,23 +246,8 @@ async function submit() {
     ></template>
     <template v-else-if="op === 'quantity'"
       ><p>{{ item.name }}</p>
-      <NumberFieldRoot
-        class="stepper"
-        v-model="f.quantity"
-        :min="1"
-        :format-options="{ useGrouping: false }"
-        ><NumberFieldDecrement class="btn" id="minusQty" aria-label="减少"
-          >−</NumberFieldDecrement
-        ><NumberFieldInput
-          class="form-control"
-          id="qty"
-          required
-          aria-label="数量"
-        /><NumberFieldIncrement class="btn" id="plusQty" aria-label="增加"
-          >＋</NumberFieldIncrement
-        ></NumberFieldRoot
-      ></template
-    >
+      <QuantityField v-model="f.quantity" id="qty"
+    /></template>
     <div v-else id="batchValue">
       <RadioGroupRoot
         v-if="op === 'status'"
@@ -282,11 +259,8 @@ async function submit() {
           v-for="[id, name] in statusChoices"
           :key="id"
           :value="id"
-          ><span :class="['status', STATUS[id].className]">{{
-            name
-          }}</span></RadioGroupItem
-        ></RadioGroupRoot
-      >
+          ><StatusBadge :code="id" :label="name" /></RadioGroupItem
+      ></RadioGroupRoot>
       <template v-else-if="op === 'categoryId'"
         ><div class="form-grid">
           <Scope

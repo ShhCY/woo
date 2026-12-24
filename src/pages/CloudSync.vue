@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Button } from "../components/ui/button";
+
 import {
   CollapsibleRoot,
   CollapsibleTrigger,
@@ -329,14 +331,15 @@ async function copySQL() {
             </div>
           </div>
           <div class="sync-actions" style="margin-top: 12px">
-            <button
+            <Button
+              variant="ghost"
               class="btn primary"
               id="saveSupabaseConfigBtn"
               @click="run(configureSupabase)"
               :disabled="busy"
             >
               保存并连接
-            </button>
+            </Button>
           </div>
         </div>
       </CollapsibleContent></CollapsibleRoot
@@ -352,30 +355,33 @@ async function copySQL() {
         {{ status }}
       </div>
       <div class="sync-actions" style="margin-top: 14px">
-        <button
+        <Button
+          variant="ghost"
           class="btn"
           id="checkSupabaseBtn"
           @click="run(checkSupabaseRemote)"
           :disabled="disabled"
         >
           检查云端版本
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
           class="btn"
           id="downloadSupabaseBtn"
           @click="run(downloadSupabaseData)"
           :disabled="disabled"
         >
           下载云端数据
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
           class="btn primary"
           id="uploadSupabaseBtn"
           @click="run(uploadSupabaseData)"
           :disabled="disabled"
         >
           上传本机数据
-        </button>
+        </Button>
       </div>
       <p class="sync-note">
         最近同步方向：{{ direction || "暂无记录" }}。同步采用手动上传 /
@@ -389,9 +395,14 @@ async function copySQL() {
       >首次使用 · 云端建表 SQL<ChevronDown :size="18" /></CollapsibleTrigger
     ><CollapsibleContent>
       <div class="panel-body">
-        <button class="btn sync-copy" id="copySQL" @click="copySQL">
+        <Button
+          variant="ghost"
+          class="btn sync-copy"
+          id="copySQL"
+          @click="copySQL"
+        >
           复制 SQL
-        </button>
+        </Button>
         <p class="muted" style="margin-top: 0; line-height: 1.7">
           在 Supabase 控制台打开 SQL Editor，新建查询并执行以下
           SQL（只需执行一次）。之后回到本页填写 URL 和 Key 即可同步。

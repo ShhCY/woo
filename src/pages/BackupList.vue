@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Button } from "../components/ui/button";
+
 import { readRaw } from "../app/repositories/inventory";
 import { db, replaceDB, loadWarning } from "../app/core/database.ts";
 import {
@@ -112,11 +114,15 @@ async function audit() {
 </script>
 <template>
   <div class="actions">
-    <button class="btn" id="manualBackup" @click="manual">手动备份</button
-    ><button class="btn" id="auditDB" @click="audit">检查完整性</button>
+    <Button variant="ghost" class="btn" id="manualBackup" @click="manual"
+      >手动备份</Button
+    ><Button variant="ghost" class="btn" id="auditDB" @click="audit"
+      >检查完整性</Button
+    >
   </div>
   <div v-if="backupWarning" role="alert">
-    {{ backupWarning }}<button class="btn" @click="retry">重试</button>
+    {{ backupWarning
+    }}<Button variant="ghost" class="btn" @click="retry">重试</Button>
   </div>
   <div id="backups">
     <div v-if="!entries.length">{{ message }}</div>
@@ -128,7 +134,8 @@ async function audit() {
         · {{ size(b) }} KB
       </div>
       <div class="row-actions">
-        <button
+        <Button
+          variant="ghost"
           v-for="op in ['导出', '恢复', '删除']"
           :key="op"
           class="btn small"
@@ -136,7 +143,7 @@ async function audit() {
           @click="action(b, op)"
         >
           {{ op }}
-        </button>
+        </Button>
       </div>
     </div>
   </div>

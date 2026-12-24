@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../components/ui/StatusBadge.vue";
 import { STATUS } from "../app/config.ts";
 import { statusPopup } from "../app/components/menu.ts";
 import { openQuantity, applyItems } from "../app/components/batch.ts";
@@ -31,8 +32,6 @@ function change(event: MouseEvent) {
     :data-quantity="quantity ? '' : undefined"
     @click="!readonly && ($event.stopPropagation(), change($event))"
     ><template v-if="quantity">× {{ item.quantity }}</template
-    ><span v-else :class="['status', STATUS[item.status].className]">{{
-      STATUS[item.status].name
-    }}</span></component
-  >
+    ><StatusBadge v-else :code="item.status"
+  /></component>
 </template>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Empty from "../components/ui/Empty.vue";
+
 import CategoryTree from "./CategoryTree.vue";
 import { VueDraggable } from "vue-draggable-plus";
 import { GripVertical } from "@lucide/vue";
@@ -113,9 +115,9 @@ function move(from: number, to: number) {
         <MoreMenu :label="r.name + '更多操作'" :actions="actions(r.id, i)" />
       </div>
     </VueDraggable>
-    <div class="empty" v-if="systemId ? !categories.length : !rows.length">
+    <Empty v-if="systemId ? !categories.length : !rows.length">
       暂无{{ systemId ? "分类" : "系统" }}
-    </div>
+    </Empty>
     <template #header
       ><CreateButton
         :id="systemId ? 'newCategory' : 'newSystem'"

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Button } from "../components/ui/button";
+
 import CategoryTree from "../dialogs/CategoryTree.vue";
 import { openModal } from "../app/components/modal.ts";
 import { db } from "../app/core/database.ts";
@@ -65,7 +67,8 @@ function toggleMode() {
             ><small>{{ categoryCount(row.id) }}</small></template
           ></CategoryTree
         >
-        <button
+        <Button
+          variant="ghost"
           v-if="!visible.length"
           class="btn small"
           @click="
@@ -79,7 +82,7 @@ function toggleMode() {
           "
         >
           新建分类
-        </button>
+        </Button>
       </div>
     </div>
   </section>

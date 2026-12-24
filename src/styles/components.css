@@ -409,7 +409,7 @@ button.stat-card {
   margin-top: var(--space-xs);
 }
 .choice-popup [aria-checked="true"],
-.checkbox-chip:has(:checked) {
+.checkbox-chip:has(:checked, [aria-checked="true"]) {
   color: var(--primary);
   background: var(--primary-light);
 }
@@ -439,7 +439,7 @@ button.stat-card {
   white-space: normal;
   min-width: 0;
 }
-.checkbox-chip:has(:checked),
+.checkbox-chip:has(:checked, [aria-checked="true"]),
 .category-tree-filter:is([aria-pressed="true"], .primary) {
   background: var(--primary-light);
   border-color: var(--line);
@@ -660,4 +660,31 @@ button.stat-card {
   from {
     opacity: 0;
   }
+}
+button[data-slot="checkbox"] {
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+  border: 1px solid var(--muted);
+  background: white;
+  border-radius: 4px;
+  flex: none;
+}
+button[data-slot="checkbox"][aria-checked="true"],
+button[data-slot="checkbox"][aria-checked="mixed"] {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+.filter-options button[role="radio"] {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.filter-options button[role="radio"][aria-checked="true"] {
+  background: var(--selected);
+  color: var(--primary);
 }

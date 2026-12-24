@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import QuantityField from "../components/ui/QuantityField.vue";
+import StatusBadge from "../components/ui/StatusBadge.vue";
+
 import FormField from "../components/ui/FormField.vue";
 
 import CreateButton from "../pages/CreateButton.vue";
@@ -169,16 +172,9 @@ async function save() {
         v-model:system="form.system"
         v-model:category="form.category"
       />
-      <label class="form-group"
-        >数量<input
-          class="form-control"
-          id="itemQuantity"
-          type="number"
-          min="1"
-          step="1"
-          v-model.number="form.quantity"
-          required
-      /></label>
+      <div class="form-group">
+        数量<QuantityField v-model="form.quantity" id="itemQuantity" />
+      </div>
       <div class="form-group">
         状态<button
           type="button"
@@ -193,9 +189,7 @@ async function save() {
             )
           "
         >
-          <span :class="['status', STATUS[form.status].className]">{{
-            STATUS[form.status].name
-          }}</span>
+          <StatusBadge :code="form.status" />
         </button>
       </div>
       <FormField label="标签" style="grid-column: 1/-1"

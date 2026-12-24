@@ -117,7 +117,7 @@ test("手机列表独立横滚，卡片选择后按批量归档", async ({ page 
       .evaluate((el) => el.scrollWidth - el.clientWidth),
   ).toBeLessThanOrEqual(1);
   await page.locator('[data-view="card"]').click();
-  await page.locator(".card-select input").first().click();
+  await page.locator(".card-select [role=checkbox]").first().click();
   await page.locator('[data-batch="archive"]').click();
   await expect(
     page.getByText("归档物品 · 已选 1 项", { exact: true }),
@@ -268,8 +268,8 @@ test("分类路径筛选与移动排序", async ({ page }) => {
   await sheet.getByText("升序").click();
   await sheet.getByText("完成").click();
   await expect(page.locator(".item-sort")).toHaveAttribute(
-    "title",
-    "名称 · 升序",
+    "aria-label",
+    "物品排序，名称 · 升序",
   );
   await page.locator('[data-view="card"]').click();
   await page.locator(".category-path").first().click();
