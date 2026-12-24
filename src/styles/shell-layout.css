@@ -131,7 +131,7 @@
   align-items: center;
   padding: 10px 0;
 }
-.order-row span {
+.order-row span:not(.category-tree-toggle) {
   flex: 1;
   overflow-wrap: anywhere;
 }

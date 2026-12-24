@@ -155,7 +155,8 @@
   margin: 18px 0 0;
 }
 .about-card .btn {
-  width: 100%;
+  flex: 1 1 0;
+  min-width: 0;
 }
 .sync-sql {
   background: #1f2937;

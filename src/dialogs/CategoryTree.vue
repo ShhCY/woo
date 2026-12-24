@@ -81,7 +81,7 @@ function update(ids: string[]) {
         v-slot="{ isExpanded, handleToggle }"
         class="woo-node"
         :class="{ 'order-row': mode === 'manage' }"
-        :style="{ '--indent': Math.min(8, entry.level - 1) * 12 + 'px' }"
+        :style="{ '--indent': Math.min(8, entry.level - 1) * 14 + 'px' }"
         @select.prevent="mode !== 'manage' && emit('choose', entry.value.id)"
         @toggle="
           (e) => {
@@ -147,7 +147,7 @@ function update(ids: string[]) {
   min-height: 40px;
 }
 .woo-node .category-tree-toggle {
-  width: 18px;
+  width: 20px;
   height: 36px;
 }
 .node-title {
@@ -174,7 +174,7 @@ function update(ids: string[]) {
   white-space: nowrap;
 }
 .tree-all {
-  padding-left: 26px;
+  padding-left: 28px;
   cursor: pointer;
 }
 .category-tree-list.top-only .tree-all {

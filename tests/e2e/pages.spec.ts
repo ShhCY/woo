@@ -457,3 +457,33 @@ test("手机导航与面板共用弹层，返回优先关闭并恢复焦点", as
   await expect(page.getByRole("dialog", { name: "侧边导航栏" })).toBeHidden();
   await expect(nav).toBeFocused();
 });
+for (const width of [320, 1280]) {
+  test("关于按钮边界和管理分类缩进 " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto("./#/systems/sys-home");
+    if (width < 1024) await page.locator("#mobileMenuBtn").click();
+    await page.locator("#aboutWoo").click();
+    await expect(page.locator("#checkUpdate")).toBeVisible();
+    const card = (await page.locator(".about-card").boundingBox())!;
+    const a = (await page.locator("#checkUpdate").boundingBox())!;
+    const b = (await page.locator("#installApp").boundingBox())!;
+    expect(a.x).toBeGreaterThan(card.x);
+    expect(b.x + b.width).toBeLessThan(card.x + card.width);
+    expect(a.y).toBe(b.y);
+    expect(Math.abs(a.width - b.width)).toBeLessThan(1);
+    await page.locator('.about-card [aria-label="关闭"]').click();
+    await page.locator("#systemSettings").click();
+    await page.getByText("管理分类", { exact: true }).click();
+    const left = async (id: string) =>
+      (await page
+        .locator(
+          '.order-row:has([data-toggle-category="' +
+            id +
+            '"]) .category-tree-label',
+        )
+        .boundingBox())!.x;
+    const parent = await left("cat-furniture");
+    expect(await left("cat-appliance")).toBe(parent);
+    expect(await left("cat-sofa")).toBe(parent + 14);
+  });
+}
