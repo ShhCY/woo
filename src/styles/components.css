@@ -110,7 +110,7 @@ select:focus {
 }
 .view-toggle button.active {
   background: var(--primary-light);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 .status {
   display: inline-flex;
@@ -410,7 +410,7 @@ button.stat-card {
 }
 .choice-popup [aria-checked="true"],
 .checkbox-chip:has(:checked, [aria-checked="true"]) {
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--primary-light);
 }
 .choice-popup button:focus:not(:focus-visible) {
@@ -443,7 +443,7 @@ button.stat-card {
 .category-tree-filter:is([aria-pressed="true"], .primary) {
   background: var(--primary-light);
   border-color: var(--line);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 .checkbox-chip input {
   accent-color: var(--primary);
@@ -686,5 +686,5 @@ button[data-slot="checkbox"][aria-checked="mixed"] {
 }
 .filter-options button[role="radio"][aria-checked="true"] {
   background: var(--selected);
-  color: var(--primary);
+  color: var(--primary-text);
 }

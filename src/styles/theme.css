@@ -54,7 +54,7 @@
 }
 .woo-options [data-state="checked"],
 .tag-filter-option[data-state="checked"] {
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--selected);
   border-color: var(--primary);
 }
@@ -130,7 +130,7 @@ button.woo-icon {
   color: var(--icon-color);
 }
 button.woo-icon.create-action {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 /* A single Dialog-based sheet also hosts mobile navigation. */

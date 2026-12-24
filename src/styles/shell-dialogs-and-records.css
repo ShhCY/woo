@@ -75,7 +75,7 @@
   max-width: 100%;
 }
 .category-path:hover {
-  color: var(--primary);
+  color: var(--primary-text);
   text-decoration: underline;
 }
 .cat-chip {
@@ -123,7 +123,7 @@
 }
 .sort-sheet button[aria-pressed="true"] {
   background: var(--selected);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 @media (pointer: coarse) {
   #woo :is(.card-select, .item-more) {

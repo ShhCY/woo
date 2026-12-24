@@ -196,7 +196,7 @@ function update(ids: string[]) {
 }
 .woo-node[aria-selected="true"],
 .tree-all[aria-pressed="true"] {
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--selected);
 }
 @media (max-width: 767px), (pointer: coarse) {

@@ -196,7 +196,7 @@
   outline-offset: 1px;
 }
 button.create-action {
-  color: var(--primary);
+  color: var(--primary-text);
   width: 36px;
   height: 36px;
   display: inline-grid;

@@ -29,6 +29,8 @@ const form = defineProps<{
     :label="a.name + (a.required ? ' *' : '')"
     ><MultiSelect
       v-if="a.dataType === 'MULTI_SELECT'"
+      :id="prefix + a.id"
+      :required="a.required"
       :label="a.name"
       :options="a.options ?? []"
       :model-value="

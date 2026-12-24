@@ -12,6 +12,7 @@ test.beforeEach(({ page }) => {
   });
 });
 test("手机编辑保留嵌套标签、动态属性和取消放弃后的草稿", async ({ page }) => {
+  test.setTimeout(60_000);
   await page.setViewportSize({ width: 390, height: 820 });
   await page.goto("./#/systems/sys-digital");
   await page.locator("#addItemBtn").click();

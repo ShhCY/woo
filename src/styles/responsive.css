@@ -371,7 +371,7 @@
 }
 .inventory-results [data-remove-filter] {
   background: var(--selected);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 #inventoryFilters {
   background: var(--surface);

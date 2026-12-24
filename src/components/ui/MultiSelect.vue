@@ -11,14 +11,21 @@ import {
   ComboboxTrigger,
 } from "reka-ui";
 import { ChevronDown } from "@lucide/vue";
-defineProps<{ options: string[]; label: string }>();
+defineProps<{
+  options: string[];
+  label: string;
+  id?: string;
+  required?: boolean;
+}>();
 const model = defineModel<string[]>({ default: () => [] });
 </script>
 <template>
   <ComboboxRoot multiple v-model="model" open-on-focus open-on-click>
     <ComboboxAnchor class="form-control multi-anchor"
       ><ComboboxInput
+        :id="id"
         :aria-label="label"
+        :aria-required="required || undefined"
         placeholder="搜索或选择" /><ComboboxTrigger
         type="button"
         :aria-label="'选择' + label"
@@ -75,7 +82,7 @@ const model = defineModel<string[]>({ default: () => [] });
   cursor: pointer;
 }
 .multi-options [aria-selected="true"] {
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--selected);
 }
 </style>

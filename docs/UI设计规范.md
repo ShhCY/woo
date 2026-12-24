@@ -14,3 +14,5 @@
 - 统一使用 Button、IconButton、Tooltip、Checkbox、Select、MultiSelect、QuantityField、StatusBadge 和 Empty。多选保留可见的已选值并允许逐项移除。
 
 - 导航抽屉和底部面板统一使用 Sheet；浏览器返回通过已打开弹层的关闭回调处理，不查询弹窗 CSS。次级文字需满足普通文本对比度。
+
+- 回归验收使用 axe 验证主要页面和表单的 WCAG A/AA 可自动化规则；视觉基线检查统计卡片与系统工具栏，跨浏览器检查布局与交互。千条库存测试采用虚构数据；多窗口、导入取消和更新失败不得破坏已保存库存。

@@ -6,7 +6,7 @@
 - 库存修改只通过 updateDB 或 replaceDB。保留数据模型版本、关联校验和原文备份。禁止使用真实库存、密钥或线上命名空间测试。
 - 跨系统操作必须验证属性保留、数量守恒、失败回滚和并发冲突。嵌套创建要验证父表单草稿与焦点恢复。
 - 只使用 Woo 存储键和 V2 模型。禁止清空站点数据或删除旧库存来处理冲突。
-- 使用 Node 24。依次运行 npm ci、npm run typecheck、npm run lint、npm run build、npm test、npx playwright test 和 git diff --check。浏览器测试需要 Chromium 与 WebKit。
+- 使用 Node 24。依次运行 npm ci、npm run typecheck、npm run lint、npm run build、npm test、npx playwright test 和 git diff --check。浏览器测试需要 Chromium 与 WebKit，并检查主要页面 axe 结果、布局基线及库存写入保护。
 - 测试 /woo/ 子路径、离线启动、导航回退、触控与键盘操作。发布前同步应用版本、包版本与 CHANGELOG.md。不得发布未完成分支。
 
 ## 组件与状态

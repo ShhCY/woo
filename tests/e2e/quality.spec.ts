@@ -1,0 +1,188 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { DEFAULT_DB } from "../sample";
+
+test.describe.configure({ timeout: 60_000 });
+const key = "woo_inventory_storage_v1";
+async function seed(page: Page) {
+  await page.addInitScript(
+    ({ key, data }) => {
+      if (localStorage.getItem(key) === null)
+        localStorage.setItem(key, JSON.stringify(data));
+    },
+    { key, data: DEFAULT_DB },
+  );
+}
+
+test("主要页面及新增表单通过自动化 WCAG A/AA 检查", async ({ page }) => {
+  await seed(page);
+  const violations: unknown[] = [];
+  const check = async (label: string) => {
+    const result = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    violations.push(
+      ...result.violations.map(({ id, nodes }) => ({
+        label,
+        id,
+        nodes: nodes.map((n) => ({
+          target: n.target,
+          summary: n.failureSummary,
+        })),
+      })),
+    );
+  };
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await page.goto("./");
+  await expect(page.locator(".system-card").first()).toBeVisible();
+  await check("总览");
+  await page.goto("./#/systems/sys-home");
+  await expect(page.locator(".item-row").first()).toBeVisible();
+  await check("系统");
+  await page.setViewportSize({ width: 390, height: 820 });
+  await page.locator("#addItemBtn").click();
+  await expect(page.locator("#itemName")).toBeVisible();
+  await check("新增表单");
+  expect(violations).toEqual([]);
+});
+
+test("导入取消不写入，同一文件可再次导入", async ({ page }) => {
+  await page.goto("./#/settings");
+  await expect(page.locator("#settingsImportBtn")).toBeVisible();
+  const file = {
+    name: "fixture.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(DEFAULT_DB)),
+  };
+  const input = page.locator("#importFile");
+  const before = await page.evaluate((key) => localStorage.getItem(key), key);
+  await input.setInputFiles(file);
+  await expect(page.locator(".confirm-dialog")).toBeVisible();
+  await page.locator(".confirm-dialog [value=cancel]").click();
+  expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(
+    before,
+  );
+  await expect(input).toHaveValue("");
+  await input.setInputFiles(file);
+  await page.locator(".confirm-dialog [value=ok]").click();
+  await expect(page.locator(".page-title")).toHaveText("总览");
+  expect(
+    await page.evaluate(
+      (key) => JSON.parse(localStorage.getItem(key)!).items.length,
+      key,
+    ),
+  ).toBe(DEFAULT_DB.items.length);
+});
+
+test("多窗口写入冲突不会覆盖另一窗口库存", async ({ page, context }) => {
+  await seed(page);
+  await page.goto("./#/systems/sys-home");
+  const other = await context.newPage();
+  await other.goto("./#/systems/sys-home");
+  await expect(other.locator(".item-row [data-quantity]")).toHaveText("× 1");
+  await page.locator(".item-row [data-quantity]").click();
+  await page.locator("#plusQty").click();
+  await page.locator("#saveQty").click();
+  await expect(page.locator(".item-row [data-quantity]")).toHaveText("× 2");
+  await other.locator(".item-row [data-quantity]").click();
+  await other.locator("#plusQty").click();
+  await other.locator("#plusQty").click();
+  await other.locator("#saveQty").click();
+  await expect(
+    other.getByText("库存已在其他窗口更新，请刷新后重试。"),
+  ).toBeVisible();
+  await other.reload();
+  await expect(other.locator(".item-row [data-quantity]")).toHaveText("× 2");
+});
+
+test("更新脚本不可用时旧版本仍然可离线打开", async ({ page, context }) => {
+  await seed(page);
+  await page.goto("./#/systems/sys-home");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  const previous = await page.evaluate(
+    async () => (await navigator.serviceWorker.ready).active?.scriptURL,
+  );
+  await page.evaluate(async () => {
+    try {
+      await navigator.serviceWorker.register("./missing-worker.js", {
+        scope: "./",
+        updateViaCache: "none",
+      });
+    } catch {
+      return;
+    }
+    throw Error("应拒绝无效的 worker");
+  });
+  expect(
+    await page.evaluate(
+      async () => (await navigator.serviceWorker.ready).active?.scriptURL,
+    ),
+  ).toBe(previous);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator(".item-row").first()).toBeVisible();
+});
+
+test("千条物品列表、卡片、筛选及全选回归", async ({ page }, info) => {
+  test.setTimeout(90_000);
+  const fixture = structuredClone(DEFAULT_DB);
+  const base = fixture.items.find((item) => item.systemId === "sys-home")!;
+  fixture.items = Array.from({ length: 1000 }, (_, i) => ({
+    ...base,
+    id: "benchmark-" + i,
+    name: "测试物品 " + i,
+  }));
+  fixture.itemTags = [];
+  fixture.itemAttributes = [];
+  await page.addInitScript(
+    ({ key, fixture }) => localStorage.setItem(key, JSON.stringify(fixture)),
+    { key, fixture },
+  );
+  const start = Date.now();
+  await page.goto("./#/systems/sys-home");
+  await expect(page.locator(".item-row")).toHaveCount(1000, {
+    timeout: 40_000,
+  });
+  const listMs = Date.now() - start;
+  const cardStart = Date.now();
+  await page.locator('[data-view="card"]').click();
+  await expect(page.locator(".item-card")).toHaveCount(1000, {
+    timeout: 40_000,
+  });
+  const cardMs = Date.now() - cardStart;
+  await page.locator("#keywordInput").fill("测试物品 999");
+  await expect(page.locator(".item-card")).toHaveCount(1);
+  await page.locator("#keywordInput").fill("");
+  await expect(page.locator(".item-card")).toHaveCount(1000, {
+    timeout: 40_000,
+  });
+  await page.locator(".item-card [data-start]").first().click();
+  await page.locator("#pickAll").click();
+  await expect(page.locator("#pickedCount")).toHaveText("已选 1000 项");
+  info.annotations.push({
+    type: "render-ms",
+    description: JSON.stringify({ list: listMs, cards: cardMs }),
+  });
+});
+
+test("系统工具栏保留手机和桌面布局基线", async ({ page, browserName }) => {
+  await seed(page);
+  await page.goto("./#/systems/sys-home");
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 820 });
+    const tools = page.locator(".inventory-tools");
+    await expect(tools).toBeVisible();
+    const box = (await tools.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    if (browserName === "chromium")
+      await expect(tools).toHaveScreenshot("tools-" + width + ".png", {
+        animations: "disabled",
+        maxDiffPixelRatio: 0.025,
+        stylePath: "tests/e2e/quality-layout.css",
+      });
+  }
+});

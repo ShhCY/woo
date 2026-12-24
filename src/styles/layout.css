@@ -41,7 +41,7 @@
   margin: 2px 0;
 }
 .nav-item.active {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 .nav-count {
   margin-left: auto;
