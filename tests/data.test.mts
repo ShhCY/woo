@@ -339,3 +339,41 @@ test("上传成功但记录失败时明确提示，命名空间切换中止读�
   );
   assert.deepEqual(sync.getSupabaseSyncMeta(), {});
 });
+test("恢复必填属性缺失时整批回滚，零和否均有效", async () => {
+  const { changeRecords } = await import("../src/app/services/records.ts");
+  const { isEmptyAttribute } = await import("../src/app/utils/format.ts");
+  assert.deepEqual([0, false, "  ", [], null].map(isEmptyAttribute), [
+    false,
+    false,
+    true,
+    true,
+    true,
+  ]);
+  deleteItem("item-3");
+  database.updateDB((d) => {
+    d.attributeDefinitions.find((x) => x.id === "attr-price")!.required = true;
+  });
+  const ids = new Set(["item-3"]);
+  assert.throws(
+    () =>
+      changeRecords(
+        ids,
+        "trash",
+        "restore",
+        false,
+        {},
+        { "item-3": { "attr-price": "  " } },
+      ),
+    /必填/,
+  );
+  assert.ok(getItem("item-3")!.deletedAt);
+  changeRecords(
+    ids,
+    "trash",
+    "restore",
+    false,
+    {},
+    { "item-3": { "attr-price": 0 } },
+  );
+  assert.equal(getAttributeValue("item-3", "attr-price"), 0);
+});

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import FormField from "../components/ui/FormField.vue";
+
 import CreateButton from "../pages/CreateButton.vue";
 import { openModal } from "../app/components/modal.ts";
 
@@ -40,9 +42,10 @@ function addCategory() {
 }
 </script>
 <template>
-  <label class="form-group"
-    >{{ prefix === "move" ? "目标系统" : "所属系统"
-    }}<button
+  <FormField
+    :target="prefix + 'SystemButton'"
+    :label="prefix === 'move' ? '目标系统' : '所属系统'"
+    ><button
       type="button"
       class="form-control scope-picker"
       :id="prefix + 'SystemButton'"
@@ -50,26 +53,24 @@ function addCategory() {
       @click="choose"
     >
       {{ getSystem(system)?.name || placeholder }}
-    </button></label
-  >
-  <div class="form-group">
-    <div class="field-heading">
-      <label :for="prefix + 'CategoryButton'">{{
-        prefix === "move" ? "目标分类" : "所属分类"
-      }}</label><CreateButton
+    </button></FormField
+  ><FormField
+    :target="prefix + 'CategoryButton'"
+    :label="prefix === 'move' ? '目标分类' : '所属分类'"
+    ><template #action
+      ><CreateButton
         v-if="!optional"
         :id="prefix + 'AddCategory'"
         :disabled="!system"
         label="新建分类"
         @click="addCategory"
-      />
-    </div>
-    <CategoryField
+      /> </template
+    ><CategoryField
       :id="prefix + 'CategoryButton'"
       :categories="db.categories.filter((c) => c.systemId === system)"
       :empty="optional ? '全部分类' : undefined"
       :disabled="!system"
       v-model="category"
     />
-  </div>
+  </FormField>
 </template>

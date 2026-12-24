@@ -898,15 +898,45 @@ button.disclosure {
   padding-inline: 8px;
   min-width: 0;
 }
-.field-heading {
+.woo-form-field .field-heading {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  height: 28px;
+  gap: 4px;
   margin-bottom: 6px;
 }
-.form-grid:has(.field-heading) {
-  align-items: end;
+.woo-form-field .field-heading label {
+  margin: 0;
+}
+.field-heading button.create-action {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+}
+.field-heading button.create-action:hover {
+  color: var(--primary);
+}
+.field-heading .create-action svg {
+  width: 16px;
+  height: 16px;
+}
+.woo-form-field .scope-picker {
+  height: 40px;
+}
+.woo-form-field {
+  min-width: 0;
+}
+#categorySheet .panel-header .actions {
+  width: auto;
+  flex: none;
+}
+@media (max-width: 767px) {
+  .woo-form-field .scope-picker {
+    height: 44px;
+  }
 }
 .move-values {
   margin-top: 16px;

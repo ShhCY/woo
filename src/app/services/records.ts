@@ -1,3 +1,4 @@
+import { supplement, type Supplements } from "./move.ts";
 import { updateDB } from "../core/database.ts";
 import { current, lifecycleFields, reasons } from "../core/lifecycle.ts";
 import { removeItems } from "./item.ts";
@@ -71,6 +72,7 @@ export function changeRecords(
   action: string,
   merge = false,
   replacements: Record<string, string> = {},
+  values: Supplements = {},
 ) {
   updateDB(
     (d) => {
@@ -84,6 +86,8 @@ export function changeRecords(
       for (const row of rows) {
         if (action === "restore" && replacements[row.id])
           row.categoryId = replacements[row.id];
+        if (action === "restore" && !(area === "trash" && row.archivedAt))
+          supplement(d, row, values);
         if (action === "delete") row.deletedAt = new Date().toISOString();
         else if (area === "trash") row.deletedAt = null;
         else {

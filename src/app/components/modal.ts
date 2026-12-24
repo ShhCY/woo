@@ -24,7 +24,10 @@ export type Panel =
   | {
       kind: "restore";
       items: Item[];
-      finish: (categories: Record<string, string>) => void;
+      finish: (
+        categories: Record<string, string>,
+        values: Record<string, Record<string, Value>>,
+      ) => void;
     }
   | { kind: "install"; instructions: string };
 let seq = 0;

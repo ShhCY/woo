@@ -12,10 +12,31 @@ import { validateAttributeValue } from "../core/validation.ts";
 import { uid } from "../utils/id.ts";
 import { isEmptyAttribute } from "../utils/format.ts";
 export type Supplements = Record<string, Record<string, Value>>;
-const missing = (v: Value) =>
-  isEmptyAttribute(v) ||
-  (Array.isArray(v) && !v.length) ||
-  (typeof v === "string" && !v.trim());
+export function missingFields(item: Item, category: string) {
+  return getApplicableAttributes(item.systemId, category).filter(
+    (a) => a.required && isEmptyAttribute(getAttributeValue(item.id, a.id)),
+  );
+}
+export function supplement(d: Inventory, item: Item, values: Supplements) {
+  for (const a of missingFields(item, item.categoryId)) {
+    const value = values[item.id]?.[a.id];
+    if (isEmptyAttribute(value))
+      throw Error(item.name + "：请填写必填属性「" + a.name + "」");
+    const error = validateAttributeValue(a, value);
+    if (error) throw Error(a.name + "：" + error);
+    const existing = d.itemAttributes.find(
+      (x) => x.itemId === item.id && x.attributeId === a.id,
+    );
+    if (existing) existing.value = value;
+    else
+      d.itemAttributes.push({
+        id: uid("iav"),
+        itemId: item.id,
+        attributeId: a.id,
+        value,
+      });
+  }
+}
 export function planMove(items: Item[], system: string, category: string) {
   if (!getSystem(system) || getCategory(category)?.systemId !== system)
     throw Error("请选择目标系统和分类");
@@ -44,7 +65,7 @@ export function planMove(items: Item[], system: string, category: string) {
       return {
         item,
         fields: required.filter((a) =>
-          missing(getAttributeValue(item.id, a.id)),
+          isEmptyAttribute(getAttributeValue(item.id, a.id)),
         ),
       };
     });
@@ -70,7 +91,7 @@ export function moveItems(
       throw Error("物品已变化，请重新选择");
     for (const a of fields) {
       const value = values[item.id]?.[a.id];
-      if (missing(value))
+      if (isEmptyAttribute(value))
         throw Error(item.name + "：请填写必填属性「" + a.name + "」");
       const error = validateAttributeValue(a, value);
       if (error) throw Error(item.name + " · " + a.name + "：" + error);

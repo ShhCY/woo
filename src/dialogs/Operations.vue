@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import FormField from "../components/ui/FormField.vue";
+import CreateButton from "../pages/CreateButton.vue";
+import CategoryField from "./CategoryField.vue";
+
 import {
   NumberFieldRoot,
   NumberFieldIncrement,
@@ -13,11 +17,16 @@ import Select from "../components/ui/Select.vue";
 import Textarea from "../components/ui/Textarea.vue";
 import Scope from "./Scope.vue";
 import AttributeFields from "./AttributeFields.vue";
-import { moveItems, planMove, type Supplements } from "../app/services/move.ts";
+import {
+  missingFields,
+  moveItems,
+  planMove,
+  type Supplements,
+} from "../app/services/move.ts";
 import { reactive, computed } from "vue";
 import Frame from "./Frame.vue";
 import TagChoices from "./TagChoices.vue";
-import { closeModal, type Panel } from "../app/components/modal.ts";
+import { openModal, closeModal, type Panel } from "../app/components/modal.ts";
 import { ask, showToast } from "../app/components/feedback.ts";
 import { batchActions, applyItems } from "../app/components/batch.ts";
 import { statusChoices } from "../app/components/menu.ts";
@@ -40,7 +49,7 @@ const title =
   op === "quantity"
     ? "修改数量"
     : op === "restore"
-      ? "选择恢复分类"
+      ? "恢复物品"
       : editing
         ? "编辑归档"
         : batchActions[op] +
@@ -62,10 +71,15 @@ const f = reactive({
   tags: [] as string[],
   system: item.systemId,
   target: "",
-  values: (op === "categoryId"
+  values: (op === "categoryId" || op === "restore"
     ? Object.fromEntries(items.map((i) => [i.id, Object.create(null)]))
     : {}) as Supplements,
-  replacements: Object.create(null) as Record<string, string>,
+  replacements: Object.fromEntries(
+    items.map((i) => [
+      i.id,
+      db.categories.some((c) => c.id === i.categoryId) ? i.categoryId : "",
+    ]),
+  ),
 });
 const plan = computed(() =>
   op === "categoryId" && f.target ? planMove(items, f.system, f.target) : null,
@@ -80,7 +94,7 @@ async function submit() {
   if (p.kind === "restore") {
     if (items.some((i) => !f.replacements[i.id]))
       throw Error("请为每条记录选择分类，如无分类请先新建");
-    p.finish(f.replacements);
+    p.finish(f.replacements, f.values);
     closeModal();
     return;
   }
@@ -211,25 +225,33 @@ async function submit() {
       </label>
     </div>
     <template v-else-if="op === 'restore'"
-      ><label v-for="row in items" :key="row.id"
-        >{{ row.name
-        }}<select
-          class="form-control"
-          :data-reassign="row.id"
-          v-model="f.replacements[row.id]"
-          required
-        >
-          <option value="">请选择</option>
-          <option
-            v-for="c in categories(row.systemId)"
-            :key="c.id"
-            :value="c.id"
-          >
-            {{ getCategoryPath(c.id) }}
-          </option>
-        </select></label
-      ></template
-    >
+      ><section v-for="row in items" :key="row.id" class="move-values">
+        <FormField
+          :label="row.name + ' · 恢复分类'"
+          :target="'restore-' + row.id"
+          ><template #action
+            ><CreateButton
+              label="新建分类"
+              @click="
+                openModal({
+                  kind: 'definition',
+                  type: 'category',
+                  id: null,
+                  systemId: row.systemId,
+                  afterCreate: (id) => (f.replacements[row.id] = id),
+                })
+              " /></template
+          ><CategoryField
+            :id="'restore-' + row.id"
+            :categories="categories(row.systemId)"
+            v-model="f.replacements[row.id]"
+            :data-reassign="row.id" /></FormField
+        ><AttributeFields
+          v-if="f.replacements[row.id] && !(row.deletedAt && row.archivedAt)"
+          :attributes="missingFields(row, f.replacements[row.id])"
+          :values="f.values[row.id]"
+        /></section
+    ></template>
     <template v-else-if="op === 'quantity'"
       ><p>{{ item.name }}</p>
       <NumberFieldRoot

@@ -36,5 +36,9 @@ export function formatAttributeValue(definition: Attribute, value: Value) {
  * 判断自定义属性是否为空
  */
 export function isEmptyAttribute(value: unknown) {
-  return value === null || value === undefined || value === "";
+  return (
+    value == null ||
+    (typeof value === "string" && !value.trim()) ||
+    (Array.isArray(value) && !value.length)
+  );
 }
