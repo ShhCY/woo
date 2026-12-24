@@ -12,7 +12,7 @@ import { useShell } from "./shell";
 const shell = useShell();
 </script>
 <template>
-  <TooltipProvider :delay-duration="450">
+  <TooltipProvider :delay-duration="400">
     <Dialogs />
     <div class="app" :class="{ collapsed: shell.collapsed }">
       <Sidebar />

@@ -1,4 +1,4 @@
-export const APP_VERSION = "2.3.3";
+export const APP_VERSION = "2.4.0";
 export const APP_NAME = "东西";
 export const APP_AUTHOR = "ShhCY";
 export const DATA_VERSION = 2;

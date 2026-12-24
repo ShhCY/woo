@@ -357,9 +357,9 @@ test("子分类路径展开与返回时草稿保护", async ({ page }) => {
   await page.goto("./");
   await page.locator('[data-open-system="sys-home"]').click();
   await page.locator(".category-path").first().click();
-  await expect(page.locator("#treeDock [aria-pressed=true]")).toContainText(
-    "沙发",
-  );
+  await expect(
+    page.locator("#treeDock [data-category-filter][aria-pressed=true]"),
+  ).toContainText("沙发");
   await page.locator("#addItemBtn").click();
   await page.locator("#itemName").fill("草稿");
   await page.goBack();

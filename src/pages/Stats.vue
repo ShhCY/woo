@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import StatCard from "./StatCard.vue";
+
 import { computed } from "vue";
 import {
   itemCount,
@@ -17,20 +19,17 @@ const cards = computed<[string, string, number][]>(() => [
 </script>
 <template>
   <div class="stats">
-    <button
+    <StatCard
+      :count="count"
+      :label="label"
+      :code="code"
       v-for="[code, label, count] in cards"
       :key="code"
-      class="stat-card"
       :class="{ yellow: code === '4' }"
-      :data-stat="code"
       :aria-pressed="
         systemId ? state.statuses.includes(code) : state.overviewList === code
       "
       @click="$emit('choose', code)"
-    >
-      <span class="stat-value">{{ count }}</span><span class="stat-label">{{
-        label
-      }}</span>
-    </button>
+    />
   </div>
 </template>

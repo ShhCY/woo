@@ -1,4 +1,11 @@
 <script setup lang="ts">
+import {
+  CollapsibleRoot,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from "reka-ui";
+import { ChevronDown } from "@lucide/vue";
+
 import Input from "../components/ui/Input.vue";
 import PageHeader from "./PageHeader.vue";
 import { formatDetailDate, now } from "../app/utils/date.ts";
@@ -29,7 +36,7 @@ let visibleTarget = targetOf(config);
 const configured = ref(!!(config.url && config.key));
 const dirty = ref(false),
   busy = ref(false);
-const initiallyOpen = !configured.value;
+const configOpen = ref(!configured.value);
 const disabled = computed(() => dirty.value || busy.value || !configured.value);
 const status = ref(
   configured.value
@@ -42,6 +49,7 @@ const direction = ref(getSupabaseSyncMeta().direction);
 function setSupabaseStatus(message: string, type = "") {
   status.value = message;
   tone.value = type;
+  if (type === "error") configOpen.value = true;
 }
 function changed() {
   dirty.value = true;
@@ -261,9 +269,9 @@ async function copySQL() {
 <template>
   <PageHeader title="云端同步" />
   <section class="panel">
-    <details :open="initiallyOpen">
-      <summary class="panel-header">
-        <div class="panel-title">Supabase 连接配置</div>
+    <CollapsibleRoot v-model:open="configOpen">
+      <CollapsibleTrigger class="panel-header disclosure">
+        <span class="panel-title">Supabase 连接配置</span>
         <span class="muted" id="syncBadge" style="font-size: 12px">{{
           dirty
             ? "待保存"
@@ -273,64 +281,66 @@ async function copySQL() {
                 ? "已配置"
                 : "未连接"
         }}</span>
-      </summary>
-      <div class="panel-body">
-        <p class="muted" style="margin-top: 0; line-height: 1.7">
-          所有设备填写相同的 Project URL 和 Publishable
-          Key，使用相同命名空间同步同一份数据。不同命名空间的云端数据互不影响。
-        </p>
-        <div class="sync-grid">
-          <div class="sync-field full">
-            <label for="supabaseUrl">Project URL</label
-            ><Input
-              class="form-control"
-              id="supabaseUrl"
-              type="url"
-              placeholder="https://xxxx.supabase.co"
-              v-model="config.url"
-              :disabled="busy"
-              @input="changed"
-            />
+        <ChevronDown :size="18" /></CollapsibleTrigger
+      ><CollapsibleContent>
+        <div class="panel-body">
+          <p class="muted" style="margin-top: 0; line-height: 1.7">
+            所有设备填写相同的 Project URL 和 Publishable
+            Key，使用相同命名空间同步同一份数据。不同命名空间的云端数据互不影响。
+          </p>
+          <div class="sync-grid">
+            <div class="sync-field full">
+              <label for="supabaseUrl">Project URL</label
+              ><Input
+                class="form-control"
+                id="supabaseUrl"
+                type="url"
+                placeholder="https://xxxx.supabase.co"
+                v-model="config.url"
+                :disabled="busy"
+                @input="changed"
+              />
+            </div>
+            <div class="sync-field full">
+              <label for="supabaseKey">Publishable key / anon key</label
+              ><Input
+                class="form-control"
+                id="supabaseKey"
+                type="password"
+                autocomplete="off"
+                placeholder="sb_publishable_... 或 anon key"
+                v-model="config.key"
+                :disabled="busy"
+                @input="changed"
+              />
+            </div>
+            <div class="sync-field full">
+              <label for="supabaseNamespace"
+                >数据命名空间（可选，同一项目内区分多份数据）</label
+              ><Input
+                class="form-control"
+                id="supabaseNamespace"
+                maxlength="128"
+                placeholder="default"
+                v-model="config.data_namespace"
+                :disabled="busy"
+                @input="changed"
+              />
+            </div>
           </div>
-          <div class="sync-field full">
-            <label for="supabaseKey">Publishable key / anon key</label
-            ><Input
-              class="form-control"
-              id="supabaseKey"
-              type="password"
-              autocomplete="off"
-              placeholder="sb_publishable_... 或 anon key"
-              v-model="config.key"
+          <div class="sync-actions" style="margin-top: 12px">
+            <button
+              class="btn primary"
+              id="saveSupabaseConfigBtn"
+              @click="run(configureSupabase)"
               :disabled="busy"
-              @input="changed"
-            />
-          </div>
-          <div class="sync-field full">
-            <label for="supabaseNamespace"
-              >数据命名空间（可选，同一项目内区分多份数据）</label
-            ><Input
-              class="form-control"
-              id="supabaseNamespace"
-              maxlength="128"
-              placeholder="default"
-              v-model="config.data_namespace"
-              :disabled="busy"
-              @input="changed"
-            />
+            >
+              保存并连接
+            </button>
           </div>
         </div>
-        <div class="sync-actions" style="margin-top: 12px">
-          <button
-            class="btn primary"
-            id="saveSupabaseConfigBtn"
-            @click="run(configureSupabase)"
-            :disabled="busy"
-          >
-            保存并连接
-          </button>
-        </div>
-      </div>
-    </details>
+      </CollapsibleContent></CollapsibleRoot
+    >
     <div class="panel-body">
       <div
         class="sync-status"
@@ -374,17 +384,20 @@ async function copySQL() {
       </p>
     </div>
   </section>
-  <details class="panel">
-    <summary class="panel-header">首次使用 · 云端建表 SQL</summary>
-    <div class="panel-body">
-      <button class="btn sync-copy" id="copySQL" @click="copySQL">
-        复制 SQL
-      </button>
-      <p class="muted" style="margin-top: 0; line-height: 1.7">
-        在 Supabase 控制台打开 SQL Editor，新建查询并执行以下
-        SQL（只需执行一次）。之后回到本页填写 URL 和 Key 即可同步。
-      </p>
-      <pre class="sync-sql" id="sqlText">{{ setupSQL }}</pre>
-    </div>
-  </details>
+  <CollapsibleRoot class="panel">
+    <CollapsibleTrigger class="panel-header disclosure"
+      >首次使用 · 云端建表 SQL<ChevronDown :size="18" /></CollapsibleTrigger
+    ><CollapsibleContent>
+      <div class="panel-body">
+        <button class="btn sync-copy" id="copySQL" @click="copySQL">
+          复制 SQL
+        </button>
+        <p class="muted" style="margin-top: 0; line-height: 1.7">
+          在 Supabase 控制台打开 SQL Editor，新建查询并执行以下
+          SQL（只需执行一次）。之后回到本页填写 URL 和 Key 即可同步。
+        </p>
+        <pre class="sync-sql" id="sqlText">{{ setupSQL }}</pre>
+      </div>
+    </CollapsibleContent></CollapsibleRoot
+  >
 </template>

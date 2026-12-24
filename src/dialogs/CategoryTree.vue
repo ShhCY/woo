@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ChevronRight } from "@lucide/vue";
+
 import { computed, ref } from "vue";
 import { compareOrder } from "../app/core/model.ts";
 import { getCategoryPath } from "../app/core/query.ts";
@@ -42,17 +44,17 @@ const rows = computed(() => {
       class="category-tree-row"
       v-for="c in rows"
       :key="c.id"
-      :style="{ paddingLeft: Math.min(c.depth * 18, 108) + 'px' }"
+      :style="{ paddingLeft: Math.min(c.depth * 14, 108) + 'px' }"
     >
       <button
         type="button"
         class="category-tree-toggle"
-        v-if="c.branch"
+        :style="{ visibility: c.branch ? 'visible' : 'hidden' }"
         :aria-label="'展开或折叠' + c.name"
         :aria-expanded="!folded.has(c.id)"
         @click="folded.has(c.id) ? folded.delete(c.id) : folded.add(c.id)"
       >
-        {{ folded.has(c.id) ? "▸" : "▾" }}
+        <ChevronRight :size="15" />
       </button>
       <button
         type="button"

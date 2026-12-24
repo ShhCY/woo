@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import {
   DropdownMenuRoot,
+  TooltipRoot,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipPortal,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -20,15 +24,20 @@ defineProps<{
 </script>
 <template>
   <DropdownMenuRoot :modal="false"
-    ><DropdownMenuTrigger
-      type="button"
-      class="icon-btn more-trigger"
-      :id="triggerId"
-      :title="label"
-      :aria-label="label"
-      ><Ellipsis :size="20"
-    /></DropdownMenuTrigger>
-    <DropdownMenuPortal
+    ><TooltipRoot :disabled="!triggerId"
+      ><TooltipTrigger as-child
+        ><DropdownMenuTrigger
+          type="button"
+          class="icon-btn more-trigger"
+          :id="triggerId"
+          :aria-label="label"
+          ><Ellipsis :size="20" /></DropdownMenuTrigger></TooltipTrigger
+      ><TooltipPortal
+        ><TooltipContent class="woo-tip" :side-offset="6">{{
+          label
+        }}</TooltipContent></TooltipPortal
+      ></TooltipRoot
+    ><DropdownMenuPortal
       ><DropdownMenuContent
         class="woo-more"
         align="end"

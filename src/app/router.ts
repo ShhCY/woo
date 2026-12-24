@@ -143,9 +143,11 @@ export async function initNavigation() {
       sheet.dispatchEvent(new Event("woo-dismiss"));
       return false;
     }
-    const dialog = document.querySelector<HTMLDialogElement>("dialog[open]");
-    if (dialog) {
-      dialog.close("cancel");
+    const about = document.querySelector<HTMLButtonElement>(
+      ".about-dialog [aria-label=关闭]",
+    );
+    if (about) {
+      about.click();
       return false;
     }
     const close = document.querySelector<HTMLElement>(

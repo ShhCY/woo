@@ -3,28 +3,14 @@ import { useShell } from "../shell";
 import { useLayout } from "../breakpoints";
 const shell = useShell();
 const { desktop } = useLayout();
-import { Button } from "../components/ui/button";
-import { PanelLeft } from "@lucide/vue";
+import NavigationButton from "./NavigationButton.vue";
 defineProps<{ title: string }>();
 </script>
 <template>
   <div class="page-header">
     <div class="page-heading">
       <h1 class="page-title">{{ title }}</h1>
-      <Button
-        v-if="!desktop"
-        variant="ghost"
-        size="icon"
-        class="mobile-menu-btn"
-        id="mobileMenuBtn"
-        type="button"
-        aria-controls="sidebar"
-        :aria-expanded="shell.open"
-        @click="shell.expand()"
-        aria-label="打开侧边导航栏"
-      >
-        <PanelLeft class="size-icon" :size="19" />
-      </Button>
+      <NavigationButton v-if="desktop ? shell.collapsed : !shell.open" />
     </div>
     <div class="actions"><slot /></div>
   </div>

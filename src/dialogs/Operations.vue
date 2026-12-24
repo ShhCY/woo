@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { RadioGroupRoot, RadioGroupItem } from "reka-ui";
+import {
+  NumberFieldRoot,
+  NumberFieldIncrement,
+  NumberFieldDecrement,
+  NumberFieldInput,
+  RadioGroupRoot,
+  RadioGroupItem,
+} from "reka-ui";
 
 import Select from "../components/ui/Select.vue";
 
@@ -188,33 +195,22 @@ async function submit() {
     >
     <template v-else-if="op === 'quantity'"
       ><p>{{ item.name }}</p>
-      <div class="stepper">
-        <button
-          type="button"
-          class="btn"
-          id="minusQty"
-          aria-label="减少"
-          @click="f.quantity = Math.max(1, f.quantity - 1)"
-        >
-          −</button
-        ><input
+      <NumberFieldRoot
+        class="stepper"
+        v-model="f.quantity"
+        :min="1"
+        :format-options="{ useGrouping: false }"
+        ><NumberFieldDecrement class="btn" id="minusQty" aria-label="减少"
+          >−</NumberFieldDecrement
+        ><NumberFieldInput
           class="form-control"
           id="qty"
-          type="number"
-          min="1"
           required
           aria-label="数量"
-          v-model.number="f.quantity"
-        /><button
-          type="button"
-          class="btn"
-          id="plusQty"
-          aria-label="增加"
-          @click="f.quantity++"
-        >
-          ＋
-        </button>
-      </div></template
+        /><NumberFieldIncrement class="btn" id="plusQty" aria-label="增加"
+          >＋</NumberFieldIncrement
+        ></NumberFieldRoot
+      ></template
     >
     <div v-else id="batchValue">
       <RadioGroupRoot

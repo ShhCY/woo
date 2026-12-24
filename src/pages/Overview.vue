@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import StatCard from "./StatCard.vue";
+
 import { routes } from "../routes.ts";
 
 import ItemAvatar from "./ItemAvatar.vue";
@@ -127,20 +129,16 @@ function show(code: string) {
       </section>
       <h2 class="panel-title todo-title">待办</h2>
       <div class="detail-grid">
-        <button
-          class="stat-card"
+        <StatCard
           v-for="code in ['1', '2', '3']"
           :key="code"
-          :data-stat="code"
+          :code="code"
+          :label="STATUS[code].name"
+          :count="statusCount(Number(code))"
+          pending
           @click="show(code)"
-        >
-          <span class="stat-value">{{ statusCount(Number(code)) }}</span><span
-            :class="['stat-label pending-label', 'pending-' + code]"
-            >{{ STATUS[code].name }}</span
-          >
-        </button>
-      </div></template
-    >
+        /></div
+    ></template>
     <section
       v-else-if="!search || state.keyword.trim()"
       :class="search ? 'results' : 'panel'"
@@ -226,7 +224,7 @@ function show(code: string) {
 #woo #overviewBody :is(.system-grid, .detail-grid) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-#woo #overviewBody :is(.system-card, .detail-grid .stat-card) {
+#woo #overviewBody .system-card {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -286,7 +284,7 @@ function show(code: string) {
   #woo #overviewBody :is(.systems-section .panel-header, .todo-title) {
     margin: 24px 0 10px;
   }
-  #woo #overviewBody :is(.system-card, .detail-grid .stat-card) {
+  #woo #overviewBody .system-card {
     min-height: 78px;
     padding: 12px;
   }
