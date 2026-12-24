@@ -295,3 +295,47 @@ test("跨系统移动整批校验，保留标签、数量和作用域外的属�
   assert.equal(getAttributeValue("item-3", "attr-brand"), "secret-brand");
   assert.ok(!matchesItem(getItem("item-3")!, "secret-brand"));
 });
+
+test("移动前暂存失败或其他窗口已写入时，禁止覆盖", async (t) => {
+  const { moveItems } = await import("../src/app/services/move.ts");
+  const original = storage.get(STORAGE_KEY)!;
+  const move = () =>
+    moveItems([getItem("item-3")!], "sys-digital", "cat-phone");
+  try {
+    storage.set(STORAGE_KEY, original + " ");
+    assert.throws(move, /其他窗口/);
+    assert.equal(storage.get(STORAGE_KEY), original + " ");
+  } finally {
+    storage.set(STORAGE_KEY, original);
+  }
+  t.mock.method(localStorage, "setItem", (key: string, value: string) => {
+    if (key.startsWith("woo_backup_pending_")) throw new Error("quota");
+    storage.set(key, value);
+  });
+  assert.throws(move, /暂存失败/);
+  assert.equal(storage.get(STORAGE_KEY), original);
+  assert.equal(getItem("item-3")!.systemId, "sys-home");
+});
+test("上传成功但记录失败时明确提示，命名空间切换中止读取", async (t) => {
+  const config = {
+    url: "https://example.invalid",
+    key: "sb_publishable_test",
+    data_namespace: "同步边界",
+  };
+  sync.saveSupabaseConfig(config);
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json([{ updated_at: new Date().toISOString(), data: DEFAULT_DB }]),
+  );
+  const request = sync.fetchSnapshot(config);
+  sync.saveSupabaseConfig({ ...config, data_namespace: "其他" });
+  await assert.rejects(request, /同步目标/);
+  sync.saveSupabaseConfig(config);
+  t.mock.method(localStorage, "setItem", () => {
+    throw Error("quota");
+  });
+  await assert.rejects(
+    sync.writeSnapshot(config, { exists: false, data: null, updatedAt: null }),
+    /云端已写入/,
+  );
+  assert.deepEqual(sync.getSupabaseSyncMeta(), {});
+});

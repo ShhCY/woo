@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight } from "@lucide/vue";
+import CategoryToggle from "../components/ui/CategoryToggle.vue";
 
 import { computed, ref } from "vue";
 import { compareOrder } from "../app/core/model.ts";
@@ -46,16 +46,12 @@ const rows = computed(() => {
       :key="c.id"
       :style="{ paddingLeft: Math.min(c.depth * 14, 108) + 'px' }"
     >
-      <button
-        type="button"
-        class="category-tree-toggle"
-        :style="{ visibility: c.branch ? 'visible' : 'hidden' }"
-        :aria-label="'展开或折叠' + c.name"
-        :aria-expanded="!folded.has(c.id)"
+      <CategoryToggle
+        :name="c.name"
+        :branch="c.branch"
+        :expanded="!folded.has(c.id)"
         @click="folded.has(c.id) ? folded.delete(c.id) : folded.add(c.id)"
-      >
-        <ChevronRight :size="15" />
-      </button>
+      />
       <button
         type="button"
         class="btn small category-tree-filter"

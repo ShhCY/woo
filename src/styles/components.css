@@ -326,14 +326,6 @@ textarea.form-control {
   flex: 1;
   min-width: 0;
 }
-.category-display-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--muted);
-  font-size: var(--font-sm);
-  user-select: none;
-}
 .system-menu-action {
   display: block;
   width: 100%;

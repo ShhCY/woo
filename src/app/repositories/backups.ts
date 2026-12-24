@@ -9,7 +9,17 @@ function openStore() {
     const request = indexedDB.open("woo_backups", 1);
     request.onupgradeneeded = () =>
       request.result.createObjectStore("snapshots", { keyPath: "id" });
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onversionchange = () => {
+        db.close();
+        connection = null;
+      };
+      db.onclose = () => {
+        connection = null;
+      };
+      resolve(db);
+    };
     request.onerror = () => reject(request.error);
   }).catch((error) => {
     connection = null;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight } from "@lucide/vue";
+import CategoryToggle from "../components/ui/CategoryToggle.vue";
 
 import { openModal } from "../app/components/modal.ts";
 import { computed } from "vue";
@@ -92,21 +92,18 @@ function toggleMode() {
           class="category-tree-row"
           :style="{ paddingLeft: Math.min(108, c.depth * 14) + 'px' }"
         >
-          <button
+          <CategoryToggle
+            :name="c.name"
+            :branch="c.branch"
             v-if="state.categoryTreeMode"
-            :style="{ visibility: c.branch ? 'visible' : 'hidden' }"
-            class="category-tree-toggle"
+            :expanded="c.expanded"
             :data-toggle-category="c.id"
-            :aria-expanded="c.expanded"
-            :aria-label="'展开或折叠' + c.name"
             @click="
               c.expanded
                 ? state.expandedCategories.delete(c.id)
                 : state.expandedCategories.add(c.id)
             "
-          >
-            <ChevronRight :size="15" />
-          </button>
+          />
           <button
             class="btn small category-tree-filter"
             :data-category-filter="c.id"

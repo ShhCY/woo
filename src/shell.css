@@ -728,16 +728,6 @@ button.create-action {
   color: var(--muted);
   touch-action: none;
 }
-summary.panel-header {
-  cursor: pointer;
-}
-summary.panel-header::after {
-  content: "⌄";
-  margin-left: auto;
-}
-details[open] > summary.panel-header::after {
-  transform: rotate(180deg);
-}
 #woo .record-name {
   display: flex;
   align-items: center;
@@ -890,7 +880,7 @@ button.disclosure {
 .disclosure #syncBadge {
   margin-left: auto;
 }
-.category-tree-row .category-tree-toggle {
+.category-tree-toggle {
   width: 20px;
   display: grid;
   place-items: center;

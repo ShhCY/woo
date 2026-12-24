@@ -128,6 +128,8 @@ test("仅使用 Woo 库存与云表", async ({ page }) => {
     localStorage.setItem("wuji_inventory_storage_v1", "untouched"),
   );
   await page.goto("./#/sync");
+  await page.getByRole("button", { name: /云端建表 SQL/ }).click();
+  await expect(page.locator("#sqlText")).toBeVisible();
   await expect(page.locator("#sqlText")).toContainText("woo_inventory_data");
   await expect(page.locator("#sqlText")).not.toContainText("wuji");
   expect(
@@ -386,4 +388,53 @@ test("折叠导航偏好与移动列表操作列", async ({ page }) => {
   await expect(page.locator("#inventoryFilters")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator("#inventoryFilters")).toBeHidden();
+});
+test("侧栏固定栏、零占位及同级分类对齐", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 480 });
+  await page.goto("./#/systems/sys-home");
+  const button = page.locator(".sidebar-head .fold");
+  await expect(button).toBeVisible();
+  const before = await button.boundingBox();
+  expect(
+    await page.locator(".sidebar-scroll").evaluate((el) => {
+      el.scrollTop = 500;
+      return el.scrollTop;
+    }),
+  ).toBeGreaterThan(0);
+  expect(await button.boundingBox()).toEqual(before);
+  await button.click();
+  await expect(page.locator("#sidebar")).toBeHidden();
+  expect((await page.locator(".main").boundingBox())?.x).toBe(0);
+  await page.locator("#mobileMenuBtn").click();
+  await expect(button).toBeVisible();
+  const dock = page.locator("#treeDock");
+  await dock.getByText("树状", { exact: true }).click();
+  await expect(
+    dock.locator('[data-toggle-category="cat-furniture"]'),
+  ).toBeVisible();
+  const left = async (id: string) =>
+    (await dock
+      .locator('[data-category-filter="' + id + '"] .category-tree-label')
+      .boundingBox())!.x;
+  expect(await left("cat-furniture")).toBe(await left("cat-appliance"));
+  const all = dock.locator('[data-category-filter=""]');
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+  expect(
+    await all.evaluate(
+      (el) =>
+        getComputedStyle(el).color !== getComputedStyle(el).backgroundColor,
+    ),
+  ).toBe(true);
+});
+test("新增物品时新建分类自动选中并保留输入", async ({ page }) => {
+  await page.goto("./#/systems/sys-home");
+  await page.locator("#addItemBtn").click();
+  await page.locator("#itemName").fill("备用灯");
+  await page.locator("#itemAddCategory").click();
+  await page.locator("#categoryName").fill("照明");
+  await page.locator("#saveCategoryBtn").click();
+  await expect(page.locator("#itemCategoryButton")).toContainText("照明");
+  await expect(page.locator("#itemName")).toHaveValue("备用灯");
+  await page.locator("#saveItemBtn").click();
+  await expect(page.getByText("备用灯", { exact: true })).toBeVisible();
 });

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CategoryToggle from "../components/ui/CategoryToggle.vue";
 import { VueDraggable } from "vue-draggable-plus";
 import { GripVertical } from "@lucide/vue";
 
@@ -130,16 +131,13 @@ function move(from: number, to: number) {
           class="grip"
           :size="18"
           aria-hidden="true"
-        /><button
-          v-if="r.branch"
-          type="button"
-          class="icon-btn"
-          :aria-expanded="!folded.has(r.id)"
-          aria-label="切换子分类"
+        /><CategoryToggle
+          v-if="systemId"
+          :branch="r.branch"
+          :expanded="!folded.has(r.id)"
+          :name="r.name"
           @click="folded.has(r.id) ? folded.delete(r.id) : folded.add(r.id)"
-        >
-          {{ folded.has(r.id) ? "▸" : "▾" }}
-        </button>
+        />
         <span class="manager-name"
           >{{ r.name }}<small class="muted">{{ count(r.id) }}</small></span
         >

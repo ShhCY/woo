@@ -1,4 +1,4 @@
-export const APP_VERSION = "2.4.1";
+export const APP_VERSION = "2.4.2";
 export const APP_NAME = "东西";
 export const APP_AUTHOR = "ShhCY";
 export const DATA_VERSION = 2;
@@ -14,4 +14,3 @@ export const STATUS: Record<string, { name: string; className: string }> = {
 export const UI_KEY = "woo_ui_v1";
 export const SUPABASE_CONFIG_KEY = "woo_inventory_supabase_config_v1";
 export const SUPABASE_SYNC_META_KEY = "woo_inventory_data_meta_v1:";
-export const OVERVIEW_LIMIT = 6;
