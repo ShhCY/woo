@@ -7,6 +7,13 @@ export const question = shallowRef<{
   danger: boolean;
   resolve: (ok: boolean) => void;
 }>();
+export function dismissQuestion() {
+  const current = question.value;
+  if (!current) return false;
+  question.value = undefined;
+  current.resolve(false);
+  return true;
+}
 export function explain(
   title: string,
   message: string,

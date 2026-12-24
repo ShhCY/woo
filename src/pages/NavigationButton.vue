@@ -22,7 +22,7 @@ async function toggle() {
     :id="inside ? undefined : 'mobileMenuBtn'"
     :class="inside ? 'fold' : 'mobile-menu-btn'"
     aria-controls="sidebar"
-    :aria-expanded="!!inside"
+    :aria-expanded="desktop ? !shell.collapsed : shell.open"
     :label="inside ? '收起导航' : desktop ? '展开导航' : '打开侧边导航栏'"
     @click="toggle"
     ><PanelLeft :size="19"

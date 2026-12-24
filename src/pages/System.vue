@@ -18,6 +18,7 @@ import CreateButton from "./CreateButton.vue";
 import { useSwipe } from "@vueuse/core";
 import MoreMenu from "./MoreMenu.vue";
 import { computed, ref, watch } from "vue";
+import { useBackDismiss } from "../app/components/overlays";
 import { state } from "../app/state.ts";
 
 import { getSystem } from "../app/core/query.ts";
@@ -39,6 +40,12 @@ const sheet = ref<HTMLElement>(),
   triggerButton = ref<InstanceType<typeof Button>>();
 const trigger = computed(
   () => triggerButton.value?.$el as HTMLButtonElement | undefined,
+);
+useBackDismiss(
+  () => !mobile.value && filters.value,
+  () => {
+    filters.value = false;
+  },
 );
 useSwipe(sheet, {
   threshold: 60,

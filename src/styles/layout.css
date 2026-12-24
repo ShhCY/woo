@@ -22,7 +22,7 @@
   font-weight: 700;
 }
 .nav-label {
-  color: #9aa1ab;
+  color: var(--muted);
   font-size: var(--font-sm);
   letter-spacing: 0.08em;
   padding: 17px 10px 7px;
@@ -45,7 +45,7 @@
 }
 .nav-count {
   margin-left: auto;
-  color: #9aa1ab;
+  color: var(--muted);
   font-size: var(--font-sm);
 }
 .system-nav {

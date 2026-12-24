@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ref } from "vue";
+import { useBackDismiss } from "../app/components/overlays";
 import Tooltip from "../components/ui/Tooltip.vue";
 
 import {
@@ -9,6 +11,10 @@ import {
   DropdownMenuPortal,
 } from "reka-ui";
 import { Ellipsis } from "@lucide/vue";
+const open = ref(false);
+useBackDismiss(open, () => {
+  open.value = false;
+});
 defineProps<{
   triggerId?: string;
   label: string;
@@ -21,7 +27,7 @@ defineProps<{
 }>();
 </script>
 <template>
-  <DropdownMenuRoot :modal="false"
+  <DropdownMenuRoot :modal="false" v-model:open="open"
     ><Tooltip :label="label" :disabled="!triggerId"
       ><DropdownMenuTrigger
         type="button"

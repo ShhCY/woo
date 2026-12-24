@@ -51,7 +51,7 @@ function update(ids: string[]) {
 }
 </script>
 <template>
-  <div class="category-tree-list">
+  <div class="category-tree-list" :class="{ 'top-only': topOnly }">
     <button
       v-if="empty"
       type="button"
@@ -61,7 +61,7 @@ function update(ids: string[]) {
       :aria-pressed="!selected"
       @click="emit('choose', '')"
     >
-      {{ empty }}
+      <span class="tree-all-label">{{ empty }}</span><slot name="all-count" />
     </button>
     <TreeRoot
       v-if="categories.length"
@@ -176,6 +176,17 @@ function update(ids: string[]) {
 .tree-all {
   padding-left: 26px;
   cursor: pointer;
+}
+.category-tree-list.top-only .tree-all {
+  padding-left: 4px;
+}
+.tree-all-label {
+  flex: 1;
+  text-align: left;
+}
+.tree-all small {
+  color: var(--muted);
+  font-size: 12px;
 }
 @media (hover: hover) {
   .woo-node:hover,

@@ -1,5 +1,6 @@
 import { menu, dismissPopup } from "./components/menu.ts";
-import { useShell } from "../shell";
+import { dismissTopOverlay } from "./components/overlays";
+import { dismissQuestion } from "./components/feedback";
 import { nextTick } from "vue";
 import { routes } from "../routes.ts";
 import { UI_KEY } from "./config.ts";
@@ -131,37 +132,7 @@ export async function initNavigation() {
       dismissPopup(true);
       return false;
     }
-    const alert = document.querySelector<HTMLButtonElement>(
-      ".confirm-dialog [value=cancel],.confirm-dialog [value=ok]",
-    );
-    if (alert) {
-      alert.click();
-      return false;
-    }
-    const sheet = document.querySelector<HTMLElement>(".woo-sheet");
-    if (sheet) {
-      sheet.dispatchEvent(new Event("woo-dismiss"));
-      return false;
-    }
-    const about = document.querySelector<HTMLButtonElement>(
-      ".about-dialog [aria-label=关闭]",
-    );
-    if (about) {
-      about.click();
-      return false;
-    }
-    const close = document.querySelector<HTMLElement>(
-      ".dialog-layer:not([inert]) [data-close]",
-    );
-    if (close) {
-      close.click();
-      return false;
-    }
-    const shell = useShell();
-    if (shell.open) {
-      shell.close();
-      return false;
-    }
+    if (dismissQuestion() || dismissTopOverlay()) return false;
   });
   let overviewScroll = 0;
   routes.afterEach((to, _from, failure) => {

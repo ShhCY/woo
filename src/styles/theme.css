@@ -132,3 +132,20 @@ button.woo-icon {
 button.woo-icon.create-action {
   color: var(--primary);
 }
+
+/* A single Dialog-based sheet also hosts mobile navigation. */
+#woo #sidebar.woo-sheet[data-side="left"] {
+  inset: 0 auto 0 0;
+  z-index: 4010;
+  max-height: 100dvh;
+  height: 100dvh;
+  border: 0;
+  visibility: visible;
+  transform: none;
+  --bar-height: 52px;
+}
+.woo-sheet[data-side="right"] {
+  inset: 0 0 0 auto;
+  width: min(var(--sidebar-width), 90vw);
+  max-height: 100dvh;
+}

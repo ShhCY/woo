@@ -5,6 +5,7 @@ import { Button } from "../components/ui/button";
 import { ref, onMounted } from "vue";
 import { X } from "@lucide/vue";
 import { ask } from "../app/components/feedback.ts";
+import { useBackDismiss } from "../app/components/overlays";
 import { closeModal } from "../app/components/modal.ts";
 const props = defineProps<{
   title: string;
@@ -25,6 +26,12 @@ async function cancel() {
   )
     closeModal();
 }
+useBackDismiss(
+  () => true,
+  () => {
+    void cancel();
+  },
+);
 async function save() {
   if (busy.value) return;
   busy.value = true;

@@ -7,7 +7,7 @@ import { db } from "../app/core/database.ts";
 import { computed } from "vue";
 import { state } from "../app/state.ts";
 import { getCategory } from "../app/core/query.ts";
-import { categoryCount } from "../app/services/statistics.ts";
+import { categoryCount, itemCount } from "../app/services/statistics.ts";
 import { ToggleGroupRoot, ToggleGroupItem } from "reka-ui";
 const emit = defineEmits(["close"]);
 const visible = computed(() =>
@@ -65,6 +65,8 @@ function toggleMode() {
           @choose="choose($event || null)"
           ><template #count="{ row }"
             ><small>{{ categoryCount(row.id) }}</small></template
+          ><template #all-count
+            ><small>{{ itemCount(state.systemId) }}</small></template
           ></CategoryTree
         >
         <Button
