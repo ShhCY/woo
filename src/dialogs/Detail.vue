@@ -17,7 +17,7 @@ import { openItemModal } from "../app/forms/itemForm.ts";
 import { archiveDialog } from "../app/forms/recordActions.ts";
 import { ask } from "../app/components/feedback.ts";
 import { deleteItem } from "../app/services/item.ts";
-import { current } from "../app/core/lifecycle.ts";
+import { current, reasonName } from "../app/core/lifecycle.ts";
 import { STATUS } from "../app/config.ts";
 
 const { item } = defineProps<{ item: Item }>();
@@ -101,7 +101,7 @@ function edit(copy = false) {
       </section>
       <p v-if="item.archivedAt">
         归档于 {{ formatDetailDate(item.archivedAt) }} ·
-        {{ item.archiveReason }}
+        {{ reasonName(item.archiveReason) }}
         {{ item.archiveNote }}
       </p>
       <p v-if="item.deletedAt">删除于 {{ formatDetailDate(item.deletedAt) }}</p>

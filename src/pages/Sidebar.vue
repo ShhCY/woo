@@ -5,7 +5,7 @@ const { desktop } = useLayout();
 import { FocusScope } from "reka-ui";
 
 import { computed, ref, nextTick } from "vue";
-import { PanelLeft, X } from "lucide-vue-next";
+import { PanelLeft, X } from "@lucide/vue";
 import { useShell } from "../shell";
 
 import { db } from "../app/core/database.ts";

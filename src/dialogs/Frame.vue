@@ -3,7 +3,7 @@ import { DialogRoot, DialogContent, DialogTitle, DialogOverlay } from "reka-ui";
 import { Button } from "../components/ui/button";
 
 import { ref, onMounted } from "vue";
-import { X } from "lucide-vue-next";
+import { X } from "@lucide/vue";
 import { ask } from "../app/components/feedback.ts";
 import { closeModal } from "../app/components/modal.ts";
 const props = defineProps<{

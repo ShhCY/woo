@@ -1,5 +1,5 @@
 import { inventory } from "../../schema.ts";
-import { reasons } from "./lifecycle.ts";
+import { reasons, reasonName } from "./lifecycle.ts";
 import { DATA_VERSION } from "../config.ts";
 
 export function validateAttributeValue(attr: Attribute, value: Value) {
@@ -96,12 +96,6 @@ export function validateImportedDB(input: unknown): input is Inventory {
     if (item.sourceItemId === item.id) throw Error("归档来源不能指向自身");
 
     if (
-      !Number.isSafeInteger(item.quantity) ||
-      item.quantity < 1 ||
-      ![0, 1, 2, 3, 4].includes(item.status)
-    )
-      throw Error("数量或状态无效：" + item.name);
-    if (
       (categories.has(item.categoryId) ||
         (!item.archivedAt && !item.deletedAt)) &&
       categories.get(item.categoryId)?.systemId !== item.systemId
@@ -113,7 +107,7 @@ export function validateImportedDB(input: unknown): input is Inventory {
         (typeof date !== "string" || !Number.isFinite(Date.parse(date)))
       )
         throw Error("记录日期无效：" + item.name);
-    if (item.archivedAt && !reasons.includes(item.archiveReason ?? ""))
+    if (item.archivedAt && !reasons.includes(reasonName(item.archiveReason)))
       throw Error("归档原因无效：" + item.name);
     if (
       !item.archivedAt &&
@@ -169,6 +163,12 @@ export function validateImportedDB(input: unknown): input is Inventory {
         new Set(a.options).size !== a.options.length)
     )
       throw Error("枚举选项无效：" + a.name);
+  }
+  const links = new Set<string>();
+  for (const { itemId, tagId } of data.itemTags) {
+    const pair = JSON.stringify([itemId, tagId]);
+    if (links.has(pair)) throw Error("物品标签关联重复，请检查导入数据");
+    links.add(pair);
   }
   const pairs = new Set();
   for (const row of data.itemAttributes) {

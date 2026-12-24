@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FileDown, FileUp } from "lucide-vue-next";
+import { FileDown, FileUp } from "@lucide/vue";
 import PageHeader from "./PageHeader.vue";
 import BackupList from "./BackupList.vue";
 import {

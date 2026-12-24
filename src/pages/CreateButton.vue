@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Plus } from "lucide-vue-next";
+import { Plus } from "@lucide/vue";
 import IconButton from "../components/ui/IconButton.vue";
 defineProps<{ label: string }>();
 </script>

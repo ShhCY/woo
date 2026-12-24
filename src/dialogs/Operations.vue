@@ -13,7 +13,7 @@ import { ask, showToast } from "../app/components/feedback.ts";
 import { batchActions, applyItems } from "../app/components/batch.ts";
 import { statusChoices } from "../app/components/menu.ts";
 import { db } from "../app/core/database.ts";
-import { reasons } from "../app/core/lifecycle.ts";
+import { reasons, reasonName } from "../app/core/lifecycle.ts";
 import { compareOrder } from "../app/core/model.ts";
 import { getCategoryPath, getItemTags } from "../app/core/query.ts";
 import { archive } from "../app/services/records.ts";
@@ -45,7 +45,7 @@ const saveId =
     } as Record<string, string>
   )[op] || "saveBatch";
 const f = reactive({
-  archiveReason: item.archiveReason || reasons[0],
+  archiveReason: reasonName(item.archiveReason) || reasons[0],
   archiveNote: item.archiveNote || "",
   archivedAt:
     item.archivedAt?.slice(0, 10) || new Date().toLocaleDateString("sv-SE"),

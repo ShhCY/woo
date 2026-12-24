@@ -13,7 +13,7 @@ import {
   applyRecords,
 } from "../app/forms/recordActions.ts";
 import { db } from "../app/core/database.ts";
-import { reasons } from "../app/core/lifecycle.ts";
+import { reasons, reasonName } from "../app/core/lifecycle.ts";
 import { state } from "../app/state.ts";
 import { formatDate } from "../app/utils/date.ts";
 const trash = state.page === "trash";
@@ -30,12 +30,18 @@ const rows = computed(() =>
   all.value
     .filter(
       (i) =>
-        [i.name, i.description, i.archiveNote, i.archiveReason]
+        [
+          i.name,
+          i.description,
+          i.archiveNote,
+          i.archiveReason,
+          reasonName(i.archiveReason),
+        ]
           .join(" ")
           .toLowerCase()
           .includes(keyword.value.trim().toLowerCase()) &&
         (!system.value || i.systemId === system.value) &&
-        (!reason.value || i.archiveReason === reason.value),
+        (!reason.value || reasonName(i.archiveReason) === reason.value),
     )
     .sort((a, b) =>
       sort.value === 2
@@ -167,7 +173,7 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
             <ItemAvatar :item="i" /><span>{{ i.name }}</span> × {{ i.quantity }}
           </button>
           <span class="muted"
-            >{{ i.archiveReason }} {{ formatDate(date(i)) }}
+            >{{ reasonName(i.archiveReason) }} {{ formatDate(date(i)) }}
             {{ i.archiveNote }}</span
           >
           <button

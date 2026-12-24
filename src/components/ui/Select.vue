@@ -9,7 +9,7 @@ import {
   SelectPortal,
   SelectValue,
 } from "reka-ui";
-import { ChevronDown } from "lucide-vue-next";
+import { ChevronDown } from "@lucide/vue";
 defineOptions({ inheritAttrs: false });
 const model = defineModel<string>();
 const props = defineProps<{

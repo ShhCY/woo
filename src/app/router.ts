@@ -161,8 +161,11 @@ export async function initNavigation() {
       return false;
     }
   });
+  let overviewScroll = 0;
   routes.afterEach((to, _from, failure) => {
     if (failure) return;
+    if (_from.name === "home" && !_from.query.list)
+      overviewScroll = document.querySelector(".main")?.scrollTop ?? 0;
     rememberPage();
     const top = restorePage(to.name, to.params.id);
     if (state.page !== to.name) {
@@ -171,12 +174,30 @@ export async function initNavigation() {
     }
     if (state.page === "home") {
       state.keyword = "";
-      state.overviewList = "";
+      const code = String(to.query.list ?? "");
+      state.overviewList = [
+        "all",
+        "quantity",
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+      ].includes(code)
+        ? code
+        : "";
     }
     nextTick(() => {
       document
         .querySelector(".main")
-        ?.scrollTo(0, state.page === "home" ? 0 : top);
+        ?.scrollTo(
+          0,
+          state.page === "home"
+            ? state.overviewList
+              ? 0
+              : overviewScroll
+            : top,
+        );
       rememberPage();
     });
   });

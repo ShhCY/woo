@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ItemAvatar from "./ItemAvatar.vue";
 
-import { Ellipsis } from "lucide-vue-next";
+import { Ellipsis } from "@lucide/vue";
 import { computed } from "vue";
 import { state } from "../app/state.ts";
 import {

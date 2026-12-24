@@ -66,8 +66,8 @@ function toggleMode() {
         "
       >
         <button
-          class="btn small"
-          :class="{ primary: !state.categoryId }"
+          class="btn small category-tree-filter"
+          :aria-pressed="!state.categoryId"
           data-category-filter=""
           @click="choose(null)"
         >

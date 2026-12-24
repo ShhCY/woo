@@ -253,3 +253,10 @@ test("字段顺序不产生差异，非法时间不能通过校验", async () =>
   data.items[0].updatedAt = "oops";
   assert.throws(() => validateImportedDB(data), /updatedAt/);
 });
+test("拒绝重复标签关联并识别归档原因", async () => {
+  const d = deepClone(DEFAULT_DB);
+  d.itemTags.push({ ...d.itemTags[0] });
+  assert.throws(() => validateImportedDB(d), /关联重复/);
+  const { reasonName } = await import("../src/app/core/lifecycle.ts");
+  assert.equal(reasonName("消耗完毕"), "耗尽");
+});

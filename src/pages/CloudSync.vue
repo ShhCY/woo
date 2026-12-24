@@ -162,12 +162,27 @@ async function downloadSupabaseData() {
       !(await ask("云端物品为空，将清空本机物品。", "仍然覆盖", true))
     )
       return setSupabaseStatus("已取消下载。");
+    if (targetOf(config) !== targetOf(getSupabaseConfig()))
+      throw Error("同步目标已变化");
+    const latest = await readSupabaseSnapshot(config);
+    if (!latest.exists || latest.updatedAt !== remote.updatedAt)
+      throw Error("云端数据已变化，请重新确认");
+    if (targetOf(config) !== targetOf(getSupabaseConfig()))
+      throw Error("同步目标已变化");
     replaceDB(deepClone(remote.data), "下载覆盖前");
-    saveSupabaseSyncMeta({
-      updatedAt: remote.updatedAt,
-      syncedAt: now(),
-      direction: "下载",
-    });
+    try {
+      saveSupabaseSyncMeta({
+        updatedAt: remote.updatedAt,
+        syncedAt: now(),
+        direction: "下载",
+      });
+    } catch {
+      resetNavigation();
+      return setSupabaseStatus(
+        "库存已下载，但同步记录保存失败，请重新检查版本。",
+        "warning",
+      );
+    }
     resetNavigation();
 
     setSupabaseStatus("云端数据已下载并覆盖本机数据。", "success");

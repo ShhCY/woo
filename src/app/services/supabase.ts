@@ -156,6 +156,10 @@ export async function writeSnapshot(config: Config, remote: Remote) {
     throw new Error("已写入原命名空间，请重新检查当前项目。");
   if (!saved) throw Error("未收到云端版本");
   const updatedAt = saved.updated_at;
-  saveSupabaseSyncMeta({ updatedAt, syncedAt: now(), direction: "上传" });
+  try {
+    saveSupabaseSyncMeta({ updatedAt, syncedAt: now(), direction: "上传" });
+  } catch {
+    throw Error("云端已写入，但同步记录保存失败。请检查云端版本，勿重复上传。");
+  }
   return updatedAt;
 }

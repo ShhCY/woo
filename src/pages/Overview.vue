@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import { routes } from "../routes.ts";
+
 import ItemAvatar from "./ItemAvatar.vue";
 
 import Input from "../components/ui/Input.vue";
 import CreateButton from "./CreateButton.vue";
 import { Switch } from "../components/ui/switch";
-import { ChevronRight } from "lucide-vue-next";
-import { computed, nextTick } from "vue";
+import { ChevronRight } from "@lucide/vue";
+import { computed } from "vue";
 import { state } from "../app/state.ts";
 import { db } from "../app/core/database.ts";
 import { current } from "../app/core/lifecycle.ts";
@@ -18,7 +20,7 @@ import { matchesItem, sortItems } from "../app/services/search.ts";
 import { manageSystems } from "../app/forms/systemManager.ts";
 
 import { openItemModal } from "../app/forms/itemForm.ts";
-import { openModal, openItemDetail } from "../app/components/modal.ts";
+import { openItemDetail } from "../app/components/modal.ts";
 import PageHeader from "./PageHeader.vue";
 import QuickField from "./QuickField.vue";
 import Stats from "./Stats.vue";
@@ -52,9 +54,15 @@ const rows = computed(() =>
   ),
 );
 function show(code: string) {
-  state.overviewList = code;
-  queueViewSave();
-  nextTick(() => document.querySelector(".main")?.scrollTo(0, 0));
+  if (!code && history.state?.fromOverview) {
+    routes.back();
+    return;
+  }
+  void routes.push({
+    name: "home",
+    query: code ? { list: code } : {},
+    state: { fromOverview: !!code },
+  });
 }
 </script>
 <template>
@@ -124,12 +132,12 @@ function show(code: string) {
           v-for="code in ['1', '2', '3']"
           :key="code"
           :data-stat="code"
-          @click="openModal({ kind: 'pending', code, view: () => show(code) })"
+          @click="show(code)"
         >
-          <ChevronRight class="overview-arrow" :size="20" /><span
+          <span class="stat-value">{{ statusCount(Number(code)) }}</span><span
             :class="['stat-label pending-label', 'pending-' + code]"
             >{{ STATUS[code].name }}</span
-          ><span class="stat-value">{{ statusCount(Number(code)) }}</span>
+          >
         </button>
       </div></template
     >

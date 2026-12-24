@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { VueDraggable } from "vue-draggable-plus";
-import { GripVertical } from "lucide-vue-next";
+import { GripVertical } from "@lucide/vue";
 
 import Frame from "./Frame.vue";
 import { computed, ref } from "vue";

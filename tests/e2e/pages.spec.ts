@@ -238,18 +238,20 @@ test("搜索页归档开关与结果工具栏", async ({ page }) => {
     "true",
   );
 });
-test("折叠时隐藏 Logo，待办预览可下钻和返回", async ({ page }) => {
+test("折叠时隐藏 Logo，待办直接下钻和返回", async ({ page }) => {
   await page.goto("./");
   await page.getByLabel("收起导航").click();
   await expect(page.locator(".brand-logo")).toBeHidden();
   await page.getByLabel("展开导航").click();
   await expect(page.locator(".brand-logo")).toBeVisible();
   await page.locator('.detail-grid [data-stat="1"]').click();
-  await page.locator(".pending-row").first().click();
+  await page.locator(".recent-name").first().click();
   await expect(page.locator("#detailItemName")).toHaveText("洗衣液");
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "查看全部" }).click();
+
   await expect(page.locator(".recent-name")).toHaveText("洗衣液");
+  await page.goBack();
+  await expect(page.locator(".todo-title")).toBeVisible();
 });
 test("分类路径筛选与移动排序", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });

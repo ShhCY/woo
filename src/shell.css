@@ -217,6 +217,17 @@
 #appContent {
   container-type: inline-size;
 }
+@media (max-width: 1023px) {
+  #woo .workspace {
+    display: block;
+  }
+  #woo #treeDock {
+    display: none;
+  }
+  #woo #openTree {
+    display: inline-flex;
+  }
+}
 @container (max-width:880px) {
   #woo .workspace {
     display: block;
@@ -581,7 +592,7 @@ button.create-action {
 #detailArchive {
   margin-right: auto;
 }
-.modal:has(#itemDetailBody, .pending-list) .modal-body {
+.modal:has(#itemDetailBody) .modal-body {
   flex: 1;
   min-height: 0;
 }
@@ -598,21 +609,21 @@ button.create-action {
   }
 }
 @media (max-width: 767px) {
-  .modal-backdrop:has(#itemDetailBody, .pending-list) {
+  .modal-backdrop:has(#itemDetailBody) {
     padding: 0;
   }
-  .modal:has(#itemDetailBody, .pending-list) {
+  .modal:has(#itemDetailBody) {
     height: 100dvh;
     max-height: 100dvh;
     width: 100%;
     border-radius: 0;
     padding-top: env(safe-area-inset-top);
   }
-  .modal:has(#itemDetailBody, .pending-list) .modal-footer {
+  .modal:has(#itemDetailBody) .modal-footer {
     padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
     gap: 6px;
   }
-  .modal:has(#itemDetailBody, .pending-list) .modal-footer .btn {
+  .modal:has(#itemDetailBody) .modal-footer .btn {
     padding: 8px 10px;
     min-height: 44px;
   }
@@ -628,20 +639,6 @@ button.create-action {
   display: block;
   margin-top: 4px;
   font-size: 12px;
-}
-.pending-row {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 12px;
-  background: none;
-  border: none;
-  border-radius: 8px;
-  padding: 10px;
-  color: var(--text);
-}
-.pending-row:hover {
-  background: var(--hover);
 }
 .category-path {
   font: inherit;
@@ -825,4 +822,18 @@ details[open] > summary.panel-header::after {
   #categorySheet {
     padding-bottom: calc(12px + env(safe-area-inset-bottom));
   }
+}
+
+button[data-slot="switch"] {
+  padding: 0;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  direction: ltr;
+}
+button[data-slot="switch"] [data-slot="switch-thumb"] {
+  flex: none;
+}
+.category-tree-filter[aria-pressed="true"] {
+  color: #304fc9;
+  background: var(--selected);
 }

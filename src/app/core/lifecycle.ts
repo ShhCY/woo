@@ -1,13 +1,7 @@
 import { dequal } from "dequal";
-export const reasons = [
-  "丢弃",
-  "出售",
-  "赠送",
-  "消耗完毕",
-  "遗失",
-  "退货",
-  "其他",
-];
+export const reasonName = (value: string | null) =>
+  value === "消耗完毕" ? "耗尽" : (value ?? "");
+export const reasons = ["丢弃", "出售", "赠送", "耗尽", "遗失", "退货", "其他"];
 export const current = (item: Item) => !item.archivedAt && !item.deletedAt;
 export const lifecycleFields = {
   archivedAt: null,

@@ -1,4 +1,4 @@
-export const APP_VERSION = "2.3.2";
+export const APP_VERSION = "2.3.3";
 export const APP_NAME = "东西";
 export const APP_AUTHOR = "ShhCY";
 export const DATA_VERSION = 2;
@@ -7,7 +7,7 @@ export const STORAGE_KEY = "woo_inventory_storage_v1";
 export const STATUS: Record<string, { name: string; className: string }> = {
   0: { name: "使用", className: "status-0" },
   1: { name: "待添置", className: "status-1" },
-  2: { name: "待丢弃", className: "status-2" },
+  2: { name: "待归档", className: "status-2" },
   3: { name: "待更换", className: "status-3" },
   4: { name: "闲置", className: "status-4" },
 };

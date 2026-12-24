@@ -4,7 +4,7 @@ import { useLayout } from "../breakpoints";
 const shell = useShell();
 const { desktop } = useLayout();
 import { Button } from "../components/ui/button";
-import { PanelLeft } from "lucide-vue-next";
+import { PanelLeft } from "@lucide/vue";
 defineProps<{ title: string }>();
 </script>
 <template>
