@@ -15,6 +15,8 @@ async function seed(page: Page) {
 }
 
 test("主要页面及新增表单通过自动化 WCAG A/AA 检查", async ({ page }) => {
+  // Contrast is measured on the stable, visible state, not a transient fade-in frame.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await seed(page);
   const violations: unknown[] = [];
   const check = async (label: string) => {
@@ -42,6 +44,8 @@ test("主要页面及新增表单通过自动化 WCAG A/AA 检查", async ({ pag
   await page.setViewportSize({ width: 390, height: 820 });
   await page.locator("#addItemBtn").click();
   await expect(page.locator("#itemName")).toBeVisible();
+  await expect(page.locator(".modal-backdrop")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".modal")).toHaveCSS("opacity", "1");
   await check("新增表单");
   expect(violations).toEqual([]);
 });
