@@ -1,6 +1,7 @@
 import { routes } from "./routes";
 import { createApp } from "vue";
 import { pinia } from "./pinia";
+import { scrollMain } from "./composables/mainScroll";
 
 import "./shell.css";
 
@@ -12,7 +13,7 @@ async function boot() {
   const scroll = await initNavigation();
   app.mount("#woo");
   await import("./app/main.ts");
-  document.querySelector(".main")?.scrollTo(0, scroll);
+  scrollMain(scroll);
 }
 boot().catch((error) => {
   document.body.textContent = "启动失败，已保留原数据。" + error.message;

@@ -1,3 +1,4 @@
+import { mainScroll, scrollMain } from "../composables/mainScroll";
 import { menu, dismissPopup } from "./components/menu.ts";
 import { dismissTopOverlay } from "./components/overlays";
 import { dismissQuestion } from "./components/feedback";
@@ -56,7 +57,7 @@ export function rememberPage() {
     tagMatch,
     overviewList,
     expanded: [...state.expandedCategories],
-    scroll: document.querySelector(".main")!.scrollTop,
+    scroll: mainScroll.value?.scrollTop ?? 0,
   };
   try {
     writeJSON(UI_KEY, preferences);
@@ -138,7 +139,7 @@ export async function initNavigation() {
   routes.afterEach((to, _from, failure) => {
     if (failure) return;
     if (_from.name === "home" && !_from.query.list)
-      overviewScroll = document.querySelector(".main")?.scrollTop ?? 0;
+      overviewScroll = mainScroll.value?.scrollTop ?? 0;
     rememberPage();
     const top = restorePage(to.name, to.params.id);
     if (state.page !== to.name) {
@@ -161,16 +162,9 @@ export async function initNavigation() {
         : "";
     }
     nextTick(() => {
-      document
-        .querySelector(".main")
-        ?.scrollTo(
-          0,
-          state.page === "home"
-            ? state.overviewList
-              ? 0
-              : overviewScroll
-            : top,
-        );
+      scrollMain(
+        state.page === "home" ? (state.overviewList ? 0 : overviewScroll) : top,
+      );
       rememberPage();
     });
   });
@@ -180,7 +174,7 @@ export function navigate(page: string, systemId: string | null = null) {
   if (page === "home" && state.page === "home") {
     state.overviewList = "";
     state.keyword = "";
-    document.querySelector(".main")?.scrollTo(0, 0);
+    scrollMain();
   }
   return routes.push({ name: page, params: systemId ? { id: systemId } : {} });
 }
@@ -188,7 +182,7 @@ export function resetNavigation() {
   preferences = {};
   restorePage("home", null);
   void routes.replace(target());
-  document.querySelector(".main")!.scrollTo(0, 0);
+  scrollMain();
   rememberPage();
 }
 let saveViewTimer: ReturnType<typeof setTimeout>;

@@ -1,0 +1,208 @@
+#woo .inventory-results {
+  padding: 10px 0;
+  border: none;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+#woo .inventory-results button {
+  flex: none;
+}
+#woo .inventory-tools :is(button, input, .view-toggle) {
+  height: 40px;
+  min-height: 40px;
+}
+#woo .inventory-tools .view-toggle {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+#woo .inventory-tools .view-toggle button {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  padding-inline: 6px;
+}
+#woo .inventory-tools .item-sort {
+  gap: 3px;
+  white-space: nowrap;
+}
+#woo .sort-short {
+  display: none;
+}
+#woo .inventory-section:has(.batch-bar) .inventory-tools {
+  display: none;
+}
+#woo .item-table-scroll {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow-x: auto;
+  max-width: 100%;
+}
+#woo .item-table td {
+  white-space: nowrap;
+}
+#woo .item-table .item-name {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#woo .item-cards {
+  padding: 0;
+}
+#woo .item-card {
+  min-width: 0;
+  gap: 1px;
+  grid-template-rows: auto auto auto 1fr;
+  border: 1px solid #dfe3eb;
+  border-radius: 12px;
+  overflow: hidden;
+  background-clip: padding-box;
+  padding: 12px 12px 4px;
+}
+#woo .item-card:hover {
+  background-color: var(--hover);
+}
+#woo .item-card:has(:checked, [aria-checked="true"]) {
+  background-color: var(--selected);
+  border-color: var(--primary);
+}
+#woo .item-card-name {
+  color: var(--text);
+}
+#woo .item-card-top {
+  flex-wrap: nowrap;
+  min-width: 0;
+  gap: 4px;
+}
+#woo .item-card-top .item-avatar {
+  width: 32px;
+  height: 32px;
+}
+#woo .card-footer {
+  align-self: end;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 36px;
+  margin-inline: -6px;
+}
+#woo .card-tags {
+  min-width: 0;
+  flex: 1;
+}
+#woo :is(.card-select, .item-more) {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 34px;
+  width: 30px;
+  cursor: pointer;
+}
+#woo .card-select [role="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+  margin: 0;
+  cursor: pointer;
+}
+@media (max-width: 767px) {
+  #woo .inventory-tools .sort-label {
+    display: none;
+  }
+  #woo .sort-short {
+    display: inline;
+  }
+  #woo .inventory-tools .btn {
+    padding-inline: 3px;
+    font-size: 13px;
+  }
+  #woo .inventory-tools .view-toggle button {
+    padding-inline: 2px;
+    font-size: 13px;
+  }
+  #woo .item-table {
+    width: max-content;
+    min-width: 100%;
+  }
+  #woo .item-table td {
+    width: auto;
+  }
+  #woo .item-card {
+    padding: 10px 10px 2px;
+  }
+  #woo .page-title {
+    font-size: 18px;
+  }
+}
+@media (max-width: 767px) {
+  #woo .record-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #woo .record-filters .field {
+    min-width: 0;
+    width: 100%;
+    height: 40px;
+  }
+}
+
+#woo :is(.stats, .detail-grid) .stat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 96px;
+  padding: 16px;
+}
+#woo .stat-card .stat-value {
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 700;
+  margin: 0;
+}
+#woo .stat-card .stat-label {
+  font-size: 13px;
+  font-weight: 400;
+  margin: 0;
+}
+#woo #addSystemBtn:hover,
+.create-action:hover {
+  background: var(--line);
+}
+#woo .results .result-header {
+  display: flex;
+  padding-inline: 0;
+  border: 0;
+  justify-content: space-between;
+}
+#woo .results .item-sort {
+  width: auto;
+  margin-left: auto;
+}
+#woo #searchArchives {
+  padding: 0;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+}
+#woo #searchArchives:focus-visible,
+.create-action:focus-visible,
+#woo #mobileMenuBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+button.create-action {
+  color: var(--primary);
+  width: 36px;
+  height: 36px;
+  display: inline-grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  padding: 0;
+}

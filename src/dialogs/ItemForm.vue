@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { scrollMain } from "../composables/mainScroll";
 import QuantityField from "../components/ui/QuantityField.vue";
 import StatusBadge from "../components/ui/StatusBadge.vue";
 
@@ -117,7 +118,7 @@ async function save() {
       statuses: [],
       tagIds: [],
     });
-    document.querySelector(".main")?.scrollTo(0, 0);
+    scrollMain();
   }
   state.selectedItemId = saved.id;
 

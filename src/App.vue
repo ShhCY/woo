@@ -7,16 +7,20 @@ import { state } from "./app/state.ts";
 import { navigate } from "./app/router.ts";
 import Dialogs from "./dialogs/Dialogs.vue";
 
+import { mainScroll } from "./composables/mainScroll";
 import Sidebar from "./pages/Sidebar.vue";
 import { useShell } from "./shell";
 const shell = useShell();
+function setMain(element: unknown) {
+  mainScroll.value = element instanceof HTMLElement ? element : undefined;
+}
 </script>
 <template>
   <TooltipProvider :delay-duration="400">
     <Dialogs />
     <div class="app" :class="{ collapsed: shell.collapsed }">
       <Sidebar />
-      <main class="main">
+      <main class="main" :ref="setMain">
         <div class="content" id="appContent">
           <section
             v-if="inventoryStore.warning"

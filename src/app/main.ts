@@ -1,3 +1,4 @@
+import { mainScroll } from "../composables/mainScroll";
 import { hasOverlay } from "./components/overlays";
 import { question } from "./components/feedback";
 import { menu } from "./components/menu";
@@ -7,9 +8,7 @@ import { nextTick } from "vue";
 import { registerOffline } from "./pwa/install.ts";
 import { navigate, queueViewSave } from "./router.ts";
 import { state } from "./state.ts";
-document
-  .querySelector(".main")!
-  .addEventListener("scroll", queueViewSave, { passive: true });
+useEventListener(mainScroll, "scroll", queueViewSave, { passive: true });
 const shell = useShell();
 
 useEventListener(document, "keydown", async (event) => {
