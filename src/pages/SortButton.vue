@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import { ChevronDown } from "@lucide/vue";
+
+import Tooltip from "../components/ui/Tooltip.vue";
+
+import { Button } from "../components/ui/button";
+
 import Sheet from "../components/ui/Sheet.vue";
 
 import { ref } from "vue";
@@ -41,19 +47,21 @@ function choose(event: MouseEvent) {
 }
 </script>
 <template>
-  <button
-    type="button"
-    class="item-sort"
-    :class="compact ? 'field' : 'btn'"
-    :aria-haspopup="mobile ? 'dialog' : 'menu'"
-    :aria-expanded="sheet"
-    :title="SORT_OPTIONS.get(state.sort)"
-    :aria-label="'物品排序，' + SORT_OPTIONS.get(state.sort)"
-    @click="choose"
-  >
-    <span class="sort-label">{{
-      compact ? "排序" : SORT_OPTIONS.get(state.sort)
-    }}</span><span v-if="!compact" class="sort-short">排序</span> ▾</button
+  <Tooltip :label="SORT_OPTIONS.get(state.sort) || '排序'"
+    ><Button
+      variant="ghost"
+      type="button"
+      class="item-sort"
+      :class="compact ? 'field' : 'btn'"
+      :aria-haspopup="mobile ? 'dialog' : 'menu'"
+      :aria-expanded="sheet"
+      :aria-label="'物品排序，' + SORT_OPTIONS.get(state.sort)"
+      @click="choose"
+    >
+      <span class="sort-label">{{
+        compact ? "排序" : SORT_OPTIONS.get(state.sort)
+      }}</span><span v-if="!compact" class="sort-short">排序</span>
+      <ChevronDown :size="14" /></Button></Tooltip
   ><Sheet title="物品排序" class="sort-sheet" v-model="sheet">
     <div>
       <section v-for="g in groups()" :key="g.title">
@@ -68,9 +76,14 @@ function choose(event: MouseEvent) {
           {{ text }}
         </button>
       </section>
-      <button class="btn primary" data-close @click="sheet = false">
+      <Button
+        variant="ghost"
+        class="btn primary"
+        data-close
+        @click="sheet = false"
+      >
         完成
-      </button>
+      </Button>
     </div>
   </Sheet>
 </template>

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import Checkbox from "../components/ui/Checkbox.vue";
+
+import { Button } from "../components/ui/button";
+import Empty from "../components/ui/Empty.vue";
+
 import ItemAvatar from "./ItemAvatar.vue";
 
 import Select from "../components/ui/Select.vue";
@@ -124,46 +129,47 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
       </p>
       <div class="actions">
         <label
-          ><input
-            type="checkbox"
+          ><Checkbox
             id="recordAll"
-            :checked="rows.length > 0 && selected.size === rows.length"
-            :indeterminate="selected.size > 0 && selected.size < rows.length"
-            @change="
-              selected = new Set(
-                ($event.target as HTMLInputElement).checked
-                  ? rows.map((i) => i.id)
-                  : [],
-              )
+            :model-value="
+              selected.size > 0 && selected.size < rows.length
+                ? 'indeterminate'
+                : !!rows.length && selected.size === rows.length
             "
-          />
-          全选</label
+            @update:model-value="
+              selected = new Set($event === true ? rows.map((i) => i.id) : [])
+            "
+          />全选</label
         >
-        <button
+        <Button
+          variant="ghost"
           class="btn"
           id="recordRestore"
           :disabled="!selected.size"
           @click="apply('restore')"
         >
           恢复
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
           class="btn danger"
           id="recordDelete"
           :disabled="!selected.size"
           @click="apply(trash ? 'purge' : 'delete')"
         >
           {{ trash ? "永久删除" : "移入回收站" }}
-        </button>
+        </Button>
       </div>
       <div id="recordRows">
         <div class="management-row" v-for="i in rows" :key="i.id">
-          <input
-            type="checkbox"
+          <Checkbox
             :aria-label="'选择' + i.name"
             :data-record="i.id"
             :value="i.id"
-            v-model="selected"
+            :model-value="selected.has(i.id)"
+            @update:model-value="
+              (v) => (v ? selected.add(i.id) : selected.delete(i.id))
+            "
           />
           <button
             class="record-name"
@@ -176,15 +182,16 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
             >{{ reasonName(i.archiveReason) }} {{ formatDate(date(i)) }}
             {{ i.archiveNote }}</span
           >
-          <button
+          <Button
+            variant="ghost"
             v-if="!trash"
             class="btn small"
             @click="archiveDialog([i], true)"
           >
             编辑归档
-          </button>
+          </Button>
         </div>
-        <div class="empty" v-if="!rows.length">暂无符合条件的记录</div>
+        <Empty v-if="!rows.length">暂无符合条件的记录</Empty>
       </div>
     </div>
   </section>

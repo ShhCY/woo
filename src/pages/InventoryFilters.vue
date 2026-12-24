@@ -1,8 +1,15 @@
 <script setup lang="ts">
+import { RadioGroupRoot, RadioGroupItem } from "reka-ui";
+import { X } from "@lucide/vue";
+
+import Checkbox from "../components/ui/Checkbox.vue";
+
+import { Button } from "../components/ui/button";
+
 import TagChoices from "../dialogs/TagChoices.vue";
 import { state } from "../app/state.ts";
 import { db } from "../app/core/database.ts";
-import { STATUS } from "../app/config.ts";
+import StatusBadge from "../components/ui/StatusBadge.vue";
 import { statusChoices } from "../app/components/menu.ts";
 const emit = defineEmits(["close", "reset"]);
 </script>
@@ -10,36 +17,37 @@ const emit = defineEmits(["close", "reset"]);
   <form @submit.prevent="emit('close')">
     <header>
       <strong id="filterTitle">筛选</strong
-      ><button class="btn" aria-label="关闭">×</button>
+      ><Button type="submit" variant="ghost" class="btn" aria-label="关闭"
+        ><X :size="18"
+      /></Button>
     </header>
     <fieldset>
       <legend>物品状态</legend>
       <div class="filter-options">
         <label class="tag-filter-option"
-          ><input
-            type="checkbox"
+          ><Checkbox
             name="filterStatus"
             value=""
-            :checked="!state.statuses.length"
-            @change="
-              state.statuses = [];
-              ($event.target as HTMLInputElement).checked = true;
-            "
-          /><span class="status status-0">全部</span></label
-        >
+            :model-value="!state.statuses.length"
+            @update:model-value="state.statuses = []" /><StatusBadge
+            code="0"
+            label="全部"
+        /></label>
         <label
           class="tag-filter-option"
           v-for="[id, label] in statusChoices"
           :key="id"
-          ><input
-            type="checkbox"
+          ><Checkbox
             name="filterStatus"
             :value="id"
-            v-model="state.statuses"
-          /><span class="status" :class="STATUS[id].className">{{
-            label
-          }}</span></label
-        >
+            :model-value="state.statuses.includes(id)"
+            @update:model-value="
+              (v) =>
+                (state.statuses = v
+                  ? [...state.statuses, id]
+                  : state.statuses.filter((x) => x !== id))
+            " /><StatusBadge :code="id" :label="label"
+        /></label>
       </div>
     </fieldset>
     <fieldset>
@@ -52,29 +60,29 @@ const emit = defineEmits(["close", "reset"]);
     </fieldset>
     <fieldset>
       <legend>标签匹配</legend>
-      <div class="filter-options">
-        <label
-          class="tag-filter-option"
+      <RadioGroupRoot
+        v-model="state.tagMatch"
+        aria-label="标签匹配"
+        class="filter-options"
+        ><RadioGroupItem
           v-for="(label, mode) in { OR: '包含任一', AND: '同时包含' }"
           :key="mode"
-          ><input
-            type="radio"
-            name="tagMatch"
-            :value="mode"
-            v-model="state.tagMatch"
-          />{{ label }}</label
-        >
-      </div>
+          :value="mode"
+          class="tag-filter-option"
+          >{{ label }}</RadioGroupItem
+        ></RadioGroupRoot
+      >
     </fieldset>
     <footer>
-      <button
+      <Button
+        variant="ghost"
         type="button"
         class="btn"
         id="resetFilterDraft"
         @click="emit('reset')"
       >
-        重置</button
-      ><button class="btn primary">关闭</button>
+        重置</Button
+      ><Button type="submit" variant="ghost" class="btn primary">关闭</Button>
     </footer>
   </form>
 </template>

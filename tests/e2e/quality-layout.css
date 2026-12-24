@@ -1,0 +1,11 @@
+/* Ignore platform-dependent font/icon rasterization, preserve control geometry. */
+.inventory-tools,
+.inventory-tools * {
+  color: transparent !important;
+}
+.inventory-tools input::placeholder {
+  color: transparent !important;
+}
+.inventory-tools svg {
+  visibility: hidden !important;
+}

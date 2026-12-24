@@ -1,3 +1,4 @@
+import { missingFields, type Supplements } from "../services/move.ts";
 import { db } from "../core/database.ts";
 import { openModal } from "../components/modal.ts";
 import { ask, reportError, showToast } from "../components/feedback.ts";
@@ -45,16 +46,19 @@ export async function applyRecords(
         ? rows.filter(
             (i) =>
               ids.has(i.id) &&
-              !db.categories.some((c) => c.id === i.categoryId),
+              (!db.categories.some((c) => c.id === i.categoryId) ||
+                (!(trash && i.archivedAt) &&
+                  missingFields(i, i.categoryId).length > 0)),
           )
         : [];
-    const finish = (replacements = {}) => {
+    const finish = (replacements = {}, values: Supplements = {}) => {
       changeRecords(
         ids,
         trash ? "trash" : "archive",
         action,
         merge,
         replacements,
+        values,
       );
 
       showToast("记录已" + label);

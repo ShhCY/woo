@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { Button } from "../components/ui/button";
+import Empty from "../components/ui/Empty.vue";
+
 import InventoryFilters from "./InventoryFilters.vue";
 import Sheet from "../components/ui/Sheet.vue";
 import {
@@ -15,6 +18,7 @@ import CreateButton from "./CreateButton.vue";
 import { useSwipe } from "@vueuse/core";
 import MoreMenu from "./MoreMenu.vue";
 import { computed, ref, watch } from "vue";
+import { useBackDismiss } from "../app/components/overlays";
 import { state } from "../app/state.ts";
 
 import { getSystem } from "../app/core/query.ts";
@@ -33,7 +37,16 @@ const system = computed(() => getSystem(state.systemId));
 const sheet = ref<HTMLElement>(),
   filters = ref(false),
   showTree = ref(false),
-  trigger = ref<HTMLButtonElement>();
+  triggerButton = ref<InstanceType<typeof Button>>();
+const trigger = computed(
+  () => triggerButton.value?.$el as HTMLButtonElement | undefined,
+);
+useBackDismiss(
+  () => !mobile.value && filters.value,
+  () => {
+    filters.value = false;
+  },
+);
 useSwipe(sheet, {
   threshold: 60,
   onSwipeEnd(_, direction) {
@@ -115,19 +128,25 @@ function settings(id: string) {
               aria-label="系统内搜索"
               v-model="state.keyword"
             />
-            <button class="btn" id="openTree" @click="showTree = true">
+            <Button
+              variant="ghost"
+              class="btn"
+              id="openTree"
+              @click="showTree = true"
+            >
               分类
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
               class="btn"
               id="openFilters"
               aria-haspopup="dialog"
-              ref="trigger"
+              ref="triggerButton"
               :aria-expanded="filters"
               @click="filters = !filters"
             >
               筛选{{ count ? " (" + count + ")" : "" }}
-            </button>
+            </Button>
           </div>
           <div class="inventory-display">
             <SortButton />
@@ -177,5 +196,5 @@ function settings(id: string) {
         <Inventory @add="add" @reset="reset" />
       </section></div
   ></template>
-  <div v-else class="empty">系统不存在或已删除</div>
+  <Empty v-else>系统不存在或已删除</Empty>
 </template>

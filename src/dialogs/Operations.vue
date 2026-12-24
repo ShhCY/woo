@@ -1,23 +1,28 @@
 <script setup lang="ts">
-import {
-  NumberFieldRoot,
-  NumberFieldIncrement,
-  NumberFieldDecrement,
-  NumberFieldInput,
-  RadioGroupRoot,
-  RadioGroupItem,
-} from "reka-ui";
+import QuantityField from "../components/ui/QuantityField.vue";
+import StatusBadge from "../components/ui/StatusBadge.vue";
+
+import FormField from "../components/ui/FormField.vue";
+import CreateButton from "../pages/CreateButton.vue";
+import CategoryField from "./CategoryField.vue";
+
+import { RadioGroupRoot, RadioGroupItem } from "reka-ui";
 
 import Select from "../components/ui/Select.vue";
 
 import Textarea from "../components/ui/Textarea.vue";
 import Scope from "./Scope.vue";
 import AttributeFields from "./AttributeFields.vue";
-import { moveItems, planMove, type Supplements } from "../app/services/move.ts";
+import {
+  missingFields,
+  moveItems,
+  planMove,
+  type Supplements,
+} from "../app/services/move.ts";
 import { reactive, computed } from "vue";
 import Frame from "./Frame.vue";
 import TagChoices from "./TagChoices.vue";
-import { closeModal, type Panel } from "../app/components/modal.ts";
+import { openModal, closeModal, type Panel } from "../app/components/modal.ts";
 import { ask, showToast } from "../app/components/feedback.ts";
 import { batchActions, applyItems } from "../app/components/batch.ts";
 import { statusChoices } from "../app/components/menu.ts";
@@ -27,7 +32,6 @@ import { compareOrder } from "../app/core/model.ts";
 import { getSystem, getCategoryPath, getItemTags } from "../app/core/query.ts";
 import { archive } from "../app/services/records.ts";
 import { state } from "../app/state.ts";
-import { STATUS } from "../app/config.ts";
 
 const { panel: p } = defineProps<{
   panel: Extract<Panel, { kind: "archive" | "restore" | "batch" }>;
@@ -40,7 +44,7 @@ const title =
   op === "quantity"
     ? "修改数量"
     : op === "restore"
-      ? "选择恢复分类"
+      ? "恢复物品"
       : editing
         ? "编辑归档"
         : batchActions[op] +
@@ -62,10 +66,15 @@ const f = reactive({
   tags: [] as string[],
   system: item.systemId,
   target: "",
-  values: (op === "categoryId"
+  values: (op === "categoryId" || op === "restore"
     ? Object.fromEntries(items.map((i) => [i.id, Object.create(null)]))
     : {}) as Supplements,
-  replacements: Object.create(null) as Record<string, string>,
+  replacements: Object.fromEntries(
+    items.map((i) => [
+      i.id,
+      db.categories.some((c) => c.id === i.categoryId) ? i.categoryId : "",
+    ]),
+  ),
 });
 const plan = computed(() =>
   op === "categoryId" && f.target ? planMove(items, f.system, f.target) : null,
@@ -80,7 +89,7 @@ async function submit() {
   if (p.kind === "restore") {
     if (items.some((i) => !f.replacements[i.id]))
       throw Error("请为每条记录选择分类，如无分类请先新建");
-    p.finish(f.replacements);
+    p.finish(f.replacements, f.values);
     closeModal();
     return;
   }
@@ -192,16 +201,13 @@ async function submit() {
           required
           v-model="f.archivedAt"
       /></label>
-      <label v-if="items.length === 1 && !editing"
-        >归档数量<input
+      <div v-if="items.length === 1 && !editing">
+        归档数量<QuantityField
           id="archiveQty"
-          class="form-control"
-          type="number"
-          min="1"
           :max="item.quantity"
-          required
-          v-model.number="f.quantity"
-      /></label>
+          v-model="f.quantity"
+        />
+      </div>
       <label
         >说明<Textarea
           class="form-control"
@@ -211,44 +217,37 @@ async function submit() {
       </label>
     </div>
     <template v-else-if="op === 'restore'"
-      ><label v-for="row in items" :key="row.id"
-        >{{ row.name
-        }}<select
-          class="form-control"
-          :data-reassign="row.id"
-          v-model="f.replacements[row.id]"
-          required
-        >
-          <option value="">请选择</option>
-          <option
-            v-for="c in categories(row.systemId)"
-            :key="c.id"
-            :value="c.id"
-          >
-            {{ getCategoryPath(c.id) }}
-          </option>
-        </select></label
-      ></template
-    >
+      ><section v-for="row in items" :key="row.id" class="move-values">
+        <FormField
+          :label="row.name + ' · 恢复分类'"
+          :target="'restore-' + row.id"
+          ><template #action
+            ><CreateButton
+              label="新建分类"
+              @click="
+                openModal({
+                  kind: 'definition',
+                  type: 'category',
+                  id: null,
+                  systemId: row.systemId,
+                  afterCreate: (id) => (f.replacements[row.id] = id),
+                })
+              " /></template
+          ><CategoryField
+            :id="'restore-' + row.id"
+            :categories="categories(row.systemId)"
+            v-model="f.replacements[row.id]"
+            :data-reassign="row.id" /></FormField
+        ><AttributeFields
+          v-if="f.replacements[row.id] && !(row.deletedAt && row.archivedAt)"
+          :attributes="missingFields(row, f.replacements[row.id])"
+          :values="f.values[row.id]"
+        /></section
+    ></template>
     <template v-else-if="op === 'quantity'"
       ><p>{{ item.name }}</p>
-      <NumberFieldRoot
-        class="stepper"
-        v-model="f.quantity"
-        :min="1"
-        :format-options="{ useGrouping: false }"
-        ><NumberFieldDecrement class="btn" id="minusQty" aria-label="减少"
-          >−</NumberFieldDecrement
-        ><NumberFieldInput
-          class="form-control"
-          id="qty"
-          required
-          aria-label="数量"
-        /><NumberFieldIncrement class="btn" id="plusQty" aria-label="增加"
-          >＋</NumberFieldIncrement
-        ></NumberFieldRoot
-      ></template
-    >
+      <QuantityField v-model="f.quantity" id="qty"
+    /></template>
     <div v-else id="batchValue">
       <RadioGroupRoot
         v-if="op === 'status'"
@@ -260,11 +259,8 @@ async function submit() {
           v-for="[id, name] in statusChoices"
           :key="id"
           :value="id"
-          ><span :class="['status', STATUS[id].className]">{{
-            name
-          }}</span></RadioGroupItem
-        ></RadioGroupRoot
-      >
+          ><StatusBadge :code="id" :label="name" /></RadioGroupItem
+      ></RadioGroupRoot>
       <template v-else-if="op === 'categoryId'"
         ><div class="form-grid">
           <Scope

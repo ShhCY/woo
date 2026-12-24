@@ -35,3 +35,10 @@ button {
 ::-webkit-scrollbar {
   display: none;
 }
+
+.full-width {
+  grid-column: 1 / -1;
+}
+.text-small {
+  font-size: var(--font-sm);
+}

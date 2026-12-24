@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Button } from "../components/ui/button";
+
 import { Toaster } from "vue-sonner";
 import "vue-sonner/style.css";
 import {
@@ -49,14 +51,15 @@ onErrorCaptured((e) => {
         ><p>{{ data.instructions }}</p>
         <div v-if="offlineStatus" class="sync-note">{{ offlineStatus }}</div>
         <template #footer
-          ><button
+          ><Button
+            variant="ghost"
             class="btn primary"
             id="installDone"
             type="button"
             @click="closeModal"
           >
             知道了
-          </button></template
+          </Button></template
         ></Frame
       >
       <Operations v-else :panel="data" />
@@ -94,14 +97,15 @@ onErrorCaptured((e) => {
             value="cancel"
             @click="answer()"
             >取消</AlertDialogCancel
-          ><button
+          ><Button
+            variant="ghost"
             class="btn"
             :class="question.danger ? 'danger' : 'primary'"
             value="ok"
             @click="answer(true)"
           >
             {{ question.action }}
-          </button>
+          </Button>
         </div></AlertDialogContent
       ></AlertDialogRoot
     ><Toaster

@@ -10,9 +10,9 @@
 
 /* 选中项在指针移入后仍保留蓝色。 */
 .btn.primary[data-category-filter] {
-  color: var(--primary);
+  color: var(--primary-text);
 }
-.item-card:has(:checked),
+.item-card:has(:checked, [aria-checked="true"]),
 .stat-card[aria-pressed="true"] {
   border-color: var(--primary);
 }
@@ -21,7 +21,7 @@
       :disabled,
       [aria-disabled="true"],
       [aria-pressed="true"],
-      :has(:checked)
+      :has(:checked, [aria-checked="true"])
     ) {
     border-color: var(--card-hover-border);
   }

@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import CategoryToggle from "../components/ui/CategoryToggle.vue";
+import Empty from "../components/ui/Empty.vue";
+
+import CategoryTree from "./CategoryTree.vue";
 import { VueDraggable } from "vue-draggable-plus";
 import { GripVertical } from "@lucide/vue";
 
 import Frame from "./Frame.vue";
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import MoreMenu from "../pages/MoreMenu.vue";
 import CreateButton from "../pages/CreateButton.vue";
 import { current } from "../app/core/lifecycle.ts";
@@ -16,30 +18,10 @@ import { deleteCategory } from "../app/forms/categoryForm.ts";
 import { deleteSystem } from "../app/forms/systemForm.ts";
 
 const { systemId } = defineProps<{ systemId?: string }>();
-const folded = ref(new Set<string>());
-const rows = computed(() => {
-  if (!systemId)
-    return db.systems
-      .slice()
-      .sort(compareOrder)
-      .map((s) => ({ ...s, depth: 0, branch: false }));
-  const all = db.categories
-    .filter((c) => c.systemId === systemId)
-    .sort(compareOrder);
-  const result: (Category & { depth: number; branch: boolean })[] = [];
-  function visit(parent: string | null, depth: number) {
-    for (const c of all.filter((x) => x.parentId === parent)) {
-      result.push({
-        ...c,
-        depth,
-        branch: all.some((x) => x.parentId === c.id),
-      });
-      if (!folded.value.has(c.id)) visit(c.id, depth + 1);
-    }
-  }
-  visit(null, 0);
-  return result;
-});
+const categories = computed(() =>
+  db.categories.filter((c) => c.systemId === systemId),
+);
+const rows = computed(() => db.systems.slice().sort(compareOrder));
 function edit(id: string | null = null, parentId?: string) {
   openModal({
     kind: "definition",
@@ -111,42 +93,31 @@ function move(from: number, to: number) {
 </script>
 <template>
   <Frame :title="systemId ? '管理分类' : '管理系统'" wide>
-    <VueDraggable
+    <CategoryTree v-if="systemId" mode="manage" :categories="categories"
+      ><template #count="{ row }"
+        ><small>{{ count(row.id) }}</small></template
+      ><template #actions="{ row }"
+        ><MoreMenu
+          :label="row.name + '更多操作'"
+          :actions="actions(row.id, 0)" /></template></CategoryTree
+    ><VueDraggable
+      v-else
       :model-value="rows"
       handle=".grip"
       :disabled="!!systemId"
       :animation="140"
       @end="move($event.oldIndex ?? -1, $event.newIndex ?? -1)"
-      ><div
-        class="order-row"
-        v-for="(r, i) in rows"
-        :key="r.id"
-        :style="{
-          paddingLeft: Math.min(4, r.depth) * 12 + 'px',
-          flexWrap: 'wrap',
-        }"
-      >
-        <GripVertical
-          v-if="!systemId"
-          class="grip"
-          :size="18"
-          aria-hidden="true"
-        /><CategoryToggle
-          v-if="systemId"
-          :branch="r.branch"
-          :expanded="!folded.has(r.id)"
-          :name="r.name"
-          @click="folded.has(r.id) ? folded.delete(r.id) : folded.add(r.id)"
-        />
+      ><div class="order-row" v-for="(r, i) in rows" :key="r.id">
+        <GripVertical class="grip" :size="18" aria-hidden="true" />
         <span class="manager-name"
           >{{ r.name }}<small class="muted">{{ count(r.id) }}</small></span
         >
         <MoreMenu :label="r.name + '更多操作'" :actions="actions(r.id, i)" />
       </div>
     </VueDraggable>
-    <div class="empty" v-if="!rows.length">
+    <Empty v-if="systemId ? !categories.length : !rows.length">
       暂无{{ systemId ? "分类" : "系统" }}
-    </div>
+    </Empty>
     <template #header
       ><CreateButton
         :id="systemId ? 'newCategory' : 'newSystem'"

@@ -2,6 +2,7 @@ import { current, lifecycleFields } from "../core/lifecycle.ts";
 import { db, updateDB } from "../core/database.ts";
 import { touch } from "../core/model.ts";
 import { getApplicableAttributes } from "../core/query.ts";
+import { isEmptyAttribute } from "../utils/format.ts";
 import { now } from "../utils/date.ts";
 import { uid } from "../utils/id.ts";
 
@@ -38,7 +39,7 @@ export function findDuplicates(
 export const attributeSignature = (values: Record<string, Value>) =>
   JSON.stringify(
     Object.entries(values)
-      .filter(([, v]) => v != null && String(v) !== "")
+      .filter(([, v]) => !isEmptyAttribute(v))
       .map(
         ([k, v]) => [k, Array.isArray(v) ? [...v].sort() : String(v)] as const,
       )
@@ -80,7 +81,7 @@ export function saveItem(
     );
     attributes.forEach((attr) => {
       const value = values[attr.id];
-      if (value !== "" && value !== undefined && value !== null) {
+      if (!isEmptyAttribute(value)) {
         draft.itemAttributes.push({
           id: uid("iav"),
           itemId: savedItem.id,

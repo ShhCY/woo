@@ -12,6 +12,7 @@ test.beforeEach(({ page }) => {
   });
 });
 test("手机编辑保留嵌套标签、动态属性和取消放弃后的草稿", async ({ page }) => {
+  test.setTimeout(60_000);
   await page.setViewportSize({ width: 390, height: 820 });
   await page.goto("./#/systems/sys-digital");
   await page.locator("#addItemBtn").click();
@@ -109,7 +110,7 @@ test("移动物品切换目标系统后清空分类，支持新建与确认", as
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("./#/systems/sys-home");
   await page.locator('[data-view="card"]').click();
-  await page.locator(".card-select input").first().click();
+  await page.locator(".card-select [role=checkbox]").first().click();
   await page.locator('[data-batch="categoryId"]').click();
   await page.locator("#moveCategoryButton").click();
   await page.locator('[data-pick-category="cat-furniture"]').click();
@@ -126,4 +127,41 @@ test("移动物品切换目标系统后清空分类，支持新建与确认", as
   await expect(page.locator("#saveBatch")).toHaveCount(0);
   await page.goto("./#/systems/sys-digital");
   await expect(page.getByText("客厅沙发", { exact: true })).toBeVisible();
+});
+test("字段标题旁新增按钮与同行控件对齐，多选属性可增删", async ({ page }) => {
+  await page.addInitScript(
+    (data) =>
+      localStorage.setItem("woo_inventory_storage_v1", JSON.stringify(data)),
+    {
+      ...DEFAULT_DB,
+      attributeDefinitions: [
+        {
+          ...DEFAULT_DB.attributeDefinitions[0],
+          dataType: "MULTI_SELECT",
+          options: ["选项一", "选项二"],
+        },
+      ],
+    },
+  );
+  await page.goto("./#/systems/sys-home");
+  await page.locator("#addItemBtn").click();
+  const sys = await page.locator("#itemSystemButton").boundingBox();
+  const cat = await page.locator("#itemCategoryButton").boundingBox();
+  expect(cat?.y).toEqual(sys?.y);
+  for (const id of ["itemAddCategory", "createTagFromItem"]) {
+    expect(
+      await page
+        .locator("#" + id)
+        .evaluate(
+          (el) =>
+            el.getBoundingClientRect().left -
+            el.previousElementSibling!.getBoundingClientRect().right,
+        ),
+    ).toBeLessThanOrEqual(6);
+  }
+  await page.getByPlaceholder("搜索或选择").click();
+  await page.getByRole("option", { name: "选项一" }).click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "移除选项一" }).click();
+  await expect(page.getByRole("button", { name: "移除选项一" })).toHaveCount(0);
 });

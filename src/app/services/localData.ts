@@ -23,47 +23,35 @@ export function exportJSON() {
   showToast("数据导出已开始");
 }
 
-export function importJSON(event: Event) {
-  const file = (event.target as HTMLInputElement).files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = async () => {
-    try {
-      const imported: unknown = JSON.parse(String(reader.result));
-      if (!validateImportedDB(imported)) throw Error("无效库存");
-      if (
-        !(await ask(
-          (loadWarning ? "原库存损坏，无法比较。" : difference(db, imported)) +
-            "\n" +
-            "导入将覆盖当前浏览器中的全部数据，建议先导出备份。确定继续吗？",
-          "导入并覆盖",
-          true,
-        ))
-      )
-        return;
-      if (
-        !imported.items.length &&
-        db.items.length &&
-        !(await ask("导入文件没有物品，将清空本机物品。", "仍然覆盖", true))
-      )
-        return;
-      replaceDB(imported, "导入覆盖前");
-      resetNavigation();
+export async function importJSON(file: File) {
+  try {
+    const imported: unknown = JSON.parse(await file.text());
+    if (!validateImportedDB(imported)) throw Error("无效库存");
+    if (
+      !(await ask(
+        (loadWarning ? "原库存损坏，无法比较。" : difference(db, imported)) +
+          "\n" +
+          "导入将覆盖当前浏览器中的全部数据，建议先导出备份。确定继续吗？",
+        "导入并覆盖",
+        true,
+      ))
+    )
+      return;
+    if (
+      !imported.items.length &&
+      db.items.length &&
+      !(await ask("导入文件没有物品，将清空本机物品。", "仍然覆盖", true))
+    )
+      return;
+    replaceDB(imported, "导入覆盖前");
+    resetNavigation();
 
-      showToast("数据导入成功");
-    } catch (error) {
-      reportError(
-        "导入失败：" + (error instanceof Error ? error.message : String(error)),
-      );
-    } finally {
-      (event.target as HTMLInputElement).value = "";
-    }
-  };
-  reader.onerror = () => {
-    (event.target as HTMLInputElement).value = "";
-    reportError("文件读取失败，请检查文件后重试。");
-  };
-  reader.readAsText(file, "utf-8");
+    showToast("数据导入成功");
+  } catch (error) {
+    reportError(
+      "导入失败：" + (error instanceof Error ? error.message : String(error)),
+    );
+  }
 }
 
 export async function resetData() {

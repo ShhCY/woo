@@ -10,7 +10,10 @@ defineProps<{ title: string }>();
   <div class="page-header">
     <div class="page-heading">
       <h1 class="page-title">{{ title }}</h1>
-      <NavigationButton v-if="desktop ? shell.collapsed : !shell.open" />
+      <NavigationButton
+        v-if="!desktop || shell.collapsed"
+        v-show="desktop || !shell.open"
+      />
     </div>
     <div class="actions"><slot /></div>
   </div>

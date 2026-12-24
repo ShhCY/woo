@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import { scrollMain } from "../composables/mainScroll";
+import QuantityField from "../components/ui/QuantityField.vue";
+import StatusBadge from "../components/ui/StatusBadge.vue";
+
+import FormField from "../components/ui/FormField.vue";
+
 import CreateButton from "../pages/CreateButton.vue";
 import AttributeFields from "./AttributeFields.vue";
 
@@ -26,7 +32,10 @@ import {
   saveItem,
 } from "../app/services/item.ts";
 import { STATUS } from "../app/config.ts";
-import { normalizeAvatarCharacter } from "../app/utils/format.ts";
+import {
+  normalizeAvatarCharacter,
+  isEmptyAttribute,
+} from "../app/utils/format.ts";
 
 import { state } from "../app/state.ts";
 import { navigate } from "../app/router.ts";
@@ -56,7 +65,19 @@ const attributes = computed(() =>
 const tags = computed(() =>
   panels.value.length === 1 ? db.tagDefinitions : [],
 );
-const matches = computed(() => findDuplicates(form.system, id, form.name));
+const matches = computed(() =>
+  findDuplicates(form.system, id, form.name).map((m) => {
+    const stored = valuesFor(m.id);
+    return {
+      ...m,
+      visible: Object.fromEntries(
+        getApplicableAttributes(m.systemId, m.categoryId)
+          .map((a) => [a.id, stored[a.id]])
+          .filter(([, v]) => !isEmptyAttribute(v)),
+      ),
+    };
+  }),
+);
 const values = computed(() =>
   Object.fromEntries(attributes.value.map((a) => [a.id, form.values[a.id]])),
 );
@@ -67,11 +88,7 @@ async function save() {
     throw Error("数量必须为正整数");
   for (const a of attributes.value) {
     const value = form.values[a.id];
-    if (
-      value == null ||
-      value === "" ||
-      (Array.isArray(value) && !value.length)
-    ) {
+    if (isEmptyAttribute(value)) {
       if (a.required) throw Error("请填写必填属性：" + a.name);
       continue;
     }
@@ -101,7 +118,7 @@ async function save() {
       statuses: [],
       tagIds: [],
     });
-    document.querySelector(".main")?.scrollTo(0, 0);
+    scrollMain();
   }
   state.selectedItemId = saved.id;
 
@@ -143,9 +160,9 @@ async function save() {
         <div v-for="m in matches" :key="m.id">
           {{ getCategoryPath(m.categoryId) }} × {{ m.quantity }} ·
           {{ STATUS[m.status].name }}
-          {{ Object.values(valuesFor(m.id)).join("、") }}
+          {{ Object.values(m.visible).join("、") }}
           {{
-            attributeSignature(valuesFor(m.id)) === attributeSignature(values)
+            attributeSignature(m.visible) === attributeSignature(values)
               ? "（属性相同）"
               : ""
           }}
@@ -156,16 +173,9 @@ async function save() {
         v-model:system="form.system"
         v-model:category="form.category"
       />
-      <label class="form-group"
-        >数量<input
-          class="form-control"
-          id="itemQuantity"
-          type="number"
-          min="1"
-          step="1"
-          v-model.number="form.quantity"
-          required
-      /></label>
+      <div class="form-group">
+        数量<QuantityField v-model="form.quantity" id="itemQuantity" />
+      </div>
       <div class="form-group">
         状态<button
           type="button"
@@ -180,26 +190,23 @@ async function save() {
             )
           "
         >
-          <span :class="['status', STATUS[form.status].className]">{{
-            STATUS[form.status].name
-          }}</span>
+          <StatusBadge :code="form.status" />
         </button>
       </div>
-      <div style="grid-column: 1/-1">
-        <div class="field-heading">
-          标签<CreateButton
+      <FormField label="标签" style="grid-column: 1/-1"
+        ><template #action
+          ><CreateButton
             id="createTagFromItem"
             label="新建标签"
             @click="openTagModal(null, (key) => form.tags.push(key))"
-          />
-        </div>
-        <TagChoices
+          /> </template
+        ><TagChoices
           id="itemTagList"
           name="itemTag"
           :tags="tags"
           v-model="form.tags"
         />
-      </div>
+      </FormField>
       <div
         id="dynamicAttributes"
         class="form-grid"

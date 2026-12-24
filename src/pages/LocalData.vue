@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { computed, ref } from "vue";
+import { useFileDialog } from "@vueuse/core";
+import { Button } from "../components/ui/button";
+
 import { FileDown, FileUp } from "@lucide/vue";
 import PageHeader from "./PageHeader.vue";
 import BackupList from "./BackupList.vue";
@@ -10,9 +14,26 @@ import {
 import { db, inventoryStore } from "../app/core/database.ts";
 import { DATA_VERSION } from "../app/config.ts";
 import { offlineStatus } from "../app/pwa/install.ts";
-function chooseFile() {
-  document.getElementById("importFile")?.click();
-}
+const input = ref<HTMLInputElement>();
+const {
+  open: chooseFile,
+  onChange,
+  reset,
+} = useFileDialog({
+  input: computed(() => input.value as HTMLInputElement),
+  accept: "application/json,.json",
+  multiple: false,
+  reset: true,
+});
+onChange(async (files) => {
+  const file = files?.[0];
+  if (!file) return;
+  try {
+    await importJSON(file);
+  } finally {
+    reset();
+  }
+});
 </script>
 <template>
   <input
@@ -20,7 +41,7 @@ function chooseFile() {
     type="file"
     accept="application/json,.json"
     hidden
-    @change="importJSON"
+    ref="input"
   />
   <PageHeader title="本地数据"
     ><button
@@ -36,7 +57,7 @@ function chooseFile() {
       id="settingsImportBtn"
       aria-label="导入 JSON"
       title="导入 JSON"
-      @click="chooseFile"
+      @click="chooseFile()"
     >
       <FileUp :size="20" /></button
   ></PageHeader>
@@ -70,8 +91,7 @@ function chooseFile() {
         <div class="detail-field-value">V{{ DATA_VERSION }}</div>
       </div>
       <div
-        style="grid-column: 1/-1"
-        class="sync-note"
+        class="sync-note full-width"
         id="storageOffline"
         :hidden="!offlineStatus"
       >
@@ -89,9 +109,14 @@ function chooseFile() {
       <p class="muted">
         清空当前浏览器中的物品管理数据。此操作不可撤销，请先导出备份。
       </p>
-      <button class="btn danger" id="resetDataBtn" @click="resetData">
+      <Button
+        variant="ghost"
+        class="btn danger"
+        id="resetDataBtn"
+        @click="resetData"
+      >
         清空并重新初始化
-      </button>
+      </Button>
     </div>
   </section>
 </template>

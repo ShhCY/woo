@@ -22,7 +22,7 @@
   font-weight: 700;
 }
 .nav-label {
-  color: #9aa1ab;
+  color: var(--muted);
   font-size: var(--font-sm);
   letter-spacing: 0.08em;
   padding: 17px 10px 7px;
@@ -41,11 +41,11 @@
   margin: 2px 0;
 }
 .nav-item.active {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 .nav-count {
   margin-left: auto;
-  color: #9aa1ab;
+  color: var(--muted);
   font-size: var(--font-sm);
 }
 .system-nav {
@@ -86,9 +86,6 @@
 }
 /* 移动端导航抽屉 */
 .mobile-menu-btn {
-  display: none;
-}
-.mobile-sidebar-backdrop {
   display: none;
 }
 /* 东西品牌与导航层级 */

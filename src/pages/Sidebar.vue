@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Button } from "../components/ui/button";
+
 import { useLayout } from "../breakpoints";
 const { desktop } = useLayout();
 
@@ -9,10 +11,11 @@ import {
   DialogTitle,
   DialogPortal,
   DialogOverlay,
-  FocusScope,
 } from "reka-ui";
 
 import { computed, ref } from "vue";
+import Sheet from "../components/ui/Sheet.vue";
+import { useBackDismiss } from "../app/components/overlays";
 import { X } from "@lucide/vue";
 import { useShell } from "../shell";
 
@@ -26,6 +29,9 @@ import { APP_VERSION, APP_AUTHOR } from "../app/config.ts";
 import { installWoo } from "../app/pwa/install.ts";
 const shell = useShell();
 const showing = ref(false);
+useBackDismiss(showing, () => {
+  showing.value = false;
+});
 function showAbout() {
   showing.value = true;
 }
@@ -53,104 +59,94 @@ function focusTrigger() {
 }
 </script>
 <template>
-  <FocusScope
-    as-child
-    :trapped="shell.open"
-    :loop="shell.open"
-    @mount-auto-focus.prevent
-    ><aside class="sidebar" id="sidebar" :class="{ 'mobile-open': shell.open }">
-      <header class="sidebar-head">
-        <a
-          class="brand"
-          href="#/"
-          aria-label="东西总览"
-          @click.prevent="go('home')"
-          ><img
-            class="brand-logo"
-            :src="'/woo/assets/images/logo.svg'"
-            alt="东西 Logo"
-          /><span class="brand-text">东西</span></a
-        >
-        <NavigationButton
-          v-if="desktop ? !shell.collapsed : shell.open"
-          inside
-        />
-      </header>
-      <div class="sidebar-scroll">
+  <component
+    :is="desktop ? 'aside' : Sheet"
+    v-bind="
+      desktop
+        ? {}
+        : { title: '侧边导航栏', side: 'left', modelValue: shell.open }
+    "
+    @update:model-value="shell.open = $event"
+    class="sidebar"
+    id="sidebar"
+    :class="{ 'mobile-open': !desktop && shell.open }"
+  >
+    <header class="sidebar-head">
+      <a
+        class="brand"
+        href="#/"
+        aria-label="东西总览"
+        @click.prevent="go('home')"
+        ><img
+          class="brand-logo"
+          :src="'/woo/assets/images/logo.svg'"
+          alt="东西 Logo"
+        /><span class="brand-text">东西</span></a
+      >
+      <NavigationButton v-if="desktop ? !shell.collapsed : shell.open" inside />
+    </header>
+    <div class="sidebar-scroll">
+      <button
+        v-for="(label, name) in { home: '总览', search: '搜索' }"
+        :key="name"
+        class="nav-item"
+        :aria-current="state.page === name ? 'page' : undefined"
+        :class="{ active: state.page === name }"
+        :data-page="name"
+        @click="go(name)"
+      >
+        {{ label }}
+      </button>
+      <div class="nav-label system-nav-label">系统</div>
+      <div id="systemNav" class="system-nav">
         <button
-          v-for="(label, name) in { home: '总览', search: '搜索' }"
+          v-for="s in systems"
+          :key="s.id"
+          class="nav-item"
+          :class="{
+            active: state.systemId === s.id && state.page === 'system',
+          }"
+          :aria-current="
+            state.systemId === s.id && state.page === 'system'
+              ? 'page'
+              : undefined
+          "
+          :data-system="s.id"
+          @click="go('system', s.id)"
+        >
+          <span>{{ s.name }}</span><span class="nav-count">{{ s.count }}</span>
+        </button>
+      </div>
+      <div class="sidebar-group" v-for="(links, title) in groups" :key="title">
+        <div class="nav-label">{{ title }}</div>
+        <button
+          v-for="(label, name) in links"
           :key="name"
+          :data-page="name"
           class="nav-item"
           :aria-current="state.page === name ? 'page' : undefined"
           :class="{ active: state.page === name }"
-          :data-page="name"
           @click="go(name)"
         >
           {{ label }}
         </button>
-        <div class="nav-label system-nav-label">系统</div>
-        <div id="systemNav" class="system-nav">
-          <button
-            v-for="s in systems"
-            :key="s.id"
-            class="nav-item"
-            :class="{
-              active: state.systemId === s.id && state.page === 'system',
-            }"
-            :aria-current="
-              state.systemId === s.id && state.page === 'system'
-                ? 'page'
-                : undefined
-            "
-            :data-system="s.id"
-            @click="go('system', s.id)"
-          >
-            <span>{{ s.name }}</span><span class="nav-count">{{
-              s.count
-            }}</span>
-          </button>
-        </div>
-        <div
-          class="sidebar-group"
-          v-for="(links, title) in groups"
-          :key="title"
-        >
-          <div class="nav-label">{{ title }}</div>
-          <button
-            v-for="(label, name) in links"
-            :key="name"
-            :data-page="name"
-            class="nav-item"
-            :aria-current="state.page === name ? 'page' : undefined"
-            :class="{ active: state.page === name }"
-            @click="go(name)"
-          >
-            {{ label }}
-          </button>
-        </div>
-        <div class="about-woo">
-          <button
-            class="nav-item"
-            id="aboutWoo"
-            type="button"
-            aria-haspopup="dialog"
-            @click="
-              shell.close();
-              showAbout();
-            "
-          >
-            关于东西
-          </button>
-        </div>
       </div>
-    </aside></FocusScope
-  >
-  <div
-    class="mobile-sidebar-backdrop"
-    id="mobileSidebarBackdrop"
-    :class="{ active: shell.open }"
-    @click="shell.close()"
-  ></div>
+      <div class="about-woo">
+        <button
+          class="nav-item"
+          id="aboutWoo"
+          type="button"
+          aria-haspopup="dialog"
+          @click="
+            shell.close();
+            showAbout();
+          "
+        >
+          关于东西
+        </button>
+      </div>
+    </div>
+  </component>
   <DialogRoot v-model:open="showing"
     ><DialogPortal
       ><DialogOverlay class="modal-backdrop"
@@ -187,7 +183,8 @@ function focusTrigger() {
             <p>支持离线使用、JSON 备份和 Supabase 多设备同步。</p>
           </div>
           <div class="modal-footer">
-            <button
+            <Button
+              variant="ghost"
               class="btn primary"
               id="installApp"
               @click="
@@ -196,7 +193,7 @@ function focusTrigger() {
               "
             >
               安装东西
-            </button>
+            </Button>
           </div>
         </DialogContent></DialogOverlay
       ></DialogPortal

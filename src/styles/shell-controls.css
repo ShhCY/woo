@@ -1,0 +1,128 @@
+#woo #sidebar {
+  padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+#woo .sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 var(--bar-height);
+}
+#woo .sidebar-head .brand {
+  padding: 0 8px;
+}
+#woo .sidebar-head .brand-logo {
+  width: 32px;
+  height: 32px;
+}
+#woo .sidebar-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-block: 10px;
+}
+@media (min-width: 1024px) {
+  #woo .collapsed #sidebar {
+    display: none;
+  }
+  #woo .page-heading {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    align-items: center;
+  }
+}
+@media (max-width: 767px) {
+  #woo #sidebar {
+    width: min(290px, 90vw);
+  }
+}
+#woo .page-heading #mobileMenuBtn {
+  display: inline-grid;
+}
+button.disclosure {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: var(--text);
+  gap: 10px;
+}
+.disclosure svg {
+  transition: transform 0.16s;
+}
+.disclosure[data-state="open"] svg {
+  transform: rotate(180deg);
+}
+.category-tree-toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.disclosure:hover {
+  background: var(--hover);
+}
+.disclosure #syncBadge {
+  margin-left: auto;
+}
+.category-tree-toggle {
+  width: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.category-tree-row:has([aria-pressed="true"]) {
+  background: var(--selected);
+  border-radius: 6px;
+}
+#woo .view-toggle.category-mode {
+  width: auto;
+  flex: none;
+}
+#woo .category-mode button {
+  padding-inline: 8px;
+  min-width: 0;
+}
+.woo-form-field .field-heading {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.woo-form-field .field-heading label {
+  margin: 0;
+}
+.field-heading button.create-action {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+}
+.field-heading button.create-action:hover {
+  color: var(--primary-text);
+}
+.field-heading .create-action svg {
+  width: 16px;
+  height: 16px;
+}
+.woo-form-field .scope-picker {
+  height: 40px;
+}
+.woo-form-field {
+  min-width: 0;
+}
+#categorySheet .panel-header .actions {
+  width: auto;
+  flex: none;
+}
+@media (max-width: 767px) {
+  .woo-form-field .scope-picker {
+    height: 44px;
+  }
+}
+.move-values {
+  margin-top: 16px;
+}

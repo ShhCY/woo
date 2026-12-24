@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import IconButton from "../components/ui/IconButton.vue";
+
+import Checkbox from "../components/ui/Checkbox.vue";
+
 import ItemAvatar from "./ItemAvatar.vue";
 
 import { Ellipsis } from "@lucide/vue";
@@ -51,15 +55,14 @@ function activate() {
         class="item-name-cell"
         :style="card ? { display: 'contents' } : null"
       >
-        <input
+        <Checkbox
           v-if="!card"
-          type="checkbox"
           :aria-label="'选择' + item.name"
           :data-pick="state.selection ? '' : undefined"
           :data-start="state.selection ? undefined : ''"
-          :checked="!!state.selection?.has(item.id)"
+          :model-value="!!state.selection?.has(item.id)"
           @click.stop
-          @change="pick"
+          @update:model-value="pick()"
         />
         <ItemAvatar :item="item" />
         <div v-if="!card">
@@ -102,14 +105,13 @@ function activate() {
     </template>
     <component :is="card ? 'div' : 'td'" :class="{ 'card-footer': card }">
       <label v-if="card" class="card-select" @click.stop
-        ><input
-          type="checkbox"
+        ><Checkbox
           :aria-label="'选择' + item.name"
           :data-pick="state.selection ? '' : undefined"
           :data-start="state.selection ? undefined : ''"
-          :checked="!!state.selection?.has(item.id)"
+          :model-value="!!state.selection?.has(item.id)"
           @click.stop
-          @change="pick"
+          @update:model-value="pick()"
         />
       </label>
       <span :class="{ 'card-tags': card }"
@@ -122,14 +124,14 @@ function activate() {
         ></span
       >
       <template v-if="card"
-        ><button
+        ><IconButton
           v-if="!state.selection"
           class="icon-btn item-more"
-          aria-label="更多物品操作"
+          label="更多物品操作"
           aria-haspopup="menu"
           @click.stop="openMore($event.currentTarget, item.id)"
         >
-          <Ellipsis :size="18" /></button
+          <Ellipsis :size="18" /></IconButton
       ></template>
     </component>
     <template v-if="!card"
@@ -137,15 +139,15 @@ function activate() {
         {{ shortDate(item.updatedAt) }}
       </td>
       <td>
-        <button
+        <IconButton
           v-if="!state.selection"
           class="icon-btn item-more"
-          aria-label="更多物品操作"
+          label="更多物品操作"
           aria-haspopup="menu"
           @click.stop="openMore($event.currentTarget, item.id)"
         >
           <Ellipsis :size="18" />
-        </button></td
+        </IconButton></td
     ></template>
   </component>
 </template>

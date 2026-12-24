@@ -117,7 +117,7 @@ test("手机列表独立横滚，卡片选择后按批量归档", async ({ page 
       .evaluate((el) => el.scrollWidth - el.clientWidth),
   ).toBeLessThanOrEqual(1);
   await page.locator('[data-view="card"]').click();
-  await page.locator(".card-select input").first().click();
+  await page.locator(".card-select [role=checkbox]").first().click();
   await page.locator('[data-batch="archive"]').click();
   await expect(
     page.getByText("归档物品 · 已选 1 项", { exact: true }),
@@ -268,8 +268,8 @@ test("分类路径筛选与移动排序", async ({ page }) => {
   await sheet.getByText("升序").click();
   await sheet.getByText("完成").click();
   await expect(page.locator(".item-sort")).toHaveAttribute(
-    "title",
-    "名称 · 升序",
+    "aria-label",
+    "物品排序，名称 · 升序",
   );
   await page.locator('[data-view="card"]').click();
   await page.locator(".category-path").first().click();
@@ -437,4 +437,23 @@ test("新增物品时新建分类自动选中并保留输入", async ({ page }) 
   await expect(page.locator("#itemName")).toHaveValue("备用灯");
   await page.locator("#saveItemBtn").click();
   await expect(page.getByText("备用灯", { exact: true })).toBeVisible();
+});
+
+test("手机导航与面板共用弹层，返回优先关闭并恢复焦点", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 820 });
+  await page.goto("./#/");
+  const nav = page.locator("#mobileMenuBtn");
+  await nav.click();
+  await expect(page.getByRole("dialog", { name: "侧边导航栏" })).toBeVisible();
+  await page.locator('[data-system="sys-home"]').click();
+  await expect(page.locator(".page-title")).toHaveText("家具家电");
+  await page.locator("#openFilters").click();
+  await expect(page.locator("#inventoryFilters")).toBeVisible();
+  await page.goBack();
+  await expect(page.locator("#inventoryFilters")).toBeHidden();
+  await expect(page.locator(".page-title")).toHaveText("家具家电");
+  await nav.click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "侧边导航栏" })).toBeHidden();
+  await expect(nav).toBeFocused();
 });

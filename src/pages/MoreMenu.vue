@@ -1,16 +1,20 @@
 <script setup lang="ts">
+import { ref } from "vue";
+import { useBackDismiss } from "../app/components/overlays";
+import Tooltip from "../components/ui/Tooltip.vue";
+
 import {
   DropdownMenuRoot,
-  TooltipRoot,
-  TooltipTrigger,
-  TooltipContent,
-  TooltipPortal,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuPortal,
 } from "reka-ui";
 import { Ellipsis } from "@lucide/vue";
+const open = ref(false);
+useBackDismiss(open, () => {
+  open.value = false;
+});
 defineProps<{
   triggerId?: string;
   label: string;
@@ -23,20 +27,14 @@ defineProps<{
 }>();
 </script>
 <template>
-  <DropdownMenuRoot :modal="false"
-    ><TooltipRoot :disabled="!triggerId"
-      ><TooltipTrigger as-child
-        ><DropdownMenuTrigger
-          type="button"
-          class="icon-btn more-trigger"
-          :id="triggerId"
-          :aria-label="label"
-          ><Ellipsis :size="20" /></DropdownMenuTrigger></TooltipTrigger
-      ><TooltipPortal
-        ><TooltipContent class="woo-tip" :side-offset="6">{{
-          label
-        }}</TooltipContent></TooltipPortal
-      ></TooltipRoot
+  <DropdownMenuRoot :modal="false" v-model:open="open"
+    ><Tooltip :label="label" :disabled="!triggerId"
+      ><DropdownMenuTrigger
+        type="button"
+        class="icon-btn more-trigger"
+        :id="triggerId"
+        :aria-label="label"
+        ><Ellipsis :size="20" /></DropdownMenuTrigger></Tooltip
     ><DropdownMenuPortal
       ><DropdownMenuContent
         class="woo-more"

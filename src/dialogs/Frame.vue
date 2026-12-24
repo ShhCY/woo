@@ -2,9 +2,10 @@
 import { DialogRoot, DialogContent, DialogTitle, DialogOverlay } from "reka-ui";
 import { Button } from "../components/ui/button";
 
-import { ref, onMounted } from "vue";
+import { ref, onMounted, nextTick } from "vue";
 import { X } from "@lucide/vue";
 import { ask } from "../app/components/feedback.ts";
+import { useBackDismiss } from "../app/components/overlays";
 import { closeModal } from "../app/components/modal.ts";
 const props = defineProps<{
   title: string;
@@ -16,7 +17,8 @@ const props = defineProps<{
 }>();
 const root = ref<HTMLElement>(),
   error = ref(""),
-  busy = ref(false);
+  busy = ref(false),
+  feedback = ref<HTMLElement>();
 async function cancel() {
   if (
     !busy.value &&
@@ -25,6 +27,12 @@ async function cancel() {
   )
     closeModal();
 }
+useBackDismiss(
+  () => true,
+  () => {
+    void cancel();
+  },
+);
 async function save() {
   if (busy.value) return;
   busy.value = true;
@@ -32,7 +40,8 @@ async function save() {
     await props.submit?.();
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e);
-    root.value!.querySelector(".modal-body")!.scrollTop = 0;
+    await nextTick();
+    feedback.value?.focus();
   } finally {
     busy.value = false;
   }
@@ -82,7 +91,15 @@ onMounted(() => {
             </Button>
           </div>
           <div class="modal-body">
-            <div class="field-error" v-if="error" role="alert">{{ error }}</div>
+            <div
+              class="field-error"
+              v-if="error"
+              role="alert"
+              ref="feedback"
+              tabindex="-1"
+            >
+              {{ error }}
+            </div>
             <slot />
           </div>
           <div v-if="!$slots.header || $slots.footer" class="modal-footer">

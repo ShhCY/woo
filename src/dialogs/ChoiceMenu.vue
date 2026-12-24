@@ -8,7 +8,7 @@ import {
 } from "reka-ui";
 import { menu, dismissPopup } from "../app/components/menu.ts";
 import CategoryTree from "./CategoryTree.vue";
-import { STATUS } from "../app/config.ts";
+import StatusBadge from "../components/ui/StatusBadge.vue";
 const entry = menu.value!,
   { anchor, groups, tree } = entry;
 const title = anchor.getAttribute("aria-label") || anchor.textContent || "操作";
@@ -59,9 +59,10 @@ function pick(value: string) {
           "
           :data-choice="value"
           @select="pick(value)"
-          ><span :class="g.status ? ['status', STATUS[value].className] : ''">{{
-            label
-          }}</span></DropdownMenuItem
+          ><StatusBadge v-if="g.status" :code="value" :label="label" /><span
+            v-else
+            >{{ label }}</span
+          ></DropdownMenuItem
         >
       </div></DropdownMenuContent
     ></DropdownMenuRoot
