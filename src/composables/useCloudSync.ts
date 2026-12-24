@@ -20,6 +20,7 @@ import {
 
 import { ref, computed, reactive } from "vue";
 
+import { useUpdateGuard, protectOperation } from "../app/pwa/guards";
 export function useCloudSync() {
   const config = reactive({ ...getSupabaseConfig() });
   config.data_namespace ||= "default";
@@ -27,6 +28,7 @@ export function useCloudSync() {
   const configured = ref(!!(config.url && config.key));
   const dirty = ref(false),
     busy = ref(false);
+  useUpdateGuard(() => dirty.value);
   const configOpen = ref(!configured.value);
   const disabled = computed(
     () => dirty.value || busy.value || !configured.value,
@@ -60,7 +62,7 @@ export function useCloudSync() {
       );
     busy.value = true;
     try {
-      await task();
+      await protectOperation(task);
       direction.value = getSupabaseSyncMeta().direction;
     } finally {
       busy.value = false;

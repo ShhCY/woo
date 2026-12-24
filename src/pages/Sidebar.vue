@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { checkUpdate, checking } from "../app/pwa/update";
+
 import { Button } from "../components/ui/button";
 
 import { useLayout } from "../breakpoints";
@@ -183,6 +185,17 @@ function focusTrigger() {
             <p>支持离线使用、JSON 备份和 Supabase 多设备同步。</p>
           </div>
           <div class="modal-footer">
+            <Button
+              variant="ghost"
+              class="btn"
+              id="checkUpdate"
+              :disabled="checking"
+              @click="
+                showing = false;
+                checkUpdate(true);
+              "
+              >{{ checking ? "正在检查…" : "检查更新" }}</Button
+            >
             <Button
               variant="ghost"
               class="btn primary"

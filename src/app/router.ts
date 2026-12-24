@@ -127,7 +127,19 @@ export async function initNavigation() {
   const scroll = loadWarning
     ? restorePage("settings", null)
     : restoreLastPage();
-  await routes.replace(target());
+  const list =
+    state.page === "home"
+      ? String(routes.currentRoute.value.query.list ?? "")
+      : "";
+  if (["all", "quantity", "0", "1", "2", "3", "4"].includes(list))
+    state.overviewList = list;
+  await routes.replace({
+    ...target(),
+    query:
+      state.page === "home" && state.overviewList
+        ? { list: state.overviewList }
+        : {},
+  });
   routes.beforeEach(() => {
     if (menu.value) {
       dismissPopup(true);

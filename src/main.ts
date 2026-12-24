@@ -13,7 +13,17 @@ async function boot() {
   const scroll = await initNavigation();
   app.mount("#woo");
   await import("./app/main.ts");
-  scrollMain(scroll);
+  let top = scroll;
+  try {
+    const key = "woo_update_scroll";
+    const saved = JSON.parse(sessionStorage.getItem(key) || "null");
+    sessionStorage.removeItem(key);
+    if (saved?.url === location.href && Number.isFinite(saved.top))
+      top = saved.top;
+  } catch {
+    /* Storage may be disabled. */
+  }
+  scrollMain(top);
 }
 boot().catch((error) => {
   document.body.textContent = "启动失败，已保留原数据。" + error.message;

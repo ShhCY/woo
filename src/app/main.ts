@@ -5,7 +5,7 @@ import { menu } from "./components/menu";
 import { useShell } from "../shell";
 import { useEventListener } from "@vueuse/core";
 import { nextTick } from "vue";
-import { registerOffline } from "./pwa/install.ts";
+import { registerOffline } from "./pwa/update.ts";
 import { navigate, queueViewSave } from "./router.ts";
 import { state } from "./state.ts";
 useEventListener(mainScroll, "scroll", queueViewSave, { passive: true });

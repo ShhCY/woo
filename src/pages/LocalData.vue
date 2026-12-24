@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useUpdateGuard, protectOperation } from "../app/pwa/guards";
+
 import { computed, ref } from "vue";
 import { useFileDialog } from "@vueuse/core";
 import { Button } from "../components/ui/button";
@@ -17,6 +19,7 @@ import { offlineStatus } from "../app/pwa/install.ts";
 const input = ref<HTMLInputElement>();
 const {
   open: chooseFile,
+  onCancel,
   onChange,
   reset,
 } = useFileDialog({
@@ -25,11 +28,15 @@ const {
   multiple: false,
   reset: true,
 });
+const choosing = ref(false);
+useUpdateGuard(() => choosing.value);
+onCancel(() => (choosing.value = false));
 onChange(async (files) => {
+  choosing.value = false;
   const file = files?.[0];
   if (!file) return;
   try {
-    await importJSON(file);
+    await protectOperation(() => importJSON(file));
   } finally {
     reset();
   }
@@ -57,7 +64,10 @@ onChange(async (files) => {
       id="settingsImportBtn"
       aria-label="导入 JSON"
       title="导入 JSON"
-      @click="chooseFile()"
+      @click="
+        choosing = true;
+        chooseFile();
+      "
     >
       <FileUp :size="20" /></button
   ></PageHeader>
@@ -113,7 +123,7 @@ onChange(async (files) => {
         variant="ghost"
         class="btn danger"
         id="resetDataBtn"
-        @click="resetData"
+        @click="protectOperation(resetData)"
       >
         清空并重新初始化
       </Button>

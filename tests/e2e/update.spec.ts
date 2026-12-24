@@ -1,0 +1,138 @@
+import { expect, test } from "@playwright/test";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { readFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { extname } from "node:path";
+import { DEFAULT_DB } from "../sample";
+
+const mime: Record<string, string> = {
+  ".html": "text/html",
+  ".js": "application/javascript",
+  ".css": "text/css",
+  ".json": "application/json",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".webmanifest": "application/manifest+json",
+};
+for (const broken of [false, true]) {
+  test(
+    broken
+      ? "新版本资源损坏仍能离线启动旧版"
+      : "跨窗口保留草稿，空闲后切换同版本号的新构建",
+    async ({ page, context }) => {
+      test.setTimeout(65000);
+      const files = new Set(
+        readdirSync("dist", { recursive: true, encoding: "utf8" }),
+      );
+      const info = JSON.parse(readFileSync("dist/version.json", "utf8"));
+      const next =
+        info.build === "a".repeat(40) ? "b".repeat(40) : "a".repeat(40);
+      const html = readFileSync("dist/index.html", "utf8").replace(
+        info.build,
+        next,
+      );
+      const worker = readFileSync("dist/sw.js", "utf8").replace(
+        /\{[^{}]*"url":"index\.html"[^{}]*\}/,
+        (entry) =>
+          JSON.stringify({
+            ...JSON.parse(entry),
+            revision: next,
+            integrity:
+              "sha384-" + createHash("sha384").update(html).digest("base64"),
+          }),
+      );
+      expect(worker).toContain(next);
+      let updated = false,
+        requested = false;
+      const server = createServer((req, res) => {
+        const name =
+          new URL(req.url!, "http://localhost").pathname.slice(5) ||
+          "index.html";
+        if (!files.has(name) || !mime[extname(name)]) {
+          res.writeHead(404).end();
+          return;
+        }
+        res.setHeader("Content-Type", mime[extname(name)]);
+        res.setHeader("Cache-Control", "no-store");
+        if (updated) {
+          if (name === "index.html") {
+            requested = true;
+            res.end(broken ? "invalid" : html);
+            return;
+          }
+          if (name === "version.json") {
+            res.end(JSON.stringify({ ...info, build: next }));
+            return;
+          }
+          if (name === "sw.js") {
+            res.end(worker);
+            return;
+          }
+        }
+        res.end(readFileSync("dist/" + name));
+      });
+      server.listen(0, "127.0.0.1");
+      await once(server, "listening");
+      try {
+        const address = server.address();
+        if (!address || typeof address === "string") throw Error();
+        const url =
+          "http://127.0.0.1:" + address.port + "/woo/#/systems/sys-home";
+        await page.addInitScript((data) => {
+          if (!localStorage.getItem("woo_inventory_storage_v1"))
+            localStorage.setItem(
+              "woo_inventory_storage_v1",
+              JSON.stringify(data),
+            );
+        }, DEFAULT_DB);
+        await page.goto(url);
+        await page.evaluate(async () => {
+          await navigator.serviceWorker.ready;
+        });
+        await page.reload();
+        const draft = await context.newPage();
+        await draft.goto(url);
+        await draft.locator("#addItemBtn").click();
+        await draft.locator("#itemName").fill("未保存草稿");
+        if (broken) await page.locator("#aboutWoo").click();
+        updated = true;
+        if (broken) await page.locator("#checkUpdate").click();
+        else
+          await page.evaluate(() => window.dispatchEvent(new Event("online")));
+        await expect.poll(() => requested, { timeout: 15000 }).toBe(true);
+        await expect
+          .poll(
+            () =>
+              page.evaluate(async () => {
+                const reg = await navigator.serviceWorker.ready;
+                return reg.installing
+                  ? "installing"
+                  : reg.waiting
+                    ? "waiting"
+                    : "active";
+              }),
+            { timeout: 15000 },
+          )
+          .toBe(broken ? "active" : "waiting");
+        await page.waitForTimeout(1800);
+        await expect(draft.locator("#itemName")).toHaveValue("未保存草稿");
+        const meta = page.locator('meta[name="woo-build"]');
+        await expect(meta).toHaveAttribute("content", info.build);
+        await draft.close();
+        const expected = broken ? info.build : next;
+        await expect(meta).toHaveAttribute("content", expected, {
+          timeout: 20000,
+        });
+        await expect(page.locator("#addItemBtn")).toBeVisible();
+        await context.setOffline(true);
+        await page.reload();
+        await expect(meta).toHaveAttribute("content", expected);
+        await expect(page.locator("#addItemBtn")).toBeVisible();
+      } finally {
+        server.close();
+        server.closeAllConnections();
+      }
+    },
+  );
+}

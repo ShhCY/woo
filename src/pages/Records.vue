@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useUpdateGuard } from "../app/pwa/guards";
+
 import Checkbox from "../components/ui/Checkbox.vue";
 
 import { Button } from "../components/ui/button";
@@ -31,6 +33,7 @@ const keyword = ref(""),
   reason = ref(""),
   sort = ref(0);
 const selected = ref(new Set<string>());
+useUpdateGuard(() => selected.value.size > 0);
 const rows = computed(() =>
   all.value
     .filter(

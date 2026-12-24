@@ -12,3 +12,22 @@ test("生产资源完整预缓存", () => {
   assert.equal(manifest.scope, "/woo/");
   assert.equal(manifest.id, manifest.scope);
 });
+test("构建标识与入口一致，版本信息不进入预缓存", () => {
+  const { build, version } = JSON.parse(
+    readFileSync("dist/version.json", "utf8"),
+  );
+  assert.match(build, /^[a-f0-9]{40}$/);
+  assert.equal(
+    version,
+    JSON.parse(readFileSync("package.json", "utf8")).version,
+  );
+  assert.ok(
+    readFileSync("dist/index.html", "utf8").includes(
+      'name="woo-build" content="' + build + '"',
+    ),
+  );
+  assert.equal(
+    readFileSync("dist/sw.js", "utf8").includes('"url":"version.json"'),
+    false,
+  );
+});

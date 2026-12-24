@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { protectOperation } from "../app/pwa/guards";
+
 import { Button } from "../components/ui/button";
 
 import { readRaw } from "../app/repositories/inventory";
@@ -44,7 +46,10 @@ async function manual() {
     reportError(err instanceof Error ? err.message : String(err));
   }
 }
-async function action(b: Backup, op: string) {
+function action(b: Backup, op: string) {
+  return protectOperation(() => perform(b, op));
+}
+async function perform(b: Backup, op: string) {
   try {
     if (op === "导出") {
       const a = document.createElement("a");
