@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import CreateButton from "../pages/CreateButton.vue";
+import AttributeFields from "./AttributeFields.vue";
+
 import Textarea from "../components/ui/Textarea.vue";
 import Input from "../components/ui/Input.vue";
 import { computed, reactive } from "vue";
@@ -183,19 +186,19 @@ async function save() {
         </button>
       </div>
       <div style="grid-column: 1/-1">
-        标签<TagChoices
+        <div class="field-heading">
+          标签<CreateButton
+            id="createTagFromItem"
+            label="新建标签"
+            @click="openTagModal(null, (key) => form.tags.push(key))"
+          />
+        </div>
+        <TagChoices
           id="itemTagList"
           name="itemTag"
           :tags="tags"
           v-model="form.tags"
-        /><button
-          type="button"
-          id="createTagFromItem"
-          class="btn small"
-          @click="openTagModal()"
-        >
-          新建标签
-        </button>
+        />
       </div>
       <div
         id="dynamicAttributes"
@@ -203,35 +206,7 @@ async function save() {
         style="grid-column: 1/-1"
         v-if="attributes.length"
       >
-        <label class="form-group" v-for="a in attributes" :key="a.id"
-          >{{ a.name }}{{ a.required ? " *" : "" }}
-          <select
-            v-if="['SELECT', 'MULTI_SELECT', 'BOOLEAN'].includes(a.dataType)"
-            class="form-control attr-input"
-            :multiple="a.dataType === 'MULTI_SELECT'"
-            :data-attr="a.id"
-            v-model="form.values[a.id]"
-          >
-            <option v-if="a.dataType !== 'MULTI_SELECT'" value="">
-              请选择
-            </option>
-            <template v-if="a.dataType === 'BOOLEAN'"
-              ><option value="true">是</option>
-              <option value="false">否</option></template
-            >
-            <option v-else v-for="o in a.options" :key="o" :value="o">
-              {{ o }}
-            </option>
-          </select>
-          <input
-            v-else
-            class="form-control attr-input"
-            :data-attr="a.id"
-            :type="a.dataType.toLowerCase()"
-            step="any"
-            v-model="form.values[a.id]"
-          />
-        </label>
+        <AttributeFields :attributes="attributes" :values="form.values" />
       </div>
       <label class="form-group" style="grid-column: 1/-1"
         >说明<Textarea

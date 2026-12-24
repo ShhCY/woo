@@ -53,8 +53,6 @@ export function saveItem(
   const attributes = getApplicableAttributes(data.systemId, data.categoryId);
   return updateDB((draft) => {
     const item = draft.items.find((i) => i.id === itemId);
-    const initialSystemId = item?.systemId;
-    const { systemId } = data;
     let savedItem: Item;
     if (itemId) {
       if (!item) throw Error("物品已不存在");
@@ -75,12 +73,10 @@ export function saveItem(
     draft.itemTags = draft.itemTags.filter((x) => x.itemId !== savedItem.id);
     for (const tagId of tagIds)
       draft.itemTags.push({ itemId: savedItem.id, tagId });
-    // 同系统编辑时保留批量移动前的分类专属属性。
+    // 保留当前作用域外的历史属性，移回时可再次使用。
     const editable = new Set(attributes.map((a) => a.id));
     draft.itemAttributes = draft.itemAttributes.filter(
-      (x) =>
-        x.itemId !== savedItem.id ||
-        (systemId === initialSystemId && !editable.has(x.attributeId)),
+      (x) => x.itemId !== savedItem.id || !editable.has(x.attributeId),
     );
     attributes.forEach((attr) => {
       const value = values[attr.id];

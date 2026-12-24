@@ -94,7 +94,7 @@ async function save() {
   if (type === "tag") {
     if (db.tagDefinitions.some((t) => t.name === name && t.id !== id))
       throw Error("标签名称不能重复");
-    saveTag(id, name, f.color);
+    created = saveTag(id, name, f.color);
   } else if (type === "system") {
     if (db.systems.some((s) => s.name === name && s.id !== id))
       throw Error("系统名称不能重复");

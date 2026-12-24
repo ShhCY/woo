@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import CreateButton from "../pages/CreateButton.vue";
+import { openModal } from "../app/components/modal.ts";
+
 import { db } from "../app/core/database.ts";
 import { compareOrder } from "../app/core/model.ts";
 import { getSystem } from "../app/core/query.ts";
@@ -24,10 +27,22 @@ function choose(e: MouseEvent) {
     }
   });
 }
+function addCategory() {
+  if (!system.value) return;
+  openModal({
+    kind: "definition",
+    type: "category",
+    systemId: system.value,
+    id: null,
+    parentId: category.value || undefined,
+    afterCreate: (id) => (category.value = id),
+  });
+}
 </script>
 <template>
   <label class="form-group"
-    >所属系统<button
+    >{{ prefix === "move" ? "目标系统" : "所属系统"
+    }}<button
       type="button"
       class="form-control scope-picker"
       :id="prefix + 'SystemButton'"
@@ -37,12 +52,24 @@ function choose(e: MouseEvent) {
       {{ getSystem(system)?.name || placeholder }}
     </button></label
   >
-  <label class="form-group"
-    >所属分类<CategoryField
+  <div class="form-group">
+    <div class="field-heading">
+      <label :for="prefix + 'CategoryButton'">{{
+        prefix === "move" ? "目标分类" : "所属分类"
+      }}</label><CreateButton
+        v-if="!optional"
+        :id="prefix + 'AddCategory'"
+        :disabled="!system"
+        label="新建分类"
+        @click="addCategory"
+      />
+    </div>
+    <CategoryField
       :id="prefix + 'CategoryButton'"
       :categories="db.categories.filter((c) => c.systemId === system)"
       :empty="optional ? '全部分类' : undefined"
       :disabled="!system"
       v-model="category"
-  /></label>
+    />
+  </div>
 </template>

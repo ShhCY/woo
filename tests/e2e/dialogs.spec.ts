@@ -25,10 +25,13 @@ test("手机编辑保留嵌套标签、动态属性和取消放弃后的草稿",
   await page.locator("#tagTitle").fill("草稿标签");
   await page.locator("#saveTagBtn").click();
   await expect(page.locator("#itemName")).toHaveValue("测试手机");
-  await page
-    .locator("#itemTagList label")
-    .filter({ hasText: "草稿标签" })
-    .click();
+  await expect(
+    page
+      .locator("#itemTagList label")
+      .filter({ hasText: "草稿标签" })
+      .getByRole("checkbox"),
+  ).toBeChecked();
+  await page.locator("#itemName").focus();
   await page.keyboard.press("Escape");
   await page.locator(".confirm-dialog [value=cancel]").click();
   await expect(page.locator('[data-attr="attr-brand"]')).toHaveValue(
@@ -101,4 +104,26 @@ test("快捷数量、部分归档、合并恢复", async ({ page }) => {
   await page.locator("[data-system=sys-home]").click();
   await expect(page.locator(".item-row")).toHaveCount(1);
   await expect(page.locator(".item-row [data-quantity]")).toContainText("2");
+});
+test("移动物品切换目标系统后清空分类，支持新建与确认", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("./#/systems/sys-home");
+  await page.locator('[data-view="card"]').click();
+  await page.locator(".card-select input").first().click();
+  await page.locator('[data-batch="categoryId"]').click();
+  await page.locator("#moveCategoryButton").click();
+  await page.locator('[data-pick-category="cat-furniture"]').click();
+  await page.locator("#moveSystemButton").click();
+  await page.locator('[data-choice="sys-digital"]').click();
+  await expect(page.locator("#moveCategoryButton")).toHaveText("请选择分类");
+  await page.locator("#moveAddCategory").click();
+  await page.locator("#categoryName").fill("新分类");
+  await page.locator("#saveCategoryBtn").click();
+  await expect(page.locator("#moveCategoryButton")).toHaveText("新分类");
+  await page.locator("#saveBatch").click();
+  await expect(page.locator("#confirmMessage")).toContainText("新分类");
+  await page.locator(".confirm-dialog [value=ok]").click();
+  await expect(page.locator("#saveBatch")).toHaveCount(0);
+  await page.goto("./#/systems/sys-digital");
+  await expect(page.getByText("客厅沙发", { exact: true })).toBeVisible();
 });

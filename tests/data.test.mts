@@ -237,7 +237,7 @@ test("属性只向后代继承，必填校验覆盖批量移动", async () => {
   assert.deepEqual(ids("cat-furniture"), ["cat-furniture"]);
   assert.deepEqual(ids("cat-sofa"), ["cat-furniture", "cat-sofa"]);
   assert.throws(
-    () => applyBatch([getItem("item-3")!], "categoryId", "cat-sofa"),
+    () => applyBatch([getItem("item-3")!], "categoryId", "cat-furniture"),
     /必填/,
   );
   applyBatch([getItem("item-3")!], "delete", []);
@@ -259,4 +259,39 @@ test("拒绝重复标签关联并识别归档原因", async () => {
   assert.throws(() => validateImportedDB(d), /关联重复/);
   const { reasonName } = await import("../src/app/core/lifecycle.ts");
   assert.equal(reasonName("消耗完毕"), "耗尽");
+});
+
+test("跨系统移动整批校验，保留标签、数量和作用域外的属性", async () => {
+  const { moveItems, planMove } = await import("../src/app/services/move.ts");
+  database.updateDB((d) => {
+    d.attributeDefinitions[0].systemId = "sys-digital";
+    d.attributeDefinitions[0].required = true;
+    d.itemAttributes.push({
+      id: "hidden",
+      itemId: "item-3",
+      attributeId: "attr-brand",
+      value: "secret-brand",
+    });
+    d.items[3].name = "iPhone";
+  });
+  const items = [getItem("item-3")!, getItem("item-4")!];
+  const before = storage.get(STORAGE_KEY);
+  assert.equal(planMove(items, "sys-digital", "cat-phone").duplicates, 1);
+  assert.throws(() => moveItems(items, "sys-home", "cat-phone"), /目标/);
+  assert.throws(() => moveItems(items, "sys-digital", "cat-phone"), /必填/);
+  assert.equal(storage.get(STORAGE_KEY), before);
+  assert.equal(
+    moveItems(items, "sys-digital", "cat-phone", {
+      "item-4": { "attr-brand": "测试" },
+    }),
+    2,
+  );
+  assert.equal(getItem("item-4")!.quantity, 2);
+  assert.equal(getItemTags("item-3")[0].id, "tag-home");
+  const moved = getItem("item-3")!;
+  assert.equal(moveItems([moved], "sys-digital", "cat-phone"), 0);
+  assert.ok(matchesItem(moved, "secret-brand"));
+  moveItems([moved], "sys-home", "cat-sofa");
+  assert.equal(getAttributeValue("item-3", "attr-brand"), "secret-brand");
+  assert.ok(!matchesItem(getItem("item-3")!, "secret-brand"));
 });

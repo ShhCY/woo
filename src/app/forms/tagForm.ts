@@ -3,8 +3,11 @@ import { ask, showToast } from "../components/feedback.ts";
 import { getTag } from "../core/query.ts";
 import { removeTag } from "../services/tag.ts";
 
-export function openTagModal(id: string | null = null) {
-  openModal({ kind: "definition", type: "tag", id });
+export function openTagModal(
+  id: string | null = null,
+  afterCreate?: (id: string) => void,
+) {
+  openModal({ kind: "definition", type: "tag", id, afterCreate });
 }
 export async function deleteTag(tagId: string) {
   const tag = getTag(tagId);

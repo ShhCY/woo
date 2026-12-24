@@ -6,7 +6,7 @@ import Tag from "../pages/Tag.vue";
 import {
   getItemTags,
   getItemAttributes,
-  getAttribute,
+  getApplicableAttributes,
   getCategoryPath,
   getSystem,
 } from "../app/core/query.ts";
@@ -22,9 +22,10 @@ import { STATUS } from "../app/config.ts";
 
 const { item } = defineProps<{ item: Item }>();
 const tags = getItemTags(item.id);
+const applicable = getApplicableAttributes(item.systemId, item.categoryId);
 const attributes = getItemAttributes(item.id)
   .flatMap((a) => {
-    const def = getAttribute(a.attributeId);
+    const def = applicable.find((x) => x.id === a.attributeId);
     return def && !isEmptyAttribute(a.value)
       ? [{ def, value: formatAttributeValue(def, a.value) }]
       : [];

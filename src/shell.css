@@ -908,3 +908,16 @@ button.disclosure {
   padding-inline: 8px;
   min-width: 0;
 }
+.field-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.form-grid:has(.field-heading) {
+  align-items: end;
+}
+.move-values {
+  margin-top: 16px;
+}

@@ -11,8 +11,10 @@ import {
 import Select from "../components/ui/Select.vue";
 
 import Textarea from "../components/ui/Textarea.vue";
-import CategoryTree from "./CategoryTree.vue";
-import { reactive } from "vue";
+import Scope from "./Scope.vue";
+import AttributeFields from "./AttributeFields.vue";
+import { moveItems, planMove, type Supplements } from "../app/services/move.ts";
+import { reactive, computed } from "vue";
 import Frame from "./Frame.vue";
 import TagChoices from "./TagChoices.vue";
 import { closeModal, type Panel } from "../app/components/modal.ts";
@@ -22,7 +24,7 @@ import { statusChoices } from "../app/components/menu.ts";
 import { db } from "../app/core/database.ts";
 import { reasons, reasonName } from "../app/core/lifecycle.ts";
 import { compareOrder } from "../app/core/model.ts";
-import { getCategoryPath, getItemTags } from "../app/core/query.ts";
+import { getSystem, getCategoryPath, getItemTags } from "../app/core/query.ts";
 import { archive } from "../app/services/records.ts";
 import { state } from "../app/state.ts";
 import { STATUS } from "../app/config.ts";
@@ -58,9 +60,17 @@ const f = reactive({
     item.archivedAt?.slice(0, 10) || new Date().toLocaleDateString("sv-SE"),
   quantity: item.quantity,
   tags: [] as string[],
+  system: item.systemId,
   target: "",
+  values: (op === "categoryId"
+    ? Object.fromEntries(items.map((i) => [i.id, Object.create(null)]))
+    : {}) as Supplements,
   replacements: Object.create(null) as Record<string, string>,
 });
+const plan = computed(() =>
+  op === "categoryId" && f.target ? planMove(items, f.system, f.target) : null,
+);
+const missing = computed(() => plan.value?.rows.filter((r) => r.fields.length));
 const initial = JSON.stringify(f);
 const used = new Set(items.flatMap((i) => getItemTags(i.id).map((t) => t.id)));
 const tags = db.tagDefinitions.filter((t) => op !== "remove" || used.has(t.id));
@@ -103,6 +113,35 @@ async function submit() {
     showToast("归档已保存");
     return;
   }
+  if (op === "categoryId") {
+    const count = plan.value?.rows.length;
+    if (!plan.value) throw Error("请选择目标系统和分类");
+    if (!count) throw Error("所选物品已在目标分类");
+    const warning = plan.value.duplicates
+      ? "其中 " + plan.value.duplicates + " 条与其他物品同名，将分别保留。"
+      : "";
+    const skip = items.length - count;
+    if (
+      !(await ask(
+        "将 " +
+          count +
+          " 条记录移动到「" +
+          getSystem(f.system)?.name +
+          " / " +
+          getCategoryPath(f.target) +
+          "」？" +
+          (skip ? "跳过 " + skip + " 条已在此分类的记录。" : "") +
+          warning,
+        "确认移动",
+      ))
+    )
+      return;
+    moveItems(items, f.system, f.target, f.values);
+    closeModal();
+    state.selection = null;
+    showToast("已移动 " + count + " 条记录");
+    return;
+  }
   if (op === "delete") {
     if (
       !(await ask(
@@ -123,9 +162,7 @@ async function submit() {
       ? f.quantity
       : op === "status"
         ? Number(f.target)
-        : op === "categoryId"
-          ? f.target
-          : f.tags,
+        : f.tags,
   );
 }
 </script>
@@ -228,12 +265,24 @@ async function submit() {
           }}</span></RadioGroupItem
         ></RadioGroupRoot
       >
-      <CategoryTree
-        v-else-if="op === 'categoryId'"
-        :categories="categories(item.systemId)"
-        :selected="f.target"
-        @choose="f.target = $event"
-      />
+      <template v-else-if="op === 'categoryId'"
+        ><div class="form-grid">
+          <Scope
+            prefix="move"
+            v-model:system="f.system"
+            v-model:category="f.target"
+          />
+        </div>
+        <section
+          class="move-values"
+          v-for="{ item: row, fields } in missing"
+          :key="row.id"
+        >
+          <strong>{{ row.name }}</strong>
+          <div class="form-grid">
+            <AttributeFields :attributes="fields" :values="f.values[row.id]" />
+          </div></section
+      ></template>
       <p v-else-if="op === 'delete'">物品将移入回收站，可恢复。</p>
       <TagChoices v-else :tags="tags" name="batchTag" v-model="f.tags" />
     </div>

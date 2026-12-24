@@ -2,7 +2,7 @@ import { computed } from "vue";
 import { current } from "../core/lifecycle.ts";
 import { db } from "../core/database.ts";
 import {
-  getAttribute,
+  getApplicableAttributes,
   getCategoryPath,
   getDescendantCategoryIds,
   getItemAttributes,
@@ -45,14 +45,18 @@ const searchIndex = computed(
   () => new Map(db.items.map((item) => [item, searchText(item)])),
 );
 function searchText(item: Item) {
+  const attributes = getItemAttributes(item.id);
+  const visible = attributes.length
+    ? getApplicableAttributes(item.systemId, item.categoryId)
+    : [];
   const text = [
     item.name,
     item.description,
     getSystem(item.systemId)?.name,
     getCategoryPath(item.categoryId),
     ...getItemTags(item.id).map((tag) => tag.name),
-    ...getItemAttributes(item.id).map(({ attributeId, value }) => {
-      const attr = getAttribute(attributeId);
+    ...attributes.map(({ attributeId, value }) => {
+      const attr = visible.find((a) => a.id === attributeId);
       return attr && !isEmptyAttribute(value)
         ? formatAttributeValue(attr, value)
         : "";

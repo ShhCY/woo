@@ -9,7 +9,7 @@ import { state } from "../state.ts";
 export const batchActions: Record<string, string> = {
   archive: "归档物品",
   status: "修改状态",
-  categoryId: "移动分类",
+  categoryId: "移动物品",
   add: "添加标签",
   remove: "移除标签",
   delete: "删除物品",

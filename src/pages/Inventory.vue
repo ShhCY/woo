@@ -53,7 +53,11 @@ function selectAll(event: Event) {
         @click="openBatch"
       >
         <span class="full-label">{{ label }}</span><span class="brief-label">{{
-          code === "archive" ? "归档" : label.slice(2)
+          code === "archive"
+            ? "归档"
+            : code === "categoryId"
+              ? "移动"
+              : label.slice(2)
         }}</span>
       </button>
       <button
