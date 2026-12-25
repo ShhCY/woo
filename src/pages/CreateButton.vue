@@ -5,6 +5,6 @@ defineProps<{ label: string }>();
 </script>
 <template>
   <IconButton :label="label" class="create-action"
-    ><Plus class="size-icon" :size="22"
+    ><Plus class="size-icon" :size="20"
   /></IconButton>
 </template>

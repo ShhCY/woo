@@ -71,7 +71,7 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
             id="recordSearch"
             v-model="keyword"
           />
-          <CollapsibleTrigger class="btn">筛选</CollapsibleTrigger
+          <CollapsibleTrigger class="field">筛选</CollapsibleTrigger
           ><SortButton
             compact
             v-model:order="sort"

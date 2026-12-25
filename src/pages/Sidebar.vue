@@ -160,7 +160,7 @@ function focusTrigger() {
           ><div class="modal-header">
             <DialogTitle class="modal-title">关于东西</DialogTitle>
             <IconButton hide-tooltip label="关闭" @click="showing = false">
-              <X :size="18" />
+              <X :size="20" />
             </IconButton>
           </div>
           <div class="modal-body">

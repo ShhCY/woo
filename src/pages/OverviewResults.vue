@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import IconButton from "../components/ui/IconButton.vue";
+import { ArrowLeft } from "@lucide/vue";
 import { current } from "../app/core/lifecycle.ts";
 import { getSystem, getCategoryPath } from "../app/core/query.ts";
 import { matchesItem, sortItems } from "../app/services/search.ts";
@@ -49,17 +51,17 @@ const rows = computed(() =>
     :data-overview="key"
   >
     <div class="panel-header result-header">
+      <IconButton
+        v-if="!search"
+        id="backToOverview"
+        label="返回总览"
+        @click="emit('back')"
+        ><ArrowLeft :size="20"
+      /></IconButton>
       <div class="panel-title">
         {{ title }} <span class="muted">（{{ rows.length }}）</span>
       </div>
-      <SortButton compact /><button
-        class="list-link"
-        v-if="!search"
-        id="backToOverview"
-        @click="emit('back')"
-      >
-        返回总览
-      </button>
+      <SortButton compact :icon-only="!search" />
     </div>
     <div class="panel-body recent-list">
       <ItemSummaryRow

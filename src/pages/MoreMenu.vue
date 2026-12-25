@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useBackDismiss } from "../app/components/overlays";
-import Tooltip from "../components/ui/Tooltip.vue";
+import IconButton from "../components/ui/IconButton.vue";
 
 import {
   DropdownMenuRoot,
@@ -28,13 +28,13 @@ defineProps<{
 </script>
 <template>
   <DropdownMenuRoot :modal="false" v-model:open="open"
-    ><Tooltip :label="label" :disabled="!triggerId"
-      ><DropdownMenuTrigger
-        type="button"
-        class="icon-btn more-trigger"
+    ><DropdownMenuTrigger as-child
+      ><IconButton
+        :label="label"
+        :hide-tooltip="!triggerId"
+        class="more-trigger"
         :id="triggerId"
-        :aria-label="label"
-        ><Ellipsis :size="20" /></DropdownMenuTrigger></Tooltip
+        ><Ellipsis :size="20" /></IconButton></DropdownMenuTrigger
     ><DropdownMenuPortal
       ><DropdownMenuContent
         class="woo-more"
@@ -56,14 +56,6 @@ defineProps<{
   >
 </template>
 <style>
-.more-trigger {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  flex: none;
-}
 .woo-more {
   background: white;
   z-index: 3500;
@@ -93,10 +85,6 @@ defineProps<{
   color: var(--red);
 }
 @media (pointer: coarse) {
-  .more-trigger {
-    width: 44px;
-    height: 44px;
-  }
   .woo-more [role="menuitem"] {
     min-height: 44px;
   }

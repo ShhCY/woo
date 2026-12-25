@@ -272,22 +272,6 @@
   align-items: center;
   gap: 8px;
 }
-#woo .page-header #systemSettings {
-  display: inline-grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  min-height: 36px;
-  padding: 0;
-  border-radius: 8px;
-}
-#woo .page-header .more-trigger {
-  color: #525d6c;
-  background: transparent;
-}
-#woo .page-header #systemSettings:is(:hover, :focus-visible) {
-  background: var(--line);
-}
 #woo .global-search {
   display: flex;
   align-items: center;

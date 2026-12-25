@@ -131,7 +131,7 @@ function activate() {
           aria-haspopup="menu"
           @click.stop="openMore($event.currentTarget, item.id)"
         >
-          <Ellipsis :size="18" /></IconButton
+          <Ellipsis :size="20" /></IconButton
       ></template>
     </component>
     <template v-if="!card"
@@ -146,7 +146,7 @@ function activate() {
           aria-haspopup="menu"
           @click.stop="openMore($event.currentTarget, item.id)"
         >
-          <Ellipsis :size="18" />
+          <Ellipsis :size="20" />
         </IconButton></td
     ></template>
   </component>

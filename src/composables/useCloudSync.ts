@@ -107,6 +107,7 @@ export function useCloudSync() {
         "success",
       );
       dirty.value = false;
+      configOpen.value = false;
     } catch (error) {
       setSupabaseStatus(
         "连接失败：" + (error instanceof Error ? error.message : String(error)),

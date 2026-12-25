@@ -25,6 +25,6 @@ async function toggle() {
     :aria-expanded="desktop ? !shell.collapsed : shell.open"
     :label="inside ? '收起导航' : desktop ? '展开导航' : '打开侧边导航栏'"
     @click="toggle"
-    ><PanelLeft :size="19"
+    ><PanelLeft :size="20"
   /></IconButton>
 </template>

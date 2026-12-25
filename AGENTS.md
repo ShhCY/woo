@@ -8,6 +8,7 @@
 - 只使用 Woo 存储键和 V2 模型。禁止清空站点数据或删除旧库存来处理冲突。
 - 使用 Node 24。依次运行 npm ci、npm run typecheck、npm run lint、npm run build、npm test、npx playwright test 和 git diff --check。浏览器测试需要 Chromium 与 WebKit，并检查主要页面 axe 结果、布局基线及库存写入保护。
 - 修改弹窗或树控件时验证 320px 和 1280px 的边界、根列表默认边距、全部分类与各层对齐、长文本、方向键和触屏热区。截图差异需先检查原因，禁止直接覆盖基线以消除失败。
+- 图标和工具栏遵循 docs/UI设计规范.md。导航变更覆盖连续切换、直接访问和浏览器回退。修改 PWA 图标时检查普通、可遮罩和 Apple 资源的尺寸与透明度。
 - 通用操作优先复用现有组件与 VueUse。记录排序按实际时间戳和中文自然顺序，导出统一调用 downloadJSON。docs 只写现行规范，发布历史写入 CHANGELOG.md。
 - 测试 /woo/ 子路径、离线启动、导航回退、触控与键盘操作。发布前同步应用版本、包版本与 CHANGELOG.md。不得发布未完成分支。
 - 新增草稿和批量选择用 useUpdateGuard 标识忙碌状态，异步库存操作用 protectOperation 覆盖全程。修改 PWA 时验证跨构建升级、跨窗口草稿保护、资源损坏回退和离线重启。

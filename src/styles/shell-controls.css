@@ -122,3 +122,50 @@ button.disclosure {
 .move-values {
   margin-top: 16px;
 }
+
+svg.lucide > * {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.75px;
+}
+button.woo-icon:not(.field-heading *) {
+  width: var(--target);
+  height: var(--target);
+  min-height: var(--target);
+  border-radius: 8px;
+  color: var(--icon-color);
+}
+button.woo-icon:not(.field-heading *) svg.lucide {
+  width: 20px;
+  height: 20px;
+}
+#woo .record-toolbar .field,
+#woo #globalSearch,
+#woo .results .item-sort {
+  height: var(--toolbar-height);
+  min-height: var(--toolbar-height);
+  box-sizing: border-box;
+}
+#woo .record-toolbar button.field {
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: white;
+  color: var(--text);
+  font: inherit;
+}
+#woo .record-toolbar button.field:hover {
+  background: var(--hover);
+}
+#woo .panel .result-header {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 8px 12px;
+}
+#woo .panel .result-header .panel-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.detail-grid + .local-transfer {
+  padding-top: 0;
+}

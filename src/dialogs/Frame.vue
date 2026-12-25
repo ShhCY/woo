@@ -80,7 +80,7 @@ onMounted(() => {
             }}</DialogTitle>
             <slot name="header" />
             <IconButton hide-tooltip label="关闭" data-close @click="cancel"
-              ><X :size="18"
+              ><X :size="20"
             /></IconButton>
           </div>
           <div class="modal-body">

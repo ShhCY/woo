@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import IconButton from "../components/ui/IconButton.vue";
 import { useUpdateGuard, protectOperation } from "../app/pwa/guards";
 
 import { computed, ref } from "vue";
 import { useFileDialog } from "@vueuse/core";
 import { Button } from "../components/ui/button";
 
-import { FileDown, FileUp } from "@lucide/vue";
 import PageHeader from "./PageHeader.vue";
 import BackupList from "./BackupList.vue";
 import {
@@ -51,22 +49,11 @@ onChange(async (files) => {
     hidden
     ref="input"
   />
-  <PageHeader title="本地数据"
-    ><IconButton id="settingsExportBtn" label="导出 JSON" @click="exportJSON">
-      <FileDown :size="20" /></IconButton
-    ><IconButton
-      id="settingsImportBtn"
-      label="导入 JSON"
-      @click="
-        choosing = true;
-        chooseFile();
-      "
-    >
-      <FileUp :size="20" /></IconButton
-  ></PageHeader>
-  <section v-if="!inventoryStore.warning" class="panel">
+
+  <PageHeader title="本地数据" />
+  <section class="panel">
     <div class="panel-header"><div class="panel-title">数据概况</div></div>
-    <div class="panel-body detail-grid">
+    <div v-if="!inventoryStore.warning" class="panel-body detail-grid">
       <div>
         <div class="detail-field-label">系统数量</div>
         <div class="detail-field-value">{{ db.systems.length }}</div>
@@ -100,6 +87,24 @@ onChange(async (files) => {
       >
         {{ offlineStatus }}
       </div>
+    </div>
+    <div class="panel-body actions local-transfer">
+      <Button
+        variant="ghost"
+        class="btn"
+        id="settingsExportBtn"
+        @click="exportJSON"
+        >导出数据</Button
+      ><Button
+        variant="ghost"
+        class="btn"
+        id="settingsImportBtn"
+        @click="
+          choosing = true;
+          chooseFile();
+        "
+        >导入数据</Button
+      >
     </div>
   </section>
   <section class="panel">

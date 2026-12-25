@@ -108,7 +108,7 @@ function move(from: number, to: number) {
       :animation="140"
       @end="move($event.oldIndex ?? -1, $event.newIndex ?? -1)"
       ><div class="order-row" v-for="(r, i) in rows" :key="r.id">
-        <GripVertical class="grip" :size="18" aria-hidden="true" />
+        <GripVertical class="grip" :size="20" aria-hidden="true" />
         <span class="manager-name"
           >{{ r.name }}<small class="muted">{{ count(r.id) }}</small></span
         >

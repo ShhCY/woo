@@ -11,7 +11,7 @@ import Input from "../components/ui/Input.vue";
 import CreateButton from "./CreateButton.vue";
 import { Switch } from "../components/ui/switch";
 import IconButton from "../components/ui/IconButton.vue";
-import { Settings2, ChevronRight } from "@lucide/vue";
+import { Settings, ChevronRight } from "@lucide/vue";
 import { computed } from "vue";
 import { state } from "../app/state.ts";
 import { db } from "../app/core/database.ts";
@@ -38,10 +38,16 @@ function show(code: string) {
     routes.back();
     return;
   }
+  const switching = !!state.overviewList;
   void routes.push({
+    replace: switching,
     name: "home",
     query: code ? { list: code } : {},
-    state: { fromOverview: !!code },
+    state: {
+      fromOverview: switching
+        ? !!code && !!history.state?.fromOverview
+        : !!code,
+    },
   });
 }
 </script>
@@ -81,7 +87,7 @@ function show(code: string) {
             label="管理系统"
             aria-haspopup="dialog"
             @click="manageSystems"
-            ><Settings2 :size="18"
+            ><Settings :size="20"
           /></IconButton>
         </div>
         <div class="panel-body system-grid-wrap">
@@ -94,7 +100,7 @@ function show(code: string) {
               :title="s.name"
               @click="navigate('system', s.id)"
             >
-              <ChevronRight class="overview-arrow" :size="20" /><span
+              <ChevronRight class="overview-arrow" :size="16" /><span
                 class="system-card-name"
                 >{{ s.name }}</span
               ><span class="system-card-count"
@@ -143,29 +149,6 @@ function show(code: string) {
 }
 #woo #overviewBody :is(.systems-section .panel-header, .todo-title) {
   margin: 38px 0 14px;
-}
-#woo #addSystemBtn {
-  color: var(--muted);
-}
-#woo #overviewBody :is(.system-grid, .detail-grid, .stats) {
-  display: grid;
-  gap: 20px 16px;
-}
-#woo #overviewBody .panel-title:not(.result-header *) {
-  font-size: 13px;
-  color: var(--muted);
-  font-weight: 500;
-}
-#woo #overviewBody :is(.systems-section .panel-header, .todo-title) {
-  margin: 38px 0 14px;
-}
-#woo #addSystemBtn {
-  background: transparent;
-  border: 0;
-  color: var(--muted);
-  font-size: 13px;
-  min-height: 34px;
-  padding: 6px 16px;
 }
 #woo #overviewBody :is(.system-grid, .detail-grid) {
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -11,7 +11,7 @@ defineProps<{ label: string }>();
     :aria-label="'移除筛选 ' + label"
     ><slot
       ><span class="chip-label">{{ label }}</span></slot
-    ><X :size="14" aria-hidden="true"
+    ><X :size="16" aria-hidden="true"
   /></Button>
 </template>
 <style scoped>

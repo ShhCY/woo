@@ -1,6 +1,7 @@
 :root {
   --control: 40px;
-  --target: 36px;
+  --target: 32px;
+  --toolbar-height: 36px;
   --icon-color: #525d6c;
   --overlay: #0f172a59;
   --floating-shadow: 0 8px 24px #15273518;
@@ -8,6 +9,7 @@
 @media (pointer: coarse), (max-width: 767px) {
   :root {
     --target: 44px;
+    --toolbar-height: 44px;
   }
 }
 .woo-tip {
@@ -129,8 +131,8 @@ button.woo-icon {
   background: transparent;
   color: var(--icon-color);
 }
-button.woo-icon.create-action {
-  color: var(--primary-text);
+button.woo-icon:hover {
+  background: var(--hover);
 }
 
 /* A single Dialog-based sheet also hosts mobile navigation. */

@@ -56,7 +56,7 @@ async function copySQL() {
   <section class="panel">
     <CollapsibleRoot v-model:open="configOpen">
       <CollapsibleTrigger class="panel-header disclosure">
-        <span class="panel-title">连接配置</span>
+        <span class="panel-title">数据同步</span>
         <span class="muted text-small" id="syncBadge">{{
           dirty
             ? "待保存"
@@ -66,9 +66,9 @@ async function copySQL() {
                 ? "已配置"
                 : "未连接"
         }}</span>
-        <ChevronDown :size="18" /></CollapsibleTrigger
+        <ChevronDown :size="16" /></CollapsibleTrigger
       ><CollapsibleContent>
-        <div class="panel-body">
+        <div class="panel-body" style="padding-bottom: 0">
           <p class="muted" style="margin-top: 0; line-height: 1.7">
             多台设备使用相同配置即可同步。
           </p>
@@ -134,11 +134,10 @@ async function copySQL() {
         :class="tone"
         role="status"
         id="supabaseSyncStatus"
-        style="margin-top: 13px"
       >
         {{ status }}
       </div>
-      <div class="sync-actions" style="margin-top: 14px">
+      <div class="sync-actions" style="margin-top: 12px">
         <Button
           variant="ghost"
           class="btn"
@@ -175,7 +174,8 @@ async function copySQL() {
   </section>
   <CollapsibleRoot class="panel">
     <CollapsibleTrigger class="panel-header disclosure"
-      >初始化数据库<ChevronDown :size="18" /></CollapsibleTrigger
+      ><span class="panel-title">初始化数据库</span
+      ><ChevronDown :size="16" /></CollapsibleTrigger
     ><CollapsibleContent>
       <div class="panel-body">
         <Button

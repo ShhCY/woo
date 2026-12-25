@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Tag, TableProperties } from "@lucide/vue";
 import { Button } from "../components/ui/button";
 import Empty from "../components/ui/Empty.vue";
 
@@ -68,23 +69,11 @@ function description(row: TagDefinition | Attribute) {
             backgroundColor: 'color' in row ? row.color + '20' : '#eef1ff',
           }"
         >
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
+          <component
+            :is="tags ? Tag : TableProperties"
+            :size="20"
             aria-hidden="true"
-          >
-            <use
-              :href="
-                tags
-                  ? './assets/images/tag.svg#art'
-                  : './assets/images/attribute.svg#art'
-              "
-            />
-          </svg>
+          />
         </div>
         <div class="management-main">
           <div class="management-title">

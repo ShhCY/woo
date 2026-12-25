@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ChevronDown } from "@lucide/vue";
+import IconButton from "../components/ui/IconButton.vue";
+import { ArrowUpDown, ChevronDown } from "@lucide/vue";
 
 import Tooltip from "../components/ui/Tooltip.vue";
 
@@ -14,7 +15,11 @@ import { queueViewSave } from "../app/router.ts";
 import { SORT_OPTIONS } from "../app/services/search.ts";
 import { state } from "../app/state.ts";
 
-const props = defineProps<{ compact?: boolean; recordLabel?: string }>();
+const props = defineProps<{
+  iconOnly?: boolean;
+  compact?: boolean;
+  recordLabel?: string;
+}>();
 const order = defineModel<number>("order");
 const options = computed<[string, string][]>(() => [
   ["0", props.recordLabel + " · 最新优先"],
@@ -70,7 +75,16 @@ function choose(event: MouseEvent) {
 }
 </script>
 <template>
-  <Tooltip :disabled="!compact" :label="caption || '排序'"
+  <IconButton
+    v-if="iconOnly"
+    class="item-sort"
+    :label="'物品排序，' + caption"
+    :aria-haspopup="mobile ? 'dialog' : 'menu'"
+    :aria-expanded="sheet"
+    @click="choose"
+    ><ArrowUpDown :size="20"
+  /></IconButton>
+  <Tooltip v-else :disabled="!compact" :label="caption || '排序'"
     ><Button
       variant="ghost"
       type="button"
@@ -87,7 +101,7 @@ function choose(event: MouseEvent) {
         class="sort-short"
         >排序</span
       >
-      <ChevronDown :size="14" /></Button></Tooltip
+      <ChevronDown :size="16" /></Button></Tooltip
   ><Sheet title="物品排序" class="sort-sheet" v-model="sheet">
     <div>
       <section v-for="g in groups()" :key="g.title">

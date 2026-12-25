@@ -19,7 +19,7 @@ const emit = defineEmits(["close", "reset"]);
     <header>
       <strong id="filterTitle">筛选</strong
       ><IconButton hide-tooltip label="关闭" @click="emit('close')"
-        ><X :size="18"
+        ><X :size="20"
       /></IconButton>
     </header>
     <fieldset>

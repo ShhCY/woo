@@ -79,6 +79,8 @@ test("模拟同步配置，编辑命名空间后锁定上传下载", async ({ pa
   await page.locator("#supabaseKey").fill("sb_publishable_fixture");
   await page.locator("#saveSupabaseConfigBtn").click();
   await expect(page.locator("#syncBadge")).toHaveText("已连接");
+  await expect(page.locator("#supabaseNamespace")).toBeHidden();
+  await page.locator("#syncBadge").click();
   await page.locator("#supabaseNamespace").fill("home");
   await expect(page.locator("#uploadSupabaseBtn")).toBeDisabled();
   await expect(page.locator("#downloadSupabaseBtn")).toBeDisabled();
@@ -593,4 +595,94 @@ test.describe("移动端选择", () => {
       await expect(page.locator(".woo-tip")).toHaveCount(0);
     });
   }
+});
+
+test("切换明细只保留一级历史，直达明细也能回总览", async ({ page }) => {
+  await page.goto("./#/");
+  for (const back of ["button", "browser"]) {
+    await page.locator('[data-stat="1"]').click();
+    await expect(page.locator('[data-overview="1"]')).toBeVisible();
+    await page.locator('[data-stat="quantity"]').click();
+    await expect(page.locator('[data-overview="quantity"]')).toBeVisible();
+    await page.locator('[data-stat="4"]').click();
+    await expect(
+      page.locator('[data-overview="4"] .item-sort svg'),
+    ).toBeVisible();
+    if (back === "browser") await page.goBack();
+    else await page.locator("#backToOverview").click();
+    await expect(page.locator("#addSystemBtn")).toBeVisible();
+  }
+  await page.goto("./#/search");
+  await page.goto("./#/?list=all");
+  await page.locator('[data-stat="4"]').click();
+  await page.locator("#backToOverview").click();
+  await expect(page.locator("#addSystemBtn")).toBeVisible();
+});
+test("操作图标与记录工具栏尺寸一致", async ({ page }) => {
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto("./#/");
+    const target = width === 320 ? 44 : 32;
+    for (const id of ["#addSystemBtn", ".page-header .create-action"]) {
+      const button = page.locator(id);
+      await expect(button).toHaveCSS("width", target + "px");
+      await expect(button).toHaveCSS("height", target + "px");
+      await expect(button.locator("svg")).toHaveCSS("width", "20px");
+      await expect(button.locator("svg > *").first()).toHaveCSS(
+        "stroke-width",
+        "1.75px",
+      );
+    }
+    for (const route of ["archive", "trash"]) {
+      await page.goto("./#/" + route);
+      const tools = page.locator(".record-toolbar");
+      await expect(tools).toBeVisible();
+      expect(
+        await tools.evaluate((e) =>
+          Array.from(e.children, (c) => c.getBoundingClientRect().height),
+        ),
+      ).toEqual(Array(3).fill(width === 320 ? 44 : 36));
+      expect(
+        await tools.evaluate((e) => e.scrollWidth - e.clientWidth),
+      ).toBeLessThanOrEqual(1);
+    }
+  }
+});
+test("PWA 普通图标保留透明角，可遮罩和 Apple 图标铺满底色", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const icons = await page.evaluate(async () => {
+    const m = await (await fetch("manifest.webmanifest")).json();
+    return Promise.all(
+      [
+        ...m.icons,
+        {
+          src: document.querySelector<HTMLLinkElement>(
+            'link[rel="apple-touch-icon"]',
+          )!.href,
+          purpose: "apple",
+        },
+      ].map(async (icon) => {
+        const im = new Image();
+        im.src = icon.src;
+        await im.decode();
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d")!;
+        ctx.drawImage(im, 0, 0);
+        return [
+          icon.purpose,
+          im.width,
+          im.height,
+          ctx.getImageData(0, 0, 1, 1).data[3],
+        ];
+      }),
+    );
+  });
+  expect(icons).toEqual([
+    ["any", 192, 192, 0],
+    ["any", 512, 512, 0],
+    ["maskable", 512, 512, 255],
+    ["apple", 180, 180, 255],
+  ]);
 });

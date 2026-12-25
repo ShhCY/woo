@@ -10,7 +10,7 @@ defineProps<{ branch: boolean; expanded: boolean; name: string }>();
     :aria-label="'展开或折叠' + name"
     :aria-expanded="expanded"
   >
-    <ChevronRight :size="15" />
+    <ChevronRight :size="16" />
   </button>
   <span
     v-else
