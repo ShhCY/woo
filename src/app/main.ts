@@ -1,12 +1,11 @@
 import { useLayout } from "../breakpoints";
-import { watch } from "vue";
 import { mainScroll } from "../composables/mainScroll";
 import { hasOverlay } from "./components/overlays";
 import { question } from "./components/feedback";
 import { menu } from "./components/menu";
 import { useShell } from "../shell";
 import { useEventListener } from "@vueuse/core";
-import { nextTick } from "vue";
+import { nextTick, watch } from "vue";
 import { registerOffline } from "./pwa/update.ts";
 import { navigate, queueViewSave } from "./router.ts";
 import { state } from "./state.ts";
