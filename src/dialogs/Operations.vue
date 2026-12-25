@@ -88,7 +88,7 @@ const categories = (id: string) =>
 async function submit() {
   if (p.kind === "restore") {
     if (items.some((i) => !f.replacements[i.id]))
-      throw Error("请为每条记录选择分类，如无分类请先新建");
+      throw Error("请为每条记录选择或新建分类");
     p.finish(f.replacements, f.values);
     closeModal();
     return;
@@ -119,7 +119,7 @@ async function submit() {
     closeModal();
     state.selection = null;
 
-    showToast("归档已保存");
+    showToast("已保存");
     return;
   }
   if (op === "categoryId") {

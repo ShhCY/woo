@@ -29,11 +29,7 @@ export function openMore(button: EventTarget | null, id: string) {
       if (action === "archive") archiveDialog([item]);
       if (
         action === "delete" &&
-        (await ask(
-          "移入回收站后可恢复，确定删除「" + item.name + "」吗？",
-          "删除",
-          true,
-        ))
+        (await ask("删除「" + item.name + "」？可从回收站恢复。", "删除", true))
       ) {
         deleteItem(id);
       }

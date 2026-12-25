@@ -180,10 +180,8 @@ function focusTrigger() {
                 ><span class="muted">作者 · {{ APP_AUTHOR }}</span>
               </div>
             </div>
-            <p>
-              按系统和分类整理个人物品，用标签和自定义属性记录细节，随时查看哪些物品需要添置、更换或归档，哪些仍在闲置。
-            </p>
-            <p>支持离线使用、JSON 备份和 Supabase 多设备同步。</p>
+            <p>个人物品管理工具。</p>
+            <p>支持离线使用、本地备份和多设备同步。</p>
           </div>
           <div class="modal-footer">
             <Button

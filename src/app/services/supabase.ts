@@ -136,7 +136,7 @@ export function checkUpload(
   const meta = getSupabaseSyncMeta();
   if (remote.exists && meta.updatedAt && remote.updatedAt !== meta.updatedAt) {
     throw new Error(
-      "检测到云端数据在上次同步后已发生变化。为避免覆盖其他设备的修改，本次上传已阻止。请先下载云端数据或确认如何处理冲突。",
+      "云端数据已发生变化，上传已阻止。请先备份本机数据，再核对云端版本。",
     );
   }
   return meta;
@@ -159,7 +159,7 @@ export async function writeSnapshot(config: Config, remote: Remote) {
   try {
     saveSupabaseSyncMeta({ updatedAt, syncedAt: now(), direction: "上传" });
   } catch {
-    throw Error("云端已写入，但同步记录保存失败。请检查云端版本，勿重复上传。");
+    throw Error("云端已写入，但同步记录保存失败。请检查版本，勿重复上传。");
   }
   return updatedAt;
 }

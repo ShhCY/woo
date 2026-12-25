@@ -16,7 +16,11 @@ function setMain(element: unknown) {
 }
 </script>
 <template>
-  <TooltipProvider :delay-duration="400">
+  <TooltipProvider
+    :delay-duration="500"
+    :skip-delay-duration="0"
+    ignore-non-keyboard-focus
+  >
     <Dialogs />
     <div class="app" :class="{ collapsed: shell.collapsed }">
       <Sidebar />

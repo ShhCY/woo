@@ -25,17 +25,13 @@ export async function deleteSystem(systemId: string) {
       "「" + system.name + "」仍有关联数据。",
       rows.filter(([, count]) => count > 0),
       (itemCountInSystem ? "物品统计包含归档和回收站记录。" : "") +
-        "请先移走或处理关联数据，再删除系统。",
+        "请先处理关联数据。",
     );
     return;
   }
 
   if (
-    !(await ask(
-      `确定删除系统「${system.name}」吗？此操作不可撤销。`,
-      "删除",
-      true,
-    ))
+    !(await ask(`删除系统「${system.name}」？此操作不可撤销。`, "删除", true))
   )
     return;
 

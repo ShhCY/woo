@@ -23,8 +23,7 @@ const root = ref<HTMLElement>(),
 async function cancel() {
   if (
     !busy.value &&
-    (!props.dirty ||
-      (await ask("当前修改尚未保存，确定放弃吗？", "放弃修改", true)))
+    (!props.dirty || (await ask("放弃未保存的修改？", "放弃修改", true)))
   )
     closeModal();
 }

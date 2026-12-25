@@ -631,6 +631,10 @@ button.stat-card {
   }
 }
 button[data-slot="checkbox"] {
+  aspect-ratio: 1;
+  min-width: 16px;
+  max-width: 16px;
+  max-height: 16px;
   padding: 0;
   display: inline-grid;
   place-items: center;

@@ -5,10 +5,17 @@ import {
   TooltipContent,
   TooltipPortal,
 } from "reka-ui";
+import { useTooltipIntent } from "../../composables/useTooltipIntent";
+const { active, canOpen } = useTooltipIntent();
+const id = Symbol();
+function change(open: boolean) {
+  if (open && canOpen()) active.value = id;
+  else if (active.value === id) active.value = undefined;
+}
 defineProps<{ label: string; disabled?: boolean }>();
 </script>
 <template>
-  <TooltipRoot :disabled="disabled"
+  <TooltipRoot :open="active === id" @update:open="change" :disabled="disabled"
     ><TooltipTrigger as-child><slot /></TooltipTrigger
     ><TooltipPortal
       ><TooltipContent class="woo-tip" :side-offset="6">{{

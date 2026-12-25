@@ -28,7 +28,7 @@ async function retry() {
   try {
     await draw();
   } catch {
-    backupWarning.value = "备份库暂不可用，请检查浏览器存储权限后重试。";
+    backupWarning.value = "备份不可用，请检查存储权限。";
   }
 }
 onMounted(retry);

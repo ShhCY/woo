@@ -28,11 +28,7 @@ export async function deleteCategory(categoryId: string) {
       "统计包含下级分类、归档和回收站。请先移走或处理关联数据。",
     );
   if (
-    !(await ask(
-      `确定删除分类「${getCategory(categoryId)?.name}」吗？`,
-      "删除",
-      true,
-    ))
+    !(await ask(`删除分类「${getCategory(categoryId)?.name}」？`, "删除", true))
   )
     return;
   removeCategories(ids);

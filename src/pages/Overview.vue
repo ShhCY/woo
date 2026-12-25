@@ -10,7 +10,8 @@ import { routes } from "../routes.ts";
 import Input from "../components/ui/Input.vue";
 import CreateButton from "./CreateButton.vue";
 import { Switch } from "../components/ui/switch";
-import { ChevronRight } from "@lucide/vue";
+import IconButton from "../components/ui/IconButton.vue";
+import { Settings2, ChevronRight } from "@lucide/vue";
 import { computed } from "vue";
 import { state } from "../app/state.ts";
 import { db } from "../app/core/database.ts";
@@ -75,14 +76,13 @@ function show(code: string) {
       ><section class="systems-section">
         <div class="panel-header">
           <div class="panel-title">系统</div>
-          <Button
-            variant="ghost"
-            class="btn"
+          <IconButton
             id="addSystemBtn"
+            label="管理系统"
+            aria-haspopup="dialog"
             @click="manageSystems"
-          >
-            管理系统
-          </Button>
+            ><Settings2 :size="18"
+          /></IconButton>
         </div>
         <div class="panel-body system-grid-wrap">
           <div class="system-grid">
@@ -102,7 +102,7 @@ function show(code: string) {
               >
             </button>
             <Empty v-if="!systems.length">
-              还没有物品系统<Button
+              暂无系统<Button
                 variant="ghost"
                 class="btn"
                 @click="manageSystems"
@@ -131,6 +131,21 @@ function show(code: string) {
 <style>
 #woo #overviewBody {
   container-type: inline-size;
+}
+#woo #overviewBody :is(.system-grid, .detail-grid, .stats) {
+  display: grid;
+  gap: 20px 16px;
+}
+#woo #overviewBody .panel-title:not(.result-header *) {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+#woo #overviewBody :is(.systems-section .panel-header, .todo-title) {
+  margin: 38px 0 14px;
+}
+#woo #addSystemBtn {
+  color: var(--muted);
 }
 #woo #overviewBody :is(.system-grid, .detail-grid, .stats) {
   display: grid;

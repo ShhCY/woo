@@ -156,7 +156,7 @@ async function save() {
         class="sync-note"
         aria-live="polite"
       >
-        当前系统已有 {{ matches.length }} 条同名记录。可继续保存。
+        本系统已有 {{ matches.length }} 条同名记录。可继续保存。
         <div v-for="m in matches" :key="m.id">
           {{ getCategoryPath(m.categoryId) }} × {{ m.quantity }} ·
           {{ STATUS[m.status].name }}

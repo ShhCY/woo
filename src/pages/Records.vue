@@ -182,7 +182,9 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
             编辑归档
           </Button>
         </div>
-        <Empty v-if="!rows.length">暂无符合条件的记录</Empty>
+        <Empty v-if="!rows.length">{{
+          all.length ? "未找到记录" : trash ? "回收站为空" : "暂无归档"
+        }}</Empty>
       </div>
     </div>
   </section>

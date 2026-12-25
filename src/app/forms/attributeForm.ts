@@ -11,7 +11,7 @@ export async function deleteAttribute(attributeId: string) {
   if (
     !attr ||
     !(await ask(
-      `确定删除属性「${attr.name}」吗？关联的物品属性值也会被删除。`,
+      `删除属性「${attr.name}」？关联的物品属性值也会被删除。`,
       "删除",
       true,
     ))

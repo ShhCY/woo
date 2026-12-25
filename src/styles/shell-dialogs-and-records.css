@@ -222,7 +222,13 @@
   #woo .batch-bar #exitBatch {
     grid-area: 1/4;
   }
-  #woo .batch-bar button {
+  #woo .batch-bar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+  }
+  #woo .batch-bar > button.btn {
     min-height: 44px;
     padding-inline: 4px;
     justify-content: center;

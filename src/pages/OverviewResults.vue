@@ -77,7 +77,7 @@ const rows = computed(() =>
           ><QuickField :item="item" /><QuickField :item="item" quantity
         /></template> </ItemSummaryRow
       ><Empty v-if="!rows.length">
-        未找到符合条件的物品<Button
+        未找到物品<Button
           variant="ghost"
           class="btn"
           v-if="search"

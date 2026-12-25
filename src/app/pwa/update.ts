@@ -43,7 +43,7 @@ function feedback(message: string, manual: boolean) {
 function postpone() {
   if (!notified) {
     notified = true;
-    showToast("新版本已就绪，完成当前操作后将自动更新。");
+    showToast("完成当前操作后将自动更新。");
   }
   window.clearTimeout(retry);
   retry = window.setTimeout(attempt, 4000);
@@ -148,7 +148,7 @@ export async function checkUpdate(manual = false) {
     if (data.build === current) {
       target = "";
       offlineStatus.value = "";
-      if (manual) showToast("当前已是最新版本。");
+      if (manual) showToast("已是最新版本。");
       return;
     }
     target = data.build;

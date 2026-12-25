@@ -13,11 +13,7 @@ export async function deleteTag(tagId: string) {
   const tag = getTag(tagId);
   if (
     !tag ||
-    !(await ask(
-      `确定删除标签「${tag.name}」吗？删除后只解除标签关联，不删除物品。`,
-      "删除",
-      true,
-    ))
+    !(await ask(`删除标签「${tag.name}」？关联物品将保留。`, "删除", true))
   )
     return;
   removeTag(tagId);

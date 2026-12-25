@@ -65,7 +65,7 @@ onChange(async (files) => {
       <FileUp :size="20" /></IconButton
   ></PageHeader>
   <section v-if="!inventoryStore.warning" class="panel">
-    <div class="panel-header"><div class="panel-title">当前数据概况</div></div>
+    <div class="panel-header"><div class="panel-title">数据概况</div></div>
     <div class="panel-body detail-grid">
       <div>
         <div class="detail-field-label">系统数量</div>
@@ -109,16 +109,14 @@ onChange(async (files) => {
   <section class="panel">
     <div class="panel-header"><div class="panel-title">危险操作</div></div>
     <div class="panel-body">
-      <p class="muted">
-        清空当前浏览器中的物品管理数据。此操作不可撤销，请先导出备份。
-      </p>
+      <p class="muted">清空本机库存后无法撤销，请先导出备份。</p>
       <Button
         variant="ghost"
         class="btn danger"
         id="resetDataBtn"
         @click="protectOperation(resetData)"
       >
-        清空并重新初始化
+        清空本机库存
       </Button>
     </div>
   </section>

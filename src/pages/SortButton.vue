@@ -70,7 +70,7 @@ function choose(event: MouseEvent) {
 }
 </script>
 <template>
-  <Tooltip :label="caption || '排序'"
+  <Tooltip :disabled="!compact" :label="caption || '排序'"
     ><Button
       variant="ghost"
       type="button"

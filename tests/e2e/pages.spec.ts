@@ -84,7 +84,9 @@ test("模拟同步配置，编辑命名空间后锁定上传下载", async ({ pa
   await expect(page.locator("#downloadSupabaseBtn")).toBeDisabled();
   await page.locator("#saveSupabaseConfigBtn").click();
   await page.locator("#checkSupabaseBtn").click();
-  await expect(page.locator("#supabaseSyncStatus")).toContainText("云端尚无");
+  await expect(page.locator("#supabaseSyncStatus")).toHaveText(
+    "云端为空，可上传本机数据。",
+  );
   expect(calls).toEqual(["eq.default", "eq.home", "eq.home"]);
 });
 test("关于弹层关闭后可通过快捷键搜索", async ({ page }) => {
@@ -128,7 +130,7 @@ test("仅使用 Woo 库存与云表", async ({ page }) => {
     localStorage.setItem("wuji_inventory_storage_v1", "untouched"),
   );
   await page.goto("./#/sync");
-  await page.getByRole("button", { name: /云端建表 SQL/ }).click();
+  await page.getByRole("button", { name: /初始化数据库/ }).click();
   await expect(page.locator("#sqlText")).toBeVisible();
   await expect(page.locator("#sqlText")).toContainText("woo_inventory_data");
   await expect(page.locator("#sqlText")).not.toContainText("wuji");
@@ -534,4 +536,61 @@ test("手机记录筛选可单独移除，排序使用底部面板", async ({ pa
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     320,
   );
+});
+test("管理系统仅在悬停和 Tab 聚焦时提示，打开与返回不误触发", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const manage = page.getByRole("button", { name: "管理系统", exact: true });
+  const tip = page.locator(".woo-tip");
+  await manage.hover();
+  await page.waitForTimeout(180);
+  await expect(tip).toHaveCount(0);
+  await expect(tip).toContainText("管理系统");
+  await manage.click();
+  await expect(page.locator("#newSystem")).toBeFocused();
+  await page.waitForTimeout(650);
+  await expect(tip).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#newSystem")).toHaveCount(0);
+  await page.waitForTimeout(550);
+  await expect(tip).toHaveCount(0);
+  await page.mouse.move(2, 2);
+  await manage.focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(manage).toBeFocused();
+  await expect(tip).toContainText("管理系统");
+  await page.keyboard.press("Escape");
+  await expect(tip).toHaveCount(0);
+  await manage.hover();
+  await expect(tip).toBeVisible();
+  await page.locator(".panel-title").first().click();
+  await expect(tip).toHaveCount(0);
+});
+test.describe("移动端选择", () => {
+  test.use({ hasTouch: true });
+  for (const width of [320, 390]) {
+    test("全选框保持方形并可点文字 " + width, async ({ page }) => {
+      await page.setViewportSize({ width, height: 760 });
+      await page.goto("./#/systems/sys-digital");
+      await page.locator("[data-start]").first().tap();
+      const all = page.locator("#pickAll");
+      await expect(all).toHaveAttribute("aria-checked", "mixed");
+      const label = page.locator(".batch-bar label");
+      expect((await label.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      for (const mode of ["mixed", "true", "false"]) {
+        if (mode !== "mixed") await label.tap();
+        await expect(all).toHaveAttribute("aria-checked", mode);
+        for (const box of [all, page.locator("[data-pick]").first()]) {
+          const rect = await box.boundingBox();
+          expect([rect?.width, rect?.height]).toEqual([16, 16]);
+        }
+      }
+      await page.locator("#exitBatch").tap();
+      await page.locator("#systemSettings").tap();
+      await page.waitForTimeout(600);
+      await expect(page.locator(".woo-tip")).toHaveCount(0);
+    });
+  }
 });

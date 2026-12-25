@@ -27,16 +27,16 @@ window.addEventListener("appinstalled", () => {
 function showInstallHelp() {
   const instructions =
     installed || standalone()
-      ? "东西已安装。可从桌面或主屏幕打开应用。"
+      ? "已安装，可从桌面或主屏幕打开。"
       : location.protocol === "file:"
-        ? "直接打开 HTML 无法安装。请完整解压 ZIP，在文件夹中启动本地服务，通过 http://localhost:8765/ 打开。手机请使用 HTTPS 网站。"
+        ? "本地文件无法安装，请通过 HTTPS 或 localhost 打开。"
         : !isSecureContext
           ? "当前地址不支持安装，请使用 HTTPS 或本机 localhost。"
           : !("serviceWorker" in navigator)
-            ? "当前浏览器未启用离线服务，请用 Chrome、Edge 或 Safari 打开。"
+            ? "离线服务不可用，请用 Chrome、Edge 或 Safari 打开。"
             : iosDevice
               ? "在 Safari 中轻点“分享”，选择“添加到主屏幕”，然后轻点“添加”。"
-              : "打开浏览器菜单，选择“安装东西”或“添加到主屏幕”。如果没有此选项，请检查应用是否已安装。";
+              : "打开浏览器菜单，选择“安装东西”或“添加到主屏幕”。若无此选项，请检查是否已安装。";
   openModal({ kind: "install", instructions });
 }
 export async function installWoo() {

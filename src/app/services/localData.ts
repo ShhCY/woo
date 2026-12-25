@@ -26,7 +26,7 @@ export function exportJSON() {
     "woo-inventory-data-" + new Date().toISOString().slice(0, 10) + ".json",
   );
 
-  showToast("数据导出已开始");
+  showToast("正在导出");
 }
 
 export async function importJSON(file: File) {
@@ -37,7 +37,7 @@ export async function importJSON(file: File) {
       !(await ask(
         (loadWarning ? "原库存损坏，无法比较。" : difference(db, imported)) +
           "\n" +
-          "导入将覆盖当前浏览器中的全部数据，建议先导出备份。确定继续吗？",
+          "导入将覆盖本机库存。请先导出备份。",
         "导入并覆盖",
         true,
       ))
@@ -52,7 +52,7 @@ export async function importJSON(file: File) {
     replaceDB(imported, "导入覆盖前");
     resetNavigation();
 
-    showToast("数据导入成功");
+    showToast("已导入");
   } catch (error) {
     reportError(
       "导入失败：" + (error instanceof Error ? error.message : String(error)),
@@ -61,17 +61,10 @@ export async function importJSON(file: File) {
 }
 
 export async function resetData() {
+  if (!(await ask("清空本机库存？此操作不可撤销。", "清空数据", true))) return;
   if (
     !(await ask(
-      "确定清空当前数据并重新初始化吗？此操作不可撤销。",
-      "清空数据",
-      true,
-    ))
-  )
-    return;
-  if (
-    !(await ask(
-      "再次确认：当前所有系统、分类、物品、标签和属性都会被清空。",
+      "将清空所有系统、分类、物品、标签和属性。确认清空？",
       "清空数据",
       true,
     ))
@@ -80,5 +73,5 @@ export async function resetData() {
   replaceDB(deepClone(DEFAULT_DB), "重置库存前");
   resetNavigation();
 
-  showToast("数据已重新初始化");
+  showToast("本机库存已清空");
 }

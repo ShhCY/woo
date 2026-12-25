@@ -34,7 +34,7 @@ const attributes = getItemAttributes(item.id)
   })
   .sort((a, b) => a.def.order - b.def.order);
 async function remove() {
-  if (await ask("确定将「" + item.name + "」移入回收站吗？", "删除", true)) {
+  if (await ask("删除「" + item.name + "」？可从回收站恢复。", "删除", true)) {
     deleteItem(item.id);
     closeModal();
   }
@@ -70,7 +70,7 @@ function edit(copy = false) {
             <div class="detail-info-value">{{ value }}</div>
           </div>
           <div>
-            <div class="detail-info-label">当前状态</div>
+            <div class="detail-info-label">状态</div>
             <span :class="['status', STATUS[item.status].className]">{{
               STATUS[item.status].name
             }}</span>

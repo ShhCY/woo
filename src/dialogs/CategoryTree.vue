@@ -120,9 +120,7 @@ function update(ids: string[]) {
         <slot name="actions" :row="entry.value" />
       </TreeItem>
     </TreeRoot>
-    <div v-else-if="!empty && mode === 'pick'" class="muted">
-      请先在系统中创建分类
-    </div>
+    <div v-else-if="!empty && mode === 'pick'" class="muted">请先新建分类</div>
   </div>
 </template>
 <style>

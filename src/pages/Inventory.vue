@@ -123,7 +123,7 @@ function selectAll(checked: boolean | string) {
       </Button>
     </div>
     <Empty v-if="!items.length">
-      {{ filtered ? "未找到符合条件的物品" : "暂无物品"
+      {{ filtered ? "未找到物品" : "暂无物品"
       }}<Button
         variant="ghost"
         class="btn"
