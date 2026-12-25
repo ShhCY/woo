@@ -220,32 +220,16 @@
   display: flex;
   align-items: center;
   gap: var(--space-md);
-  padding: var(--space-md) 0;
+  padding: 15px var(--row-inset);
+  width: 100%;
+  color: inherit;
+  text-align: left;
+  border: 0;
   border-bottom: 1px solid var(--line);
   cursor: pointer;
 }
 .recent-row:last-child {
   border-bottom: 0;
-}
-.recent-main {
-  min-width: 0;
-  flex: 1;
-}
-.recent-name {
-  font-weight: 400;
-}
-.recent-meta {
-  color: var(--muted);
-  font-size: var(--font-sm);
-  margin-top: var(--space-xs);
-}
-.recent-row {
-  width: 100%;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  border: 0;
-  border-bottom: 1px solid var(--line);
 }
 .recent-row .status {
   font-weight: 400;
@@ -259,7 +243,7 @@
 .recent-end {
   display: grid;
   justify-items: end;
-  gap: var(--space-xs);
+  gap: 0;
   font-size: var(--font-sm);
   flex: none;
 }
@@ -341,6 +325,8 @@
   margin-top: 6px;
 }
 .recent-main {
+  min-width: 0;
+  flex: 1;
   text-align: left;
   background: none;
   border: 0;
@@ -349,9 +335,7 @@
   padding: 0;
   cursor: pointer;
 }
-.recent-end {
-  gap: 0;
-}
+
 .recent-end .quick {
   min-height: 26px;
 }
@@ -381,9 +365,7 @@
 .recent-meta {
   margin-top: 5px;
 }
-.recent-row {
-  padding: 15px var(--row-inset);
-}
+
 .recent-name,
 .recent-meta,
 .item-card-name,

@@ -10,6 +10,7 @@ import { ChevronDown } from "@lucide/vue";
 
 import Input from "../components/ui/Input.vue";
 import PageHeader from "./PageHeader.vue";
+import { useClipboard } from "@vueuse/core";
 import { ref } from "vue";
 import { useCloudSync } from "../composables/useCloudSync";
 import { setupSQL } from "../app/services/supabase.ts";
@@ -33,9 +34,11 @@ const {
   uploadSupabaseData,
 } = useCloudSync();
 const sqlText = ref<HTMLElement>();
+const { copy, copied } = useClipboard({ legacy: true });
 async function copySQL() {
   try {
-    await navigator.clipboard.writeText(setupSQL);
+    await copy(setupSQL);
+    if (!copied.value) throw Error();
     showToast("SQL 已复制");
   } catch {
     const range = document.createRange();
@@ -44,9 +47,7 @@ async function copySQL() {
     const selection = window.getSelection();
     selection?.removeAllRanges();
     selection?.addRange(range);
-    showToast(
-      document.execCommand("copy") ? "SQL 已复制" : "已选中 SQL，请手动复制",
-    );
+    showToast("已选中 SQL，请手动复制");
   }
 }
 </script>

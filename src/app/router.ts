@@ -1,3 +1,4 @@
+import { useDebounceFn } from "@vueuse/core";
 import { mainScroll, scrollMain } from "../composables/mainScroll";
 import { menu, dismissPopup } from "./components/menu.ts";
 import { dismissTopOverlay } from "./components/overlays";
@@ -197,10 +198,9 @@ export function resetNavigation() {
   scrollMain();
   rememberPage();
 }
-let saveViewTimer: ReturnType<typeof setTimeout>;
+const saveView = useDebounceFn(rememberPage, 180);
 export function queueViewSave() {
-  clearTimeout(saveViewTimer);
-  saveViewTimer = setTimeout(rememberPage, 180);
+  void saveView();
 }
 window.addEventListener("pagehide", rememberPage);
 document.addEventListener("visibilitychange", () => {

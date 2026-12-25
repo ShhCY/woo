@@ -1,3 +1,5 @@
+import { useLayout } from "../breakpoints";
+import { watch } from "vue";
 import { mainScroll } from "../composables/mainScroll";
 import { hasOverlay } from "./components/overlays";
 import { question } from "./components/feedback";
@@ -34,7 +36,7 @@ useEventListener(document, "keydown", async (event) => {
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 registerOffline();
 
-const desktop = matchMedia("(min-width:1024px)");
-desktop.addEventListener("change", () => {
-  if (desktop.matches) shell.close();
+const { desktop } = useLayout();
+watch(desktop, (wide) => {
+  if (wide) shell.close();
 });

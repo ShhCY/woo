@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { collator } from "../app/services/search";
 import { useUpdateGuard } from "../app/pwa/guards";
 
 import Checkbox from "../components/ui/Checkbox.vue";
@@ -7,14 +6,15 @@ import Checkbox from "../components/ui/Checkbox.vue";
 import { Button } from "../components/ui/button";
 import Empty from "../components/ui/Empty.vue";
 
-import ItemAvatar from "./ItemAvatar.vue";
+import ItemSummaryRow from "./ItemSummaryRow.vue";
+import { useRecords } from "../composables/useRecords";
 
 import Select from "../components/ui/Select.vue";
 
 import Input from "../components/ui/Input.vue";
 import MoreMenu from "./MoreMenu.vue";
 import PageHeader from "./PageHeader.vue";
-import { ref, computed, watch } from "vue";
+import { ref, watch } from "vue";
 import {
   archiveDialog,
   inspectRecord,
@@ -32,40 +32,9 @@ import {
 } from "reka-ui";
 import { shortDate, formatDetailDate } from "../app/utils/date.ts";
 const trash = state.page === "trash";
-const date = (i: Item) => (trash ? i.deletedAt : i.archivedAt) ?? "";
-const all = computed(() =>
-  db.items.filter((i) => date(i) && (trash || !i.deletedAt)),
-);
-const keyword = ref(""),
-  system = ref(""),
-  reason = ref(""),
-  sort = ref(0);
+const { date, all, keyword, system, reason, sort, rows } = useRecords(trash);
 const selected = ref(new Set<string>());
 useUpdateGuard(() => selected.value.size > 0);
-const rows = computed(() =>
-  all.value
-    .filter(
-      (i) =>
-        [
-          i.name,
-          i.description,
-          i.archiveNote,
-          i.archiveReason,
-          reasonName(i.archiveReason),
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(keyword.value.trim().toLowerCase()) &&
-        (!system.value || i.systemId === system.value) &&
-        (!reason.value || reasonName(i.archiveReason) === reason.value),
-    )
-    .sort((a, b) =>
-      sort.value === 2
-        ? collator.compare(a.name, b.name)
-        : (Date.parse(date(a)) - Date.parse(date(b))) *
-          (sort.value === 1 ? 1 : -1),
-    ),
-);
 watch([all, keyword, system, reason], () => selected.value.clear());
 function apply(action: "restore" | "delete" | "purge", empty = false) {
   applyRecords(
@@ -196,13 +165,7 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
               (v) => (v ? selected.add(i.id) : selected.delete(i.id))
             "
           />
-          <button
-            class="record-name"
-            :data-inspect="i.id"
-            @click="inspectRecord(i)"
-          >
-            <ItemAvatar :item="i" /><span>{{ i.name }}</span> × {{ i.quantity }}
-          </button>
+          <ItemSummaryRow :item="i" record @inspect="inspectRecord(i)" />
           <span class="muted"
             >{{ reasonName(i.archiveReason) }}
             <time :datetime="date(i)" :title="formatDetailDate(date(i))">{{

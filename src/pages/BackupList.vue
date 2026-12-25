@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { downloadJSON } from "../app/services/localData";
 import { formatDetailDate } from "../app/utils/date";
 import { protectOperation } from "../app/pwa/guards";
 
@@ -53,13 +54,7 @@ function action(b: Backup, op: string) {
 async function perform(b: Backup, op: string) {
   try {
     if (op === "导出") {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(
-        new Blob([b.raw], { type: "application/json" }),
-      );
-      a.download = "东西备份-" + b.id + ".json";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      downloadJSON(b.raw, "东西备份-" + b.id + ".json");
     } else if (op === "删除") {
       if (await ask("永久删除此备份？", "删除", true)) {
         await forgetBackup(b.id);

@@ -1,12 +1,11 @@
 <script setup lang="ts">
+import OverviewResults from "./OverviewResults.vue";
 import { Button } from "../components/ui/button";
 import Empty from "../components/ui/Empty.vue";
 
 import StatCard from "./StatCard.vue";
 
 import { routes } from "../routes.ts";
-
-import ItemAvatar from "./ItemAvatar.vue";
 
 import Input from "../components/ui/Input.vue";
 import CreateButton from "./CreateButton.vue";
@@ -15,49 +14,24 @@ import { ChevronRight } from "@lucide/vue";
 import { computed } from "vue";
 import { state } from "../app/state.ts";
 import { db } from "../app/core/database.ts";
-import { current } from "../app/core/lifecycle.ts";
+
 import { compareOrder } from "../app/core/model.ts";
-import { getSystem, getCategoryPath } from "../app/core/query.ts";
+
 import { STATUS } from "../app/config.ts";
 import { navigate, queueViewSave } from "../app/router.ts";
 import { itemCount, statusCount } from "../app/services/statistics.ts";
-import { matchesItem, sortItems } from "../app/services/search.ts";
+
 import { manageSystems } from "../app/forms/systemManager.ts";
 
 import { openItemModal } from "../app/forms/itemForm.ts";
-import { openItemDetail } from "../app/components/modal.ts";
+
 import PageHeader from "./PageHeader.vue";
-import QuickField from "./QuickField.vue";
+
 import Stats from "./Stats.vue";
-import SortButton from "./SortButton.vue";
+
 const search = state.page === "search";
 const systems = computed(() => db.systems.slice().sort(compareOrder));
 const key = computed(() => (search ? "search" : state.overviewList));
-const title = computed(
-  () =>
-    ({
-      search: "搜索结果",
-      all: "全部物品",
-      quantity: "物品数量明细",
-      pending: "待办事项",
-      recent: "最近更新",
-    })[key.value] || STATUS[key.value]?.name,
-);
-const rows = computed(() =>
-  sortItems(
-    db.items.filter((item) => {
-      if (search)
-        return (
-          (current(item) ||
-            (state.searchArchives && item.archivedAt && !item.deletedAt)) &&
-          matchesItem(item, state.keyword)
-        );
-      if (!current(item)) return false;
-      if (key.value === "pending") return [1, 2, 3].includes(item.status);
-      return !STATUS[key.value] || String(item.status) === key.value;
-    }),
-  ),
-);
 function show(code: string) {
   if (!code && history.state?.fromOverview) {
     routes.back();
@@ -151,63 +125,7 @@ function show(code: string) {
           @click="show(code)"
         /></div
     ></template>
-    <section
-      v-else-if="!search || state.keyword.trim()"
-      :class="search ? 'results' : 'panel'"
-      :data-overview="key"
-    >
-      <div class="panel-header result-header">
-        <div class="panel-title">
-          {{ title }} <span class="muted">（{{ rows.length }}）</span>
-        </div>
-        <SortButton compact /><button
-          class="list-link"
-          v-if="!search"
-          id="backToOverview"
-          @click="show('')"
-        >
-          返回总览
-        </button>
-      </div>
-      <div class="panel-body recent-list">
-        <div
-          v-for="item in rows"
-          :key="item.id"
-          class="recent-row"
-          :data-open-item="item.id"
-          @click="openItemDetail(item.id)"
-        >
-          <ItemAvatar :item="item" /><button class="recent-main">
-            <span class="recent-name" :title="item.name">{{
-              item.name
-            }}</span><span class="recent-meta"
-              >{{ getSystem(item.systemId)?.name }} ·
-              {{ getCategoryPath(item.categoryId) || "未分类" }}</span
-            >
-          </button>
-          <span class="recent-end"
-            ><template v-if="item.archivedAt">已归档</template
-            ><template v-else
-              ><QuickField :item="item" /><QuickField
-                :item="item"
-                quantity /></template
-          ></span>
-        </div>
-        <Empty v-if="!rows.length">
-          未找到符合条件的物品<Button
-            variant="ghost"
-            class="btn"
-            v-if="search"
-            @click="
-              state.keyword = '';
-              queueViewSave();
-            "
-          >
-            清除筛选
-          </Button>
-        </Empty>
-      </div>
-    </section>
+    <OverviewResults v-else :search="search" @back="show('')" />
   </div>
 </template>
 <style>

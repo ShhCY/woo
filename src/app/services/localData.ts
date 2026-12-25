@@ -7,19 +7,25 @@ import { DEFAULT_DB, deepClone } from "../core/model.ts";
 import { validateImportedDB } from "../core/validation.ts";
 import { resetNavigation } from "../router.ts";
 
-export function exportJSON() {
-  const blob = new Blob(
-    [loadWarning ? (readRaw() ?? "") : JSON.stringify(db, null, 2)],
-    {
-      type: "application/json;charset=utf-8",
-    },
+export function downloadJSON(raw: string, name: string) {
+  const url = URL.createObjectURL(
+    new Blob([raw], { type: "application/json;charset=utf-8" }),
   );
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `woo-inventory-data-${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
+  try {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.click();
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+export function exportJSON() {
+  downloadJSON(
+    loadWarning ? (readRaw() ?? "") : JSON.stringify(db, null, 2),
+    "woo-inventory-data-" + new Date().toISOString().slice(0, 10) + ".json",
+  );
+
   showToast("数据导出已开始");
 }
 

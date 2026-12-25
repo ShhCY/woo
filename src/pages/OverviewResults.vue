@@ -1,0 +1,94 @@
+<script setup lang="ts">
+import { current } from "../app/core/lifecycle.ts";
+import { getSystem, getCategoryPath } from "../app/core/query.ts";
+import { matchesItem, sortItems } from "../app/services/search.ts";
+import { openItemDetail } from "../app/components/modal.ts";
+import QuickField from "./QuickField.vue";
+import SortButton from "./SortButton.vue";
+import ItemSummaryRow from "./ItemSummaryRow.vue";
+import Empty from "../components/ui/Empty.vue";
+import { computed } from "vue";
+import { Button } from "../components/ui/button";
+import { state } from "../app/state";
+import { db } from "../app/core/database";
+import { STATUS } from "../app/config";
+import { queueViewSave } from "../app/router";
+const { search } = defineProps<{ search: boolean }>();
+const emit = defineEmits(["back"]);
+const key = computed(() => (search ? "search" : state.overviewList));
+const title = computed(
+  () =>
+    ({
+      search: "搜索结果",
+      all: "全部物品",
+      quantity: "物品数量明细",
+      pending: "待办事项",
+      recent: "最近更新",
+    })[key.value] || STATUS[key.value]?.name,
+);
+const rows = computed(() =>
+  sortItems(
+    db.items.filter((item) => {
+      if (search)
+        return (
+          (current(item) ||
+            (state.searchArchives && item.archivedAt && !item.deletedAt)) &&
+          matchesItem(item, state.keyword)
+        );
+      if (!current(item)) return false;
+      if (key.value === "pending") return [1, 2, 3].includes(item.status);
+      return !STATUS[key.value] || String(item.status) === key.value;
+    }),
+  ),
+);
+</script>
+<template>
+  <section
+    v-if="!search || state.keyword.trim()"
+    :class="search ? 'results' : 'panel'"
+    :data-overview="key"
+  >
+    <div class="panel-header result-header">
+      <div class="panel-title">
+        {{ title }} <span class="muted">（{{ rows.length }}）</span>
+      </div>
+      <SortButton compact /><button
+        class="list-link"
+        v-if="!search"
+        id="backToOverview"
+        @click="emit('back')"
+      >
+        返回总览
+      </button>
+    </div>
+    <div class="panel-body recent-list">
+      <ItemSummaryRow
+        v-for="item in rows"
+        :key="item.id"
+        :item="item"
+        @inspect="openItemDetail(item.id)"
+      >
+        <template #meta
+          >{{ getSystem(item.systemId)?.name }} ·
+          {{ getCategoryPath(item.categoryId) || "未分类" }}</template
+        >
+        <template v-if="item.archivedAt">已归档</template
+        ><template v-else
+          ><QuickField :item="item" /><QuickField :item="item" quantity
+        /></template> </ItemSummaryRow
+      ><Empty v-if="!rows.length">
+        未找到符合条件的物品<Button
+          variant="ghost"
+          class="btn"
+          v-if="search"
+          @click="
+            state.keyword = '';
+            queueViewSave();
+          "
+        >
+          清除筛选
+        </Button>
+      </Empty>
+    </div>
+  </section>
+</template>
