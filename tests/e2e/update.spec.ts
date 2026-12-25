@@ -19,30 +19,34 @@ for (const broken of [false, true]) {
   test(
     broken
       ? "新版本资源损坏仍能离线启动旧版"
-      : "跨窗口保留草稿，空闲后切换同版本号的新构建",
+      : "跨窗口保护草稿，连续升级、回退及离线重启保留库存",
     async ({ page, context }) => {
-      test.setTimeout(65000);
+      test.setTimeout(100000);
       const files = new Set(
         readdirSync("dist", { recursive: true, encoding: "utf8" }),
       );
       const info = JSON.parse(readFileSync("dist/version.json", "utf8"));
-      const next =
+      let next =
         info.build === "a".repeat(40) ? "b".repeat(40) : "a".repeat(40);
-      const html = readFileSync("dist/index.html", "utf8").replace(
-        info.build,
-        next,
-      );
-      const worker = readFileSync("dist/sw.js", "utf8").replace(
-        /\{[^{}]*"url":"index\.html"[^{}]*\}/,
-        (entry) =>
-          JSON.stringify({
-            ...JSON.parse(entry),
-            revision: next,
-            integrity:
-              "sha384-" + createHash("sha384").update(html).digest("base64"),
-          }),
-      );
-      expect(worker).toContain(next);
+      const render = (next: string) => {
+        const html = readFileSync("dist/index.html", "utf8").replace(
+          info.build,
+          next,
+        );
+        const worker = readFileSync("dist/sw.js", "utf8").replace(
+          /\{[^{}]*"url":"index\.html"[^{}]*\}/,
+          (entry) =>
+            JSON.stringify({
+              ...JSON.parse(entry),
+              revision: next,
+              integrity:
+                "sha384-" + createHash("sha384").update(html).digest("base64"),
+            }),
+        );
+        expect(worker).toContain(next);
+        return { html, worker };
+      };
+      let { html, worker } = render(next);
       let updated = false,
         requested = false;
       const server = createServer((req, res) => {
@@ -91,6 +95,10 @@ for (const broken of [false, true]) {
           await navigator.serviceWorker.ready;
         });
         await page.reload();
+        const inventory = () =>
+          page.evaluate(() => localStorage.getItem("woo_inventory_storage_v1"));
+        const original = await inventory();
+        expect(original).toBeTruthy();
         const draft = await context.newPage();
         await draft.goto(url);
         await draft.locator("#addItemBtn").click();
@@ -120,15 +128,31 @@ for (const broken of [false, true]) {
         const meta = page.locator('meta[name="woo-build"]');
         await expect(meta).toHaveAttribute("content", info.build);
         await draft.close();
-        const expected = broken ? info.build : next;
+        let expected = broken ? info.build : next;
         await expect(meta).toHaveAttribute("content", expected, {
           timeout: 20000,
         });
         await expect(page.locator("#addItemBtn")).toBeVisible();
+        if (!broken) {
+          for (const build of ["c".repeat(40), info.build]) {
+            updated = build !== info.build;
+            next = build;
+            if (updated) ({ html, worker } = render(next));
+            await page.locator("#aboutWoo").click();
+            await page.locator("#checkUpdate").click();
+            await expect(meta).toHaveAttribute("content", build, {
+              timeout: 20000,
+            });
+            await expect(page.locator("#addItemBtn")).toBeVisible();
+            expect(await inventory()).toBe(original);
+            expected = build;
+          }
+        }
         await context.setOffline(true);
         await page.reload();
         await expect(meta).toHaveAttribute("content", expected);
         await expect(page.locator("#addItemBtn")).toBeVisible();
+        expect(await inventory()).toBe(original);
       } finally {
         server.close();
         server.closeAllConnections();

@@ -9,3 +9,14 @@
 .inventory-tools svg {
   visibility: hidden !important;
 }
+.category-tree-list *,
+.about-card .modal-footer * {
+  color: transparent !important;
+}
+.category-tree-list svg {
+  visibility: hidden !important;
+}
+/* Preserve the exact label start even when CI has different CJK fonts. */
+.category-tree-list :is(.tree-all-label, .category-tree-label) {
+  background: linear-gradient(#64748b, #64748b) left center / 32px 8px no-repeat;
+}

@@ -190,3 +190,63 @@ test("系统工具栏保留手机和桌面布局基线", async ({ page, browserN
       });
   }
 });
+test("关于操作与分类树保留布局基线", async ({ page, browserName }) => {
+  await seed(page);
+  await page.setViewportSize({ width: 1280, height: 840 });
+  await page.goto("./#/systems/sys-home");
+  const tree = page.locator("#treeDock");
+  await tree.getByText("树状", { exact: true }).click();
+  const parent = tree.locator('[role="treeitem"]').first();
+  await parent.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(parent).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("ArrowLeft");
+  await expect(parent).toHaveAttribute("aria-expanded", "false");
+  const options = {
+    animations: "disabled" as const,
+    maxDiffPixelRatio: 0.02,
+    stylePath: "tests/e2e/quality-layout.css",
+  };
+  if (browserName === "chromium")
+    await expect(tree.locator(".category-tree-list")).toHaveScreenshot(
+      "tree.png",
+      options,
+    );
+  await page.locator("#aboutWoo").click();
+  const footer = page.locator(".about-card .modal-footer");
+  await expect(footer).toBeVisible();
+  if (browserName === "chromium")
+    await expect(footer).toHaveScreenshot("about-actions.png", options);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#aboutWoo")).toBeFocused();
+});
+test.describe("窄屏触控", () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 740 } });
+  test("超长分类、标签及展开热区不挤出面板", async ({ page }) => {
+    await page.addInitScript((data) => {
+      data.categories.find((x) => x.id === "cat-furniture")!.name =
+        "Furniture家具".repeat(18);
+      data.tagDefinitions[0].name = "Tag标签".repeat(32);
+      localStorage.setItem("woo_inventory_storage_v1", JSON.stringify(data));
+    }, DEFAULT_DB);
+    await page.goto("./#/systems/sys-home");
+    await page.locator("#openTree").tap();
+    const sheet = page.locator("#categorySheet");
+    await sheet.getByText("树状", { exact: true }).tap();
+    const arrow = sheet.locator("button.category-tree-toggle").first();
+    await arrow.scrollIntoViewIfNeeded();
+    const bounds = (await arrow.boundingBox())!;
+    await page.touchscreen.tap(bounds.x - 6, bounds.y + bounds.height / 2);
+    await expect(arrow).toHaveAttribute("aria-expanded", "true");
+    expect(
+      await sheet.evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThanOrEqual(1);
+    await sheet.locator(".tree-all").tap();
+    await page.locator("#openFilters").tap();
+    const filters = page.locator("#inventoryFilters");
+    await expect(filters).toBeVisible();
+    expect(
+      await filters.evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThanOrEqual(1);
+  });
+});
