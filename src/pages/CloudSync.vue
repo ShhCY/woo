@@ -70,7 +70,7 @@ async function copySQL() {
       ><CollapsibleContent>
         <div class="panel-body" style="padding-bottom: 0">
           <p class="muted" style="margin-top: 0; line-height: 1.7">
-            多台设备使用相同配置即可同步。
+            持有连接配置者可读写所有命名空间，请妥善保管。
           </p>
           <div class="sync-grid">
             <div class="sync-field full">

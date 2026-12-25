@@ -1,26 +1,43 @@
+import { z } from "zod";
 import { inventory } from "../../schema.ts";
 import { reasons, reasonName } from "./lifecycle.ts";
 import { DATA_VERSION } from "../config.ts";
 
+const numeric = z.union([
+  z.number(),
+  z
+    .string()
+    .regex(/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/)
+    .refine((v) => Number.isFinite(Number(v))),
+]);
+const calendarDate = z.iso.date();
+
 export function validateAttributeValue(attr: Attribute, value: Value) {
-  if (attr.dataType === "NUMBER" && !Number.isFinite(Number(value)))
-    return "请输入有效数字";
-  if (attr.dataType === "BOOLEAN" && !["true", "false"].includes(String(value)))
-    return "请选择是或否";
-  if (attr.dataType === "DATE" && Number.isNaN(Date.parse(String(value))))
-    return "请输入有效日期";
-  if (
-    attr.dataType === "SELECT" &&
-    !(attr.options || []).includes(String(value))
-  )
-    return "请选择有效选项";
-  if (attr.dataType === "MULTI_SELECT") {
-    if (!Array.isArray(value)) return "需要多个枚举值";
-    const values = value;
-    if (values.some((x) => !(attr.options || []).includes(x)))
-      return "包含无效选项";
+  // Validate without rewriting the stored representation of a V2 value.
+  if (value === null && !attr.required) return "";
+  switch (attr.dataType) {
+    case "NUMBER":
+      return numeric.safeParse(value).success ? "" : "请输入有效数字";
+    case "DATE":
+      return calendarDate.safeParse(value).success ? "" : "请输入有效日期";
+    case "BOOLEAN":
+      return typeof value === "boolean" || value === "true" || value === "false"
+        ? ""
+        : "请选择是或否";
+    case "TEXT":
+      return typeof value === "string" ? "" : "请输入文本";
+    case "SELECT":
+      return typeof value === "string" && attr.options?.includes(value)
+        ? ""
+        : "请选择有效选项";
+    case "MULTI_SELECT":
+      if (!Array.isArray(value)) return "需要多个枚举值";
+      return value.every((x) => attr.options?.includes(x))
+        ? ""
+        : "包含无效选项";
+    default:
+      return "未知属性类型";
   }
-  return "";
 }
 
 export function validateImportedDB(input: unknown): input is Inventory {
@@ -178,7 +195,12 @@ export function validateImportedDB(input: unknown): input is Inventory {
     pairs.add(key);
     const attr = defs.get(row.attributeId)!,
       error = validateAttributeValue(attr, row.value);
-    if (error) throw Error(attr.name + "：" + error);
+    if (error) {
+      const item = data.items.find((i) => i.id === row.itemId);
+      throw Error(
+        (item?.name ?? row.itemId) + " · " + attr.name + "：" + error,
+      );
+    }
   }
   return true;
 }

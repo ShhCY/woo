@@ -377,3 +377,49 @@ test("恢复必填属性缺失时整批回滚，零和否均有效", async () =>
   );
   assert.equal(getAttributeValue("item-3", "attr-price"), 0);
 });
+test("属性值按类型验证，拒绝隐式转换和无效日历日期，保留合法 V2 原值", () => {
+  const cases: [string, Value, boolean][] = [
+    ["NUMBER", true, false],
+    ["NUMBER", ["12"], false],
+    ["BOOLEAN", ["true"], false],
+    ["TEXT", ["a"], false],
+    ["DATE", "2025-02-30", false],
+    ["DATE", "2024-02-29", true],
+    ["NUMBER", "-1.5e2", true],
+    ["NUMBER", 0, true],
+    ["BOOLEAN", "false", true],
+    ["BOOLEAN", false, true],
+    ["SELECT", ["a"], false],
+    ["MULTI_SELECT", ["a"], true],
+    ["NUMBER", "1e999", false],
+  ];
+  for (const [dataType, value, valid] of cases) {
+    const data: Inventory = deepClone(DEFAULT_DB);
+    const item = data.items[0];
+    data.attributeDefinitions.push({
+      id: "sampleType",
+      name: "校验字段",
+      order: 0,
+      description: "",
+      categoryId: null,
+      systemId: null,
+      required: false,
+      options: dataType.endsWith("SELECT") ? ["a"] : null,
+      dataType,
+    });
+    data.itemAttributes.push({
+      id: "sampleValue",
+      itemId: item.id,
+      attributeId: "sampleType",
+      value,
+    });
+    const before = JSON.stringify(data);
+    if (valid) assert.ok(validateImportedDB(data));
+    else
+      assert.throws(
+        () => validateImportedDB(data),
+        (err: Error) => err.message.includes(item.name + " · 校验字段"),
+      );
+    assert.equal(JSON.stringify(data), before);
+  }
+});
