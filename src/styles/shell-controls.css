@@ -71,10 +71,6 @@ button.disclosure {
   place-items: center;
   padding: 0;
 }
-.category-tree-row:has([aria-pressed="true"]) {
-  background: var(--selected);
-  border-radius: 6px;
-}
 #woo .view-toggle.category-mode {
   width: auto;
   flex: none;

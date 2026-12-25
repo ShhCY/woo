@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { collator } from "../app/services/search";
 import { useUpdateGuard } from "../app/pwa/guards";
 
 import Checkbox from "../components/ui/Checkbox.vue";
@@ -53,8 +54,9 @@ const rows = computed(() =>
     )
     .sort((a, b) =>
       sort.value === 2
-        ? a.name.localeCompare(b.name)
-        : date(a).localeCompare(date(b)) * (sort.value === 1 ? 1 : -1),
+        ? collator.compare(a.name, b.name)
+        : (Date.parse(date(a)) - Date.parse(date(b))) *
+          (sort.value === 1 ? 1 : -1),
     ),
 );
 watch([all, keyword, system, reason], () => selected.value.clear());

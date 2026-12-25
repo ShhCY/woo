@@ -418,6 +418,17 @@ test("侧栏固定栏、零占位及同级分类对齐", async ({ page }) => {
       .boundingBox())!.x;
   expect(await left("cat-furniture")).toBe(await left("cat-appliance"));
   const all = dock.locator('[data-category-filter=""]');
+  expect((await all.locator(".tree-all-label").boundingBox())!.x).toBe(
+    await left("cat-furniture"),
+  );
+  expect(
+    await dock
+      .locator("[role=tree]")
+      .evaluate((el) => [
+        getComputedStyle(el).margin,
+        getComputedStyle(el).padding,
+      ]),
+  ).toEqual(["0px", "0px"]);
   await expect(all).toHaveAttribute("aria-pressed", "true");
   expect(
     await all.evaluate(
@@ -487,3 +498,26 @@ for (const width of [320, 1280]) {
     expect(await left("cat-sofa")).toBe(parent + 14);
   });
 }
+test("回收站按真实时刻及名称自然排序", async ({ page }) => {
+  await page.goto("./");
+  await page.evaluate((d) => {
+    const added = ["2026-01-02T01:00:00+08:00", "2026-01-01T20:00:00Z"].map(
+      (deletedAt, i) => ({
+        ...d.items[0],
+        id: "sort" + i,
+        name: i ? "物品10" : "物品2",
+        deletedAt,
+      }),
+    );
+    localStorage.setItem(
+      "woo_inventory_storage_v1",
+      JSON.stringify({ ...d, items: [...d.items, ...added] }),
+    );
+  }, DEFAULT_DB);
+  await page.goto("./#/trash");
+  await page.reload();
+  await expect(page.locator(".record-name").first()).toContainText("物品10");
+  await page.locator("#recordSort").click();
+  await page.getByRole("option", { name: "名称", exact: true }).click();
+  await expect(page.locator(".record-name").first()).toContainText("物品2");
+});

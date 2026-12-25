@@ -126,6 +126,19 @@ function update(ids: string[]) {
   </div>
 </template>
 <style>
+.category-tree-list > [role="tree"] {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.woo-node button.category-tree-toggle {
+  position: relative;
+}
+.woo-node button.category-tree-toggle::after {
+  content: "";
+  position: absolute;
+  inset: 0 -4px;
+}
 .woo-node,
 .tree-all {
   display: flex;
@@ -204,6 +217,9 @@ function update(ids: string[]) {
   .woo-node.order-row,
   .tree-all {
     min-height: 44px;
+  }
+  .woo-node button.category-tree-toggle::after {
+    inset-inline: -12px;
   }
   .woo-node .category-tree-toggle {
     height: 44px;

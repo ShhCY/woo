@@ -22,7 +22,7 @@ export const SORT_OPTIONS = new Map([
   ["quantity-desc", "数量 · 从多到少"],
   ["quantity-asc", "数量 · 从少到多"],
 ]);
-const collator = new Intl.Collator("zh-CN", {
+export const collator = new Intl.Collator("zh-CN", {
   numeric: true,
   sensitivity: "base",
 });

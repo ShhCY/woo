@@ -315,17 +315,6 @@ textarea.form-control {
   gap: 5px;
   width: 100%;
 }
-.category-tree-filter {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  text-align: left;
-  gap: var(--space-sm);
-}
-.category-tree-filter .category-tree-label {
-  flex: 1;
-  min-width: 0;
-}
 .system-menu-action {
   display: block;
   width: 100%;
@@ -361,12 +350,6 @@ textarea.form-control {
 .status-filter-popover {
   min-width: 170px;
 }
-.category-tree-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  width: 100%;
-}
 .category-tree-toggle {
   width: 26px;
   height: 28px;
@@ -377,10 +360,6 @@ textarea.form-control {
   color: var(--muted);
   cursor: pointer;
   font-size: var(--font-base);
-}
-.category-tree-row .category-tree-filter {
-  flex: 1;
-  width: auto;
 }
 button.stat-card {
   text-align: left;
@@ -439,8 +418,7 @@ button.stat-card {
   white-space: normal;
   min-width: 0;
 }
-.checkbox-chip:has(:checked, [aria-checked="true"]),
-.category-tree-filter:is([aria-pressed="true"], .primary) {
+.checkbox-chip:has(:checked, [aria-checked="true"]) {
   background: var(--primary-light);
   border-color: var(--line);
   color: var(--primary-text);
@@ -450,17 +428,6 @@ button.stat-card {
 }
 .tag-dot {
   flex: none;
-}
-.category-tree-filter {
-  min-width: 0;
-  min-height: 34px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-#categoryTree {
-  display: grid;
-  gap: 5px;
-  grid-template-columns: minmax(0, 1fr);
 }
 .choice-popup.tree-popup {
   width: min(340px, calc(100vw - 20px));
