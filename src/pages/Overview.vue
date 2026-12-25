@@ -97,11 +97,11 @@ function show(code: string) {
               v-for="s in systems"
               :key="s.id"
               :data-open-system="s.id"
-              :title="s.name"
               @click="navigate('system', s.id)"
             >
               <ChevronRight class="overview-arrow" :size="16" /><span
                 class="system-card-name"
+                :data-overflow="s.name"
                 >{{ s.name }}</span
               ><span class="system-card-count"
                 >{{ itemCount(s.id) }} 条记录</span

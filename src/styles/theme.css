@@ -8,13 +8,15 @@
 }
 @media (pointer: coarse), (max-width: 767px) {
   :root {
-    --target: 44px;
-    --toolbar-height: 44px;
+    --target: var(--touch-size);
+    --toolbar-height: var(--touch-size);
   }
 }
 .woo-tip {
+  max-width: min(24rem, calc(100vw - 24px));
+  overflow-wrap: anywhere;
   padding: 6px 10px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--text);
   color: white;
   font-size: 13px;
@@ -50,7 +52,7 @@
 .woo-options [role="option"] {
   cursor: pointer;
   outline: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   padding: 9px;
   overflow-wrap: anywhere;
 }

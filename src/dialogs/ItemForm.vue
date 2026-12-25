@@ -152,8 +152,7 @@ async function save() {
       <div
         id="duplicates"
         v-if="matches.length"
-        style="grid-column: 1/-1"
-        class="sync-note"
+        class="sync-note full-width"
         aria-live="polite"
       >
         本系统已有 {{ matches.length }} 条同名记录。可继续保存。
@@ -193,7 +192,7 @@ async function save() {
           <StatusBadge :code="form.status" />
         </button>
       </div>
-      <FormField label="标签" style="grid-column: 1/-1"
+      <FormField label="标签" class="full-width"
         ><template #action
           ><CreateButton
             id="createTagFromItem"
@@ -209,13 +208,12 @@ async function save() {
       </FormField>
       <div
         id="dynamicAttributes"
-        class="form-grid"
-        style="grid-column: 1/-1"
+        class="form-grid full-width"
         v-if="attributes.length"
       >
         <AttributeFields :attributes="attributes" :values="form.values" />
       </div>
-      <label class="form-group" style="grid-column: 1/-1"
+      <label class="form-group full-width"
         >说明<Textarea
           id="itemDescription"
           class="form-control"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TextTooltip from "./components/ui/TextTooltip.vue";
 import { TooltipProvider } from "reka-ui";
 
 import { backupWarning } from "./app/repositories/backups.ts";
@@ -21,7 +22,7 @@ function setMain(element: unknown) {
     :skip-delay-duration="0"
     ignore-non-keyboard-focus
   >
-    <Dialogs />
+    <TextTooltip /><Dialogs />
     <div class="app" :class="{ collapsed: shell.collapsed }">
       <Sidebar />
       <main class="main" :ref="setMain">

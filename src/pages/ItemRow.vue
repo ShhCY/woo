@@ -66,7 +66,9 @@ function activate() {
         />
         <ItemAvatar :item="item" />
         <div v-if="!card">
-          <div class="item-name" :title="item.name">{{ item.name }}</div>
+          <div class="item-name" :data-overflow="item.name">
+            {{ item.name }}
+          </div>
         </div>
       </div>
       <template v-if="card"
@@ -75,14 +77,16 @@ function activate() {
     </component>
     <template v-if="card">
       <div class="item-card-bottom">
-        <div class="item-card-name" :title="item.name">{{ item.name }}</div>
+        <div class="item-card-name" :data-overflow="item.name">
+          {{ item.name }}
+        </div>
         <QuickField :item="item" quantity :readonly="!!state.selection" />
       </div>
       <button
         type="button"
         @click.stop="filterPath"
         class="category-path item-card-meta"
-        :title="path"
+        :data-overflow="path"
       >
         <bdi>{{ path }}</bdi>
       </button>
@@ -94,7 +98,7 @@ function activate() {
           type="button"
           @click.stop="filterPath"
           class="category-path path-tail"
-          :title="path"
+          :data-overflow="path"
         >
           <bdi>{{ path }}</bdi>
         </button>
@@ -135,7 +139,7 @@ function activate() {
       ></template>
     </component>
     <template v-if="!card"
-      ><td class="muted" :title="formatDetailDate(item.updatedAt)">
+      ><td class="muted" :data-date-tip="formatDetailDate(item.updatedAt)">
         {{ shortDate(item.updatedAt) }}
       </td>
       <td>

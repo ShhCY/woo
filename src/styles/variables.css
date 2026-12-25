@@ -1,4 +1,10 @@
 :root {
+  --icon-size: 20px;
+  --icon-small: 16px;
+  --icon-stroke: 1.75px;
+  --touch-size: 44px;
+  --input-mobile: 16px;
+  --space-xxl: 32px;
   --bg: #f7f8fa;
   --surface: #fff;
   --surface-2: #f3f5f7;

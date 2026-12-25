@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Plus, Minus } from "@lucide/vue";
 import {
   NumberFieldRoot,
   NumberFieldInput,
@@ -21,19 +22,17 @@ const model = defineModel<number>({ required: true });
       type="button"
       :id="id === 'qty' ? 'minusQty' : undefined"
       aria-label="减少"
-      >−</NumberFieldDecrement
+      ><Minus :size="16" /></NumberFieldDecrement
     ><NumberFieldInput
       :id="id"
       inputmode="numeric"
       class="form-control"
       required
-      aria-label="数量"
-    /><NumberFieldIncrement
+      aria-label="数量" /><NumberFieldIncrement
       class="btn"
       type="button"
       :id="id === 'qty' ? 'plusQty' : undefined"
       aria-label="增加"
-      >＋</NumberFieldIncrement
-    ></NumberFieldRoot
-  >
+      ><Plus :size="16" /></NumberFieldIncrement
+  ></NumberFieldRoot>
 </template>

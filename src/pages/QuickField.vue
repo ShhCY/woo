@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ChevronDown } from "@lucide/vue";
 import StatusBadge from "../components/ui/StatusBadge.vue";
 import { STATUS } from "../app/config.ts";
 import { statusPopup } from "../app/components/menu.ts";
@@ -32,6 +33,9 @@ function change(event: MouseEvent) {
     :data-quantity="quantity ? '' : undefined"
     @click="!readonly && ($event.stopPropagation(), change($event))"
     ><template v-if="quantity">× {{ item.quantity }}</template
-    ><StatusBadge v-else :code="item.status"
+    ><StatusBadge v-else :code="item.status" /><ChevronDown
+      v-if="!readonly && !quantity"
+      :size="16"
+      aria-hidden="true"
   /></component>
 </template>

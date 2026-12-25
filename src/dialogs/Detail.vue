@@ -98,7 +98,7 @@ function edit(copy = false) {
       </div>
       <section v-if="item.description" class="detail-section">
         <h3 class="detail-section-title">说明</h3>
-        <p style="white-space: pre-wrap">
+        <p class="detail-text">
           {{ item.description }}
         </p>
       </section>

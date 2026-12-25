@@ -26,7 +26,7 @@ function toggleMode() {
   <section class="panel">
     <div class="panel-header">
       <div class="panel-title">分类</div>
-      <div class="actions" style="align-items: center">
+      <div class="actions">
         <ToggleGroupRoot
           class="view-toggle category-mode"
           type="single"

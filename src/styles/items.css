@@ -256,10 +256,12 @@
 }
 /* 快捷修改与批量选择 */
 .quick {
+  min-width: var(--target);
   position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  justify-content: center;
+  min-height: var(--target);
   padding: 0 6px;
   border: 0;
   background: transparent;
@@ -269,12 +271,7 @@
   cursor: pointer;
   border-radius: var(--radius-sm);
 }
-.quick-status::after {
-  content: "▾";
-  font-size: 10px;
-  margin-left: var(--space-xs);
-  color: #8793a5;
-}
+
 .stepper,
 .batch-bar {
   display: flex;
@@ -336,9 +333,6 @@
   cursor: pointer;
 }
 
-.recent-end .quick {
-  min-height: 26px;
-}
 .recent-row,
 .item-card,
 .item-table tr.item-row {
@@ -346,9 +340,6 @@
   transition: background-color 0.15s;
 }
 
-.quick-status:focus-visible::after {
-  opacity: 1;
-}
 .recent-name,
 .item-card-name,
 .item-name {

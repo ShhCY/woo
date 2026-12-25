@@ -19,7 +19,7 @@ function choose(event: MouseEvent) {
     type="button"
     class="form-control scope-picker"
     aria-haspopup="dialog"
-    :title="getCategoryPath(model) || empty || '请选择分类'"
+    :data-overflow="getCategoryPath(model) || empty || '请选择分类'"
     @click="choose"
   >
     {{ getCategoryPath(model) || empty || "请选择分类" }}

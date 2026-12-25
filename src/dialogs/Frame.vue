@@ -75,9 +75,7 @@ onMounted(() => {
           @input="error = ''"
         >
           <div class="modal-header">
-            <DialogTitle class="modal-title" style="flex: 1">{{
-              title
-            }}</DialogTitle>
+            <DialogTitle class="modal-title">{{ title }}</DialogTitle>
             <slot name="header" />
             <IconButton hide-tooltip label="关闭" data-close @click="cancel"
               ><X :size="20"

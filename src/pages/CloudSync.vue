@@ -68,8 +68,8 @@ async function copySQL() {
         }}</span>
         <ChevronDown :size="16" /></CollapsibleTrigger
       ><CollapsibleContent>
-        <div class="panel-body" style="padding-bottom: 0">
-          <p class="muted" style="margin-top: 0; line-height: 1.7">
+        <div class="panel-body sync-parameters">
+          <p class="muted sync-help">
             持有连接配置者可读写所有命名空间，请妥善保管。
           </p>
           <div class="sync-grid">
@@ -114,7 +114,7 @@ async function copySQL() {
               >
             </div>
           </div>
-          <div class="sync-actions" style="margin-top: 12px">
+          <div class="sync-actions">
             <Button
               variant="ghost"
               class="btn primary"
@@ -137,7 +137,7 @@ async function copySQL() {
       >
         {{ status }}
       </div>
-      <div class="sync-actions" style="margin-top: 12px">
+      <div class="sync-actions">
         <Button
           variant="ghost"
           class="btn"
@@ -186,7 +186,7 @@ async function copySQL() {
         >
           复制 SQL
         </Button>
-        <p class="muted" style="margin-top: 0; line-height: 1.7">
+        <p class="muted sync-help">
           在 Supabase SQL Editor 中执行以下 SQL，仅需一次。
         </p>
         <pre class="sync-sql" id="sqlText" ref="sqlText">{{ setupSQL }}</pre>

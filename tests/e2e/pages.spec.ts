@@ -688,3 +688,45 @@ test("PWA 普通图标保留透明角，可遮罩和 Apple 图标铺满底色", 
     ["apple", 180, 180, 255],
   ]);
 });
+
+test("空分类和无匹配搜索区分操作，清除搜索保留分类", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 880 });
+  await page.goto("./#/systems/sys-home");
+  await page
+    .locator("#treeDock .node-title")
+    .filter({ hasText: "家电" })
+    .click();
+  const empty = page.locator("#itemListRoot .empty");
+  await expect(empty).toContainText("此分类暂无物品");
+  await page.locator("#keywordInput").fill("无结果");
+  await empty.getByText("清除搜索").click();
+  await expect(empty).toContainText("此分类暂无物品");
+  await empty.getByText("新增物品").click();
+  await expect(page.locator("#itemForm .scope-picker").last()).toContainText(
+    "家电",
+  );
+});
+test("长文本按溢出显示统一提示，短名称无提示，日期提供完整时间", async ({
+  page,
+}) => {
+  await page.goto("./#/systems/sys-digital");
+  const name = page.locator(".item-name").first();
+  await name.hover();
+  await page.waitForTimeout(650);
+  await expect(page.locator(".woo-tip")).toHaveCount(0);
+  await page.mouse.move(0, 0);
+  await name.evaluate((el) => {
+    el.style.maxWidth = "18px";
+  });
+  await name.hover();
+  await expect(page.locator(".woo-tip")).toContainText(await name.innerText());
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".woo-tip")).toHaveCount(0);
+  const time = page.locator("[data-date-tip]").first();
+  await time.hover();
+  await expect(page.locator(".woo-tip")).toContainText(
+    (await time.getAttribute("data-date-tip"))!,
+  );
+  await page.mouse.move(0, 0);
+  await expect(page.locator(".woo-tip")).toHaveCount(0);
+});

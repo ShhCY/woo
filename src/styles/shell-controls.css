@@ -101,8 +101,8 @@ button.disclosure {
   color: var(--primary-text);
 }
 .field-heading .create-action svg {
-  width: 16px;
-  height: 16px;
+  width: var(--icon-small);
+  height: var(--icon-small);
 }
 .woo-form-field .scope-picker {
   height: 40px;
@@ -125,7 +125,7 @@ button.disclosure {
 
 svg.lucide > * {
   vector-effect: non-scaling-stroke;
-  stroke-width: 1.75px;
+  stroke-width: var(--icon-stroke);
 }
 button.woo-icon:not(.field-heading *) {
   width: var(--target);
@@ -135,8 +135,8 @@ button.woo-icon:not(.field-heading *) {
   color: var(--icon-color);
 }
 button.woo-icon:not(.field-heading *) svg.lucide {
-  width: 20px;
-  height: 20px;
+  width: var(--icon-size);
+  height: var(--icon-size);
 }
 #woo .record-toolbar .field,
 #woo #globalSearch,
@@ -168,4 +168,47 @@ button.woo-icon:not(.field-heading *) svg.lucide {
 }
 .detail-grid + .local-transfer {
   padding-top: 0;
+}
+.category-tree-toggle[aria-hidden="true"] {
+  visibility: hidden;
+}
+.modal-title {
+  flex: 1;
+}
+.detail-text {
+  white-space: pre-wrap;
+}
+.sync-parameters.panel-body {
+  padding-bottom: 0;
+}
+.sync-help {
+  margin-top: 0;
+  line-height: 1.7;
+}
+.sync-actions {
+  margin-top: var(--space-md);
+}
+.quick-status > svg {
+  position: absolute;
+  left: calc(100% - 6px);
+  pointer-events: none;
+  opacity: 0;
+  color: var(--muted);
+}
+.quick-status:focus-visible > svg {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .quick-status:hover > svg {
+    opacity: 1;
+  }
+}
+@media (pointer: coarse), (max-width: 767px) {
+  #woo input:is(.field, .form-control),
+  input.form-control:not([type="checkbox"]),
+  textarea.form-control,
+  #woo #globalSearch,
+  #woo #keywordInput {
+    font-size: var(--input-mobile);
+  }
 }

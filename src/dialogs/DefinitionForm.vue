@@ -221,7 +221,7 @@ async function save() {
             />
           </label>
         </template>
-        <label class="form-group" style="grid-column: 1/-1"
+        <label class="form-group full-width"
           >说明<Textarea
             class="form-control"
             :id="prefix + 'Description'"

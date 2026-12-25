@@ -24,6 +24,10 @@ const filtered = computed(
     state.statuses.length ||
     state.tagIds.length,
 );
+const constrained = computed(
+  () => state.tagIds.length || state.statuses.length,
+);
+const noMatch = computed(() => !!(state.keyword || constrained.value));
 function selectAll(checked: boolean | string) {
   state.selection = new Set(
     checked === true ? items.value.map((i) => i.id) : [],
@@ -123,13 +127,18 @@ function selectAll(checked: boolean | string) {
       </Button>
     </div>
     <Empty v-if="!items.length">
-      {{ filtered ? "未找到物品" : "暂无物品"
+      {{
+        noMatch
+          ? "未找到物品"
+          : state.categoryId
+            ? "此分类暂无物品"
+            : "暂无物品"
       }}<Button
         variant="ghost"
         class="btn"
-        @click="filtered ? emit('reset', true) : emit('add')"
+        @click="noMatch ? ((state.keyword = ''), emit('reset')) : emit('add')"
       >
-        {{ filtered ? "清除筛选" : "新增物品" }}
+        {{ constrained ? "清除筛选" : state.keyword ? "清除搜索" : "新增物品" }}
       </Button>
     </Empty>
     <div v-else-if="state.view === 'card'" class="item-cards">

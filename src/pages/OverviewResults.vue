@@ -88,7 +88,7 @@ const rows = computed(() =>
             queueViewSave();
           "
         >
-          清除筛选
+          清除搜索
         </Button>
       </Empty>
     </div>

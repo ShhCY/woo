@@ -466,12 +466,7 @@ button.stat-card {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
-.quick-status::after {
-  position: absolute;
-  left: calc(100% - 4px);
-  margin: 0;
-  opacity: 0;
-}
+
 .status-0 {
   color: #596474;
   background: #eef1f5;

@@ -12,10 +12,5 @@ defineProps<{ branch: boolean; expanded: boolean; name: string }>();
   >
     <ChevronRight :size="16" />
   </button>
-  <span
-    v-else
-    class="category-tree-toggle"
-    aria-hidden="true"
-    style="visibility: hidden"
-  ></span>
+  <span v-else class="category-tree-toggle" aria-hidden="true"></span>
 </template>

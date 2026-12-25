@@ -27,9 +27,7 @@
   gap: 3px;
   white-space: nowrap;
 }
-#woo .sort-short {
-  display: none;
-}
+
 #woo .inventory-section:has(.batch-bar) .inventory-tools {
   display: none;
 }
@@ -109,12 +107,6 @@
   cursor: pointer;
 }
 @media (max-width: 767px) {
-  #woo .inventory-tools .sort-label {
-    display: none;
-  }
-  #woo .sort-short {
-    display: inline;
-  }
   #woo .inventory-tools .btn {
     padding-inline: 3px;
     font-size: 13px;

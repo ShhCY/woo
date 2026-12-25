@@ -107,12 +107,14 @@ function update(ids: string[]) {
           :aria-pressed="
             mode === 'manage' ? undefined : selected === entry.value.id
           "
-          :title="getCategoryPath(entry.value.id)"
           @click.stop="
             mode === 'manage' ? handleToggle() : emit('choose', entry.value.id)
           "
         >
-          <span class="category-tree-label">{{ entry.value.name }}</span><slot
+          <span
+            class="category-tree-label"
+            :data-overflow="getCategoryPath(entry.value.id)"
+            >{{ entry.value.name }}</span><slot
             name="count"
             :row="entry.value"
           />

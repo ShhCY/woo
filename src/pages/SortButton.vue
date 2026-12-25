@@ -96,11 +96,7 @@ function choose(event: MouseEvent) {
       :aria-label="'物品排序，' + caption"
       @click="choose"
     >
-      <span class="sort-label">{{ compact ? "排序" : caption }}</span><span
-        v-if="!compact"
-        class="sort-short"
-        >排序</span
-      >
+      <span>{{ compact || mobile ? "排序" : caption }}</span>
       <ChevronDown :size="16" /></Button></Tooltip
   ><Sheet title="物品排序" class="sort-sheet" v-model="sheet">
     <div>

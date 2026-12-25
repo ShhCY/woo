@@ -168,9 +168,11 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
           <ItemSummaryRow :item="i" record @inspect="inspectRecord(i)" />
           <span class="muted"
             >{{ reasonName(i.archiveReason) }}
-            <time :datetime="date(i)" :title="formatDetailDate(date(i))">{{
-              shortDate(date(i))
-            }}</time>
+            <time
+              :datetime="date(i)"
+              :data-date-tip="formatDetailDate(date(i))"
+              >{{ shortDate(date(i)) }}</time
+            >
             {{ i.archiveNote }}</span
           >
           <Button
