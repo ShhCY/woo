@@ -6,7 +6,7 @@ import Checkbox from "../components/ui/Checkbox.vue";
 import { Button } from "../components/ui/button";
 import Empty from "../components/ui/Empty.vue";
 
-import ItemSummaryRow from "./ItemSummaryRow.vue";
+import ItemSummaryRow from "../components/shared/ItemSummaryRow.vue";
 import { useRecords } from "../composables/useRecords";
 
 import Select from "../components/ui/Select.vue";
@@ -23,8 +23,8 @@ import {
 import { db } from "../app/core/database.ts";
 import { reasons, reasonName } from "../app/core/lifecycle.ts";
 import { state } from "../app/state.ts";
-import SortButton from "./SortButton.vue";
-import FilterChip from "./FilterChip.vue";
+import SortButton from "../components/shared/SortButton.vue";
+import FilterChip from "../components/shared/FilterChip.vue";
 import {
   CollapsibleRoot,
   CollapsibleTrigger,

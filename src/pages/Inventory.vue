@@ -12,9 +12,9 @@ import { getCategoryPath, getTag } from "../app/core/query.ts";
 import { STATUS } from "../app/config.ts";
 import { batchActions, openBatch } from "../app/components/batch.ts";
 import ItemRow from "./ItemRow.vue";
-import FilterChip from "./FilterChip.vue";
+import FilterChip from "../components/shared/FilterChip.vue";
 import StatusBadge from "../components/ui/StatusBadge.vue";
-import Tag from "./Tag.vue";
+import Tag from "../components/shared/Tag.vue";
 const emit = defineEmits(["reset", "add"]);
 const items = computed(() => getFilteredItems(state.systemId));
 const filtered = computed(

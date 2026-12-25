@@ -3,7 +3,7 @@ import IconButton from "../components/ui/IconButton.vue";
 
 import Checkbox from "../components/ui/Checkbox.vue";
 
-import ItemAvatar from "./ItemAvatar.vue";
+import ItemAvatar from "../components/shared/ItemAvatar.vue";
 
 import { Ellipsis } from "@lucide/vue";
 import { computed } from "vue";
@@ -17,8 +17,8 @@ import {
 import { shortDate, formatDetailDate } from "../app/utils/date.ts";
 import { openMore } from "../app/components/itemActions.ts";
 import { openItemDetail } from "../app/components/modal.ts";
-import QuickField from "./QuickField.vue";
-import Tag from "./Tag.vue";
+import QuickField from "../components/shared/QuickField.vue";
+import Tag from "../components/shared/Tag.vue";
 const props = defineProps<{ item: Item; card?: boolean }>();
 const path = computed(() => getCategoryPath(props.item.categoryId) || "未分类");
 const tags = computed(() => getItemTags(props.item.id));

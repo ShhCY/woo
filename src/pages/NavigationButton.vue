@@ -1,24 +1,27 @@
 <script setup lang="ts">
 import { PanelLeft } from "@lucide/vue";
 import IconButton from "../components/ui/IconButton.vue";
-import { useShell } from "../shell";
+import { navigationFocus, useShell } from "../shell";
 import { useLayout } from "../breakpoints";
-import { nextTick } from "vue";
+import { nextTick, useTemplateRef } from "vue";
 const { inside } = defineProps<{ inside?: boolean }>();
 const { desktop } = useLayout(),
   shell = useShell();
+const trigger = useTemplateRef<InstanceType<typeof IconButton>>("trigger");
+navigationFocus.on((inSidebar) => {
+  if (inSidebar === !!inside) trigger.value?.focus();
+});
 async function toggle() {
   if (desktop.value) shell.collapsed = inside;
   else if (inside) shell.close();
   else return shell.expand();
   await nextTick();
-  document
-    .querySelector<HTMLElement>(inside ? "#mobileMenuBtn" : ".fold")
-    ?.focus();
+  await navigationFocus.trigger(!inside);
 }
 </script>
 <template>
   <IconButton
+    ref="trigger"
     :id="inside ? undefined : 'mobileMenuBtn'"
     :class="inside ? 'fold' : 'mobile-menu-btn'"
     aria-controls="sidebar"

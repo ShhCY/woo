@@ -1,3 +1,4 @@
+import type { ItemSort } from "./services/search";
 import { defineStore } from "pinia";
 import { pinia } from "../pinia.ts";
 export const state = defineStore("preferences", {
@@ -10,9 +11,9 @@ export const state = defineStore("preferences", {
     keyword: "",
     statuses: [] as string[],
     tagIds: [] as string[],
-    tagMatch: "OR",
-    view: "list",
-    sort: "updatedAt-desc",
+    tagMatch: "OR" as "OR" | "AND",
+    view: "list" as "list" | "card",
+    sort: "updatedAt-desc" as ItemSort,
     selectedItemId: null as string | null,
     expandedCategories: new Set<string>(),
     categoryTreeMode: false,

@@ -7,7 +7,7 @@ import { nextTick } from "vue";
 import { routes } from "../routes.ts";
 import { UI_KEY } from "./config.ts";
 import { expandParents, getCategory, getSystem, getTag } from "./core/query.ts";
-import { SORT_OPTIONS } from "./services/search.ts";
+import { isItemSort } from "./services/search.ts";
 import { state } from "./state.ts";
 import { readJSON, writeJSON } from "./repositories/storage.ts";
 import { loadWarning } from "./core/database";
@@ -81,9 +81,7 @@ export function restorePage(page: unknown, systemId: unknown) {
     ? (saved.categoryId ?? null)
     : null;
   state.view = saved.view === "card" ? "card" : "list";
-  state.sort = SORT_OPTIONS.has(saved.sort ?? "")
-    ? saved.sort!
-    : "updatedAt-desc";
+  state.sort = isItemSort(saved.sort) ? saved.sort : "updatedAt-desc";
   state.categoryTreeMode = !!saved.categoryTreeMode;
   state.expandedCategories = new Set(
     Array.isArray(saved.expanded) ? saved.expanded.filter(inSystem) : [],

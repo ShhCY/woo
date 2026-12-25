@@ -117,7 +117,10 @@ function focusTrigger() {
           :data-system="s.id"
           @click="go('system', s.id)"
         >
-          <span>{{ s.name }}</span><span class="nav-count">{{ s.count }}</span>
+          <span :data-overflow="s.name">{{ s.name }}</span><span
+            class="nav-count"
+            >{{ s.count }}</span
+          >
         </button>
       </div>
       <div class="sidebar-group" v-for="(links, title) in groups" :key="title">

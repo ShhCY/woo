@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from "vue";
+import { useTemplateRef, type HTMLAttributes } from "vue";
 import { useVModel } from "@vueuse/core";
 import { cn } from "./cn";
 
@@ -13,6 +13,14 @@ const emits = defineEmits<{
   (e: "update:modelValue", payload: string | number): void;
 }>();
 
+const field = useTemplateRef<HTMLInputElement>("field");
+defineExpose({
+  focusAndSelect() {
+    field.value?.focus();
+    field.value?.select();
+    field.value?.scrollIntoView({ block: "center" });
+  },
+});
 const modelValue = useVModel(props, "modelValue", emits, {
   passive: true,
   defaultValue: props.defaultValue,
@@ -21,6 +29,7 @@ const modelValue = useVModel(props, "modelValue", emits, {
 
 <template>
   <input
+    ref="field"
     v-model="modelValue"
     data-slot="input"
     :class="cn(' woo-field', props.class)"

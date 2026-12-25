@@ -9,7 +9,7 @@ import {
 } from "reka-ui";
 import { useLayout } from "../breakpoints";
 import Input from "../components/ui/Input.vue";
-import SortButton from "./SortButton.vue";
+import SortButton from "../components/shared/SortButton.vue";
 import { useBackDismiss } from "../app/components/overlays";
 import { computed, ref } from "vue";
 import Sheet from "../components/ui/Sheet.vue";
@@ -66,7 +66,7 @@ function outside(e: CustomEvent) {
         :model-value="state.view"
         @update:model-value="
           (v) => {
-            if (v) state.view = String(v);
+            if (v === 'card' || v === 'list') state.view = v;
           }
         "
       >

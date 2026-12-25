@@ -12,7 +12,12 @@ import {
 import { state } from "../state.ts";
 import { formatAttributeValue, isEmptyAttribute } from "../utils/format.ts";
 
-export const SORT_OPTIONS = new Map([
+export type ItemSort =
+  `${"updatedAt" | "createdAt" | "name" | "quantity"}-${"asc" | "desc"}`;
+export function isItemSort(value: unknown): value is ItemSort {
+  return typeof value === "string" && SORT_OPTIONS.has(value);
+}
+export const SORT_OPTIONS: ReadonlyMap<string, string> = new Map([
   ["updatedAt-desc", "更新 · 最新优先"],
   ["updatedAt-asc", "更新 · 最早优先"],
   ["createdAt-desc", "创建 · 最新优先"],

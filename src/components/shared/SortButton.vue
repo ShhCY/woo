@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import IconButton from "../components/ui/IconButton.vue";
+import IconButton from "../ui/IconButton.vue";
 import { ArrowUpDown, ChevronDown } from "@lucide/vue";
 
-import Tooltip from "../components/ui/Tooltip.vue";
+import Tooltip from "../ui/Tooltip.vue";
 
-import { Button } from "../components/ui/button";
+import { Button } from "../ui/button";
 
-import Sheet from "../components/ui/Sheet.vue";
+import Sheet from "../ui/Sheet.vue";
 
 import { computed, ref } from "vue";
-import { useLayout } from "../breakpoints";
-import { popup } from "../app/components/menu.ts";
-import { queueViewSave } from "../app/router.ts";
-import { SORT_OPTIONS } from "../app/services/search.ts";
-import { state } from "../app/state.ts";
+import { useLayout } from "../../breakpoints";
+import { popup } from "../../app/components/menu.ts";
+import { queueViewSave } from "../../app/router.ts";
+import { isItemSort, SORT_OPTIONS } from "../../app/services/search.ts";
+import { state } from "../../app/state.ts";
 
 const props = defineProps<{
   iconOnly?: boolean;
@@ -64,9 +64,11 @@ function apply(value: string) {
     return;
   }
   const [field, direction] = state.sort.split("-");
-  state.sort = directions.some(([id]) => id === value)
+  const next = directions.some(([id]) => id === value)
     ? field + "-" + value
     : value + "-" + direction;
+  if (!isItemSort(next)) return;
+  state.sort = next;
   queueViewSave();
 }
 function choose(event: MouseEvent) {

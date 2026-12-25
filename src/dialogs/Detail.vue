@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Button } from "../components/ui/button";
 
-import ItemAvatar from "../pages/ItemAvatar.vue";
+import ItemAvatar from "../components/shared/ItemAvatar.vue";
 
 import Frame from "./Frame.vue";
-import Tag from "../pages/Tag.vue";
+import Tag from "../components/shared/Tag.vue";
 import {
   getItemTags,
   getItemAttributes,

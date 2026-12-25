@@ -3,7 +3,7 @@ import OverviewResults from "./OverviewResults.vue";
 import { Button } from "../components/ui/button";
 import Empty from "../components/ui/Empty.vue";
 
-import StatCard from "./StatCard.vue";
+import StatCard from "../components/shared/StatCard.vue";
 
 import { routes } from "../routes.ts";
 
@@ -12,7 +12,10 @@ import CreateButton from "./CreateButton.vue";
 import { Switch } from "../components/ui/switch";
 import IconButton from "../components/ui/IconButton.vue";
 import { Settings, ChevronRight } from "@lucide/vue";
-import { computed } from "vue";
+import { computed, useTemplateRef } from "vue";
+import { searchFocus } from "../shell";
+const searchInput = useTemplateRef<InstanceType<typeof Input>>("searchInput");
+searchFocus.on(() => searchInput.value?.focusAndSelect());
 import { state } from "../app/state.ts";
 import { db } from "../app/core/database.ts";
 
@@ -62,6 +65,7 @@ function show(code: string) {
   <div v-if="search" class="global-search">
     <Input
       type="search"
+      ref="searchInput"
       id="globalSearch"
       class="field"
       aria-label="全局搜索"

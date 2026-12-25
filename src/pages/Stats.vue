@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import StatCard from "./StatCard.vue";
+import StatCard from "../components/shared/StatCard.vue";
 
 import { computed } from "vue";
 import {

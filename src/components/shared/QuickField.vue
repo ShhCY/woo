@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ChevronDown } from "@lucide/vue";
-import StatusBadge from "../components/ui/StatusBadge.vue";
-import { STATUS } from "../app/config.ts";
-import { statusPopup } from "../app/components/menu.ts";
-import { openQuantity, applyItems } from "../app/components/batch.ts";
+import StatusBadge from "../ui/StatusBadge.vue";
+import { STATUS } from "../../app/config.ts";
+import { statusPopup } from "../../app/components/menu.ts";
+import { openQuantity, applyItems } from "../../app/components/batch.ts";
 
 const props = defineProps<{
   item: Item;

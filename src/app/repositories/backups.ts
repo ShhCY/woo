@@ -1,62 +1,55 @@
+import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import { uid } from "../utils/id.ts";
 
 import { ref } from "vue";
 export const backupWarning = ref("");
 const prefix = "woo_backup_pending_";
-let connection: Promise<IDBDatabase> | null = null;
+interface BackupDB extends DBSchema {
+  snapshots: { key: string; value: Backup };
+}
+let connection: Promise<IDBPDatabase<BackupDB>> | undefined;
 function openStore() {
-  return (connection ||= new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open("woo_backups", 1);
-    request.onupgradeneeded = () =>
-      request.result.createObjectStore("snapshots", { keyPath: "id" });
-    request.onsuccess = () => {
-      const db = request.result;
-      db.onversionchange = () => {
-        db.close();
-        connection = null;
-      };
-      db.onclose = () => {
-        connection = null;
-      };
-      resolve(db);
-    };
-    request.onerror = () => reject(request.error);
+  return (connection ??= openDB<BackupDB>("woo_backups", 1, {
+    upgrade(db) {
+      db.createObjectStore("snapshots", { keyPath: "id" });
+    },
+    blocking(_current, _next, event) {
+      (event.target as IDBDatabase).close();
+      connection = undefined;
+    },
+    terminated() {
+      connection = undefined;
+    },
   }).catch((error) => {
-    connection = null;
+    connection = undefined;
     throw error;
   }));
 }
-async function transaction<T>(
-  mode: IDBTransactionMode,
-  action: (store: IDBObjectStore) => IDBRequest<T> | void,
-) {
-  const db = await openStore();
-  return new Promise<T | undefined>((resolve, reject) => {
-    const tx = db.transaction("snapshots", mode);
-    const request = action(tx.objectStore("snapshots"));
-    tx.oncomplete = () => resolve(request?.result);
-    tx.onabort = () => reject(tx.error);
-  });
-}
 async function persist(entry: Backup) {
-  await transaction("readwrite", (store) => {
-    const request = store.getAll();
-    request.onsuccess = () => {
-      if (request.result.some((row) => row.id === entry.id)) return;
-      const group = request.result
-        .filter((row) => row.kind === entry.kind)
-        .sort((a, b) => b.time - a.time);
-      if (entry.kind !== "manual" && group.some((row) => row.raw === entry.raw))
-        return;
-      store.put(entry);
-      const limit = { daily: 7, safety: 5, manual: 0 }[entry.kind];
-      if (limit)
-        [entry, ...group]
-          .sort((a, b) => b.time - a.time)
-          .slice(limit)
-          .forEach((row) => store.delete(row.id));
-    };
-  });
+  const db = await openStore();
+  const tx = db.transaction("snapshots", "readwrite");
+  const store = tx.store;
+  // Deduplication and retention must observe one transaction, even across tabs.
+  async function save() {
+    if ((await store.getKey(entry.id)) !== undefined) return;
+    if (entry.kind === "manual") {
+      await store.add(entry);
+      return;
+    }
+    const group = (await store.getAll()).filter(
+      (row) => row.kind === entry.kind,
+    );
+    if (group.some((row) => row.raw === entry.raw)) return;
+    const limit = entry.kind === "daily" ? 7 : 5;
+    const expired = [entry, ...group]
+      .sort((a, b) => b.time - a.time)
+      .slice(limit);
+    await Promise.all([
+      store.add(entry),
+      ...expired.map((row) => store.delete(row.id)),
+    ]);
+  }
+  await Promise.all([tx.done, save()]);
   localStorage.removeItem(prefix + entry.id);
 }
 // 库存写入是同步操作。先持久保存原文，IndexedDB 事务完成后才释放暂存副本。
@@ -92,11 +85,12 @@ export async function backups() {
     const raw = localStorage.getItem(key);
     if (raw) await persist(JSON.parse(raw));
   }
-  const rows = (await transaction<Backup[]>("readonly", (store) =>
-    store.getAll(),
-  ))!.sort((a, b) => b.time - a.time);
+  const rows = (await (await openStore()).getAll("snapshots")).sort(
+    (a, b) => b.time - a.time,
+  );
   backupWarning.value = "";
   return rows;
 }
-export const forgetBackup = (id: string) =>
-  transaction("readwrite", (store) => store.delete(id));
+export async function forgetBackup(id: string) {
+  await (await openStore()).delete("snapshots", id);
+}

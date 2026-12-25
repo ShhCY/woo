@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Checkbox from "../components/ui/Checkbox.vue";
 
-import Tag from "../pages/Tag.vue";
+import Tag from "../components/shared/Tag.vue";
 const model = defineModel<string[]>({ required: true });
 defineProps<{ tags: TagDefinition[]; name: string }>();
 </script>

@@ -730,3 +730,40 @@ test("长文本按溢出显示统一提示，短名称无提示，日期提供�
   await page.mouse.move(0, 0);
   await expect(page.locator(".woo-tip")).toHaveCount(0);
 });
+
+test("手动备份重复内容独立保存，刷新可读且取消删除保留", async ({ page }) => {
+  await page.goto("./#/settings");
+  const rows = page.locator("#backups .management-row");
+  for (const count of [1, 2]) {
+    await page.locator("#manualBackup").click();
+    await expect(rows).toHaveCount(count);
+  }
+  await page.reload();
+  await expect(rows).toHaveCount(2);
+  await rows.first().getByText("删除").click();
+  await page.keyboard.press("Escape");
+  await expect(rows).toHaveCount(2);
+  await rows.first().getByText("删除").click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "删除", exact: true })
+    .click();
+  await expect(rows).toHaveCount(1);
+  await page.reload();
+  await expect(rows).toHaveCount(1);
+});
+test("键盘开关导航及排序菜单恢复焦点，单选项可识别", async ({ page }) => {
+  await page.goto("./#/systems/sys-home");
+  await page.locator(".fold").click();
+  await expect(page.locator("#mobileMenuBtn")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".fold")).toBeFocused();
+  const button = page.locator(".item-sort");
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitemradio", { checked: true })).toHaveCount(
+    2,
+  );
+  await page.keyboard.press("Escape");
+  await expect(button).toBeFocused();
+});

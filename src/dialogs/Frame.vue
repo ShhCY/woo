@@ -3,7 +3,7 @@ import IconButton from "../components/ui/IconButton.vue";
 import { DialogRoot, DialogContent, DialogTitle, DialogOverlay } from "reka-ui";
 import { Button } from "../components/ui/button";
 
-import { ref, onMounted, nextTick } from "vue";
+import { ref, nextTick } from "vue";
 import { X } from "@lucide/vue";
 import { ask } from "../app/components/feedback.ts";
 import { useBackDismiss } from "../app/components/overlays";
@@ -46,15 +46,15 @@ async function save() {
     busy.value = false;
   }
 }
-onMounted(() => {
-  root.value
-    ?.querySelector<HTMLElement>(
-      "[autofocus],input:not([type=hidden]),select,textarea",
-    )
-    ?.focus();
-  if (!root.value?.contains(document.activeElement))
-    root.value?.querySelector("button")?.focus();
-});
+function initialFocus(event: Event) {
+  const initial = root.value?.querySelector<HTMLElement>(
+    "[autofocus],input:not([type=hidden]),select,textarea",
+  );
+  if (initial) {
+    event.preventDefault();
+    initial.focus();
+  }
+}
 </script>
 <template>
   <DialogRoot :open="true" @update:open="!$event && cancel()"
@@ -62,6 +62,7 @@ onMounted(() => {
       ><DialogContent
         as-child
         :aria-describedby="undefined"
+        @open-auto-focus="initialFocus"
         @escape-key-down.stop
       >
         <form
