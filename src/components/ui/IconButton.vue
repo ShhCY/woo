@@ -2,10 +2,10 @@
 import { Button } from "./button";
 import Tooltip from "./Tooltip.vue";
 defineOptions({ inheritAttrs: false });
-defineProps<{ label: string }>();
+defineProps<{ label: string; hideTooltip?: boolean }>();
 </script>
 <template>
-  <Tooltip :label="label"
+  <Tooltip :label="label" :disabled="hideTooltip"
     ><Button
       type="button"
       variant="ghost"

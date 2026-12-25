@@ -12,6 +12,8 @@ import { getCategoryPath, getTag } from "../app/core/query.ts";
 import { STATUS } from "../app/config.ts";
 import { batchActions, openBatch } from "../app/components/batch.ts";
 import ItemRow from "./ItemRow.vue";
+import FilterChip from "./FilterChip.vue";
+import StatusBadge from "../components/ui/StatusBadge.vue";
 import Tag from "./Tag.vue";
 const emit = defineEmits(["reset", "add"]);
 const items = computed(() => getFilteredItems(state.systemId));
@@ -83,39 +85,34 @@ function selectAll(checked: boolean | string) {
     </div>
     <div v-else class="inventory-results">
       <span>{{ items.length }} 条物品</span
-      ><Button
-        variant="ghost"
-        type="button"
+      ><FilterChip
         v-if="state.categoryId"
         data-remove-filter="category"
-        class="btn cat-chip"
+        class="cat-chip"
+        :label="getCategoryPath(state.categoryId)"
         @click="state.categoryId = null"
+        ><span class="truncate">{{
+          getCategoryPath(state.categoryId)
+        }}</span></FilterChip
       >
-        {{ getCategoryPath(state.categoryId) }} ×
-      </Button>
-      <Button
-        variant="ghost"
-        class="btn"
+      <FilterChip
         v-for="code in state.statuses"
         :key="code"
+        :label="STATUS[code].name"
         data-remove-filter="status"
         :data-code="code"
         @click="state.statuses = state.statuses.filter((x) => x !== code)"
-      >
-        {{ STATUS[code].name }} ×
-      </Button>
-      <Button
-        variant="ghost"
-        class="btn"
+        ><StatusBadge :code="code"
+      /></FilterChip>
+      <FilterChip
         v-for="id in state.tagIds"
         :key="'tag' + id"
+        :label="getTag(id)?.name || '标签'"
         data-remove-filter="tag"
         :data-tag="id"
         @click="state.tagIds = state.tagIds.filter((x) => x !== id)"
-      >
-        <Tag v-if="getTag(id)" :tag="getTag(id)!" /> ×
-      </Button>
-      <Button
+        ><Tag v-if="getTag(id)" :tag="getTag(id)!" /></FilterChip
+      ><Button
         variant="ghost"
         class="btn"
         v-if="filtered"

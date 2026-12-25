@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDetailDate } from "../app/utils/date";
 import { protectOperation } from "../app/pwa/guards";
 
 import { Button } from "../components/ui/button";
@@ -133,10 +134,8 @@ async function audit() {
     <div v-if="!entries.length">{{ message }}</div>
     <div v-for="b in entries" :key="b.id" class="management-row">
       <div>
-        {{ b.reason }} · {{ new Date(b.time).toLocaleString() }}<br />{{
-          count(b)
-        }}
-        · {{ size(b) }} KB
+        {{ b.reason }} · {{ formatDetailDate(b.time) }}<br />{{ count(b) }} ·
+        {{ size(b) }} KB
       </div>
       <div class="row-actions">
         <Button

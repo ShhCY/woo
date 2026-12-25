@@ -7,14 +7,25 @@ import { Button } from "../components/ui/button";
 
 import Sheet from "../components/ui/Sheet.vue";
 
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { useLayout } from "../breakpoints";
 import { popup } from "../app/components/menu.ts";
 import { queueViewSave } from "../app/router.ts";
 import { SORT_OPTIONS } from "../app/services/search.ts";
 import { state } from "../app/state.ts";
 
-defineProps({ compact: Boolean });
+const props = defineProps<{ compact?: boolean; recordLabel?: string }>();
+const order = defineModel<number>("order");
+const options = computed<[string, string][]>(() => [
+  ["0", props.recordLabel + " · 最新优先"],
+  ["1", props.recordLabel + " · 最早优先"],
+  ["2", "名称"],
+]);
+const caption = computed(() =>
+  props.recordLabel
+    ? options.value[order.value ?? 0][1]
+    : SORT_OPTIONS.get(state.sort),
+);
 const { mobile } = useLayout();
 const sheet = ref(false);
 const fields: [string, string][] = [
@@ -28,6 +39,14 @@ const directions: [string, string][] = [
   ["desc", "降序"],
 ];
 function groups() {
+  if (props.recordLabel)
+    return [
+      {
+        title: "排序依据",
+        current: String(order.value),
+        entries: options.value,
+      },
+    ];
   const [field, direction] = state.sort.split("-");
   return [
     { title: "排序依据", current: field, entries: fields },
@@ -35,6 +54,10 @@ function groups() {
   ];
 }
 function apply(value: string) {
+  if (props.recordLabel) {
+    order.value = Number(value);
+    return;
+  }
   const [field, direction] = state.sort.split("-");
   state.sort = directions.some(([id]) => id === value)
     ? field + "-" + value
@@ -47,20 +70,23 @@ function choose(event: MouseEvent) {
 }
 </script>
 <template>
-  <Tooltip :label="SORT_OPTIONS.get(state.sort) || '排序'"
+  <Tooltip :label="caption || '排序'"
     ><Button
       variant="ghost"
       type="button"
+      :id="recordLabel ? 'recordSort' : undefined"
       class="item-sort"
       :class="compact ? 'field' : 'btn'"
       :aria-haspopup="mobile ? 'dialog' : 'menu'"
       :aria-expanded="sheet"
-      :aria-label="'物品排序，' + SORT_OPTIONS.get(state.sort)"
+      :aria-label="'物品排序，' + caption"
       @click="choose"
     >
-      <span class="sort-label">{{
-        compact ? "排序" : SORT_OPTIONS.get(state.sort)
-      }}</span><span v-if="!compact" class="sort-short">排序</span>
+      <span class="sort-label">{{ compact ? "排序" : caption }}</span><span
+        v-if="!compact"
+        class="sort-short"
+        >排序</span
+      >
       <ChevronDown :size="14" /></Button></Tooltip
   ><Sheet title="物品排序" class="sort-sheet" v-model="sheet">
     <div>

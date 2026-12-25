@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconButton from "../components/ui/IconButton.vue";
 import { DialogRoot, DialogContent, DialogTitle, DialogOverlay } from "reka-ui";
 import { Button } from "../components/ui/button";
 
@@ -79,16 +80,9 @@ onMounted(() => {
               title
             }}</DialogTitle>
             <slot name="header" />
-            <Button
-              variant="ghost"
-              type="button"
-              class="icon-btn"
-              aria-label="关闭"
-              data-close
-              @click="cancel"
-            >
-              <X :size="20" />
-            </Button>
+            <IconButton hide-tooltip label="关闭" data-close @click="cancel"
+              ><X :size="18"
+            /></IconButton>
           </div>
           <div class="modal-body">
             <div

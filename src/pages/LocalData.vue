@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconButton from "../components/ui/IconButton.vue";
 import { useUpdateGuard, protectOperation } from "../app/pwa/guards";
 
 import { computed, ref } from "vue";
@@ -51,25 +52,17 @@ onChange(async (files) => {
     ref="input"
   />
   <PageHeader title="本地数据"
-    ><button
-      class="icon-btn more-trigger"
-      id="settingsExportBtn"
-      title="导出 JSON"
-      aria-label="导出 JSON"
-      @click="exportJSON"
-    >
-      <FileDown :size="20" /></button
-    ><button
-      class="icon-btn more-trigger"
+    ><IconButton id="settingsExportBtn" label="导出 JSON" @click="exportJSON">
+      <FileDown :size="20" /></IconButton
+    ><IconButton
       id="settingsImportBtn"
-      aria-label="导入 JSON"
-      title="导入 JSON"
+      label="导入 JSON"
       @click="
         choosing = true;
         chooseFile();
       "
     >
-      <FileUp :size="20" /></button
+      <FileUp :size="20" /></IconButton
   ></PageHeader>
   <section v-if="!inventoryStore.warning" class="panel">
     <div class="panel-header"><div class="panel-title">当前数据概况</div></div>

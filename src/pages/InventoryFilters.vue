@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconButton from "../components/ui/IconButton.vue";
 import { RadioGroupRoot, RadioGroupItem } from "reka-ui";
 import { X } from "@lucide/vue";
 
@@ -17,9 +18,9 @@ const emit = defineEmits(["close", "reset"]);
   <form @submit.prevent="emit('close')">
     <header>
       <strong id="filterTitle">筛选</strong
-      ><Button type="submit" variant="ghost" class="btn" aria-label="关闭"
+      ><IconButton hide-tooltip label="关闭" @click="emit('close')"
         ><X :size="18"
-      /></Button>
+      /></IconButton>
     </header>
     <fieldset>
       <legend>物品状态</legend>

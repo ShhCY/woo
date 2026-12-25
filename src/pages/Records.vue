@@ -23,7 +23,14 @@ import {
 import { db } from "../app/core/database.ts";
 import { reasons, reasonName } from "../app/core/lifecycle.ts";
 import { state } from "../app/state.ts";
-import { formatDate } from "../app/utils/date.ts";
+import SortButton from "./SortButton.vue";
+import FilterChip from "./FilterChip.vue";
+import {
+  CollapsibleRoot,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from "reka-ui";
+import { shortDate, formatDetailDate } from "../app/utils/date.ts";
 const trash = state.page === "trash";
 const date = (i: Item) => (trash ? i.deletedAt : i.archivedAt) ?? "";
 const all = computed(() =>
@@ -85,47 +92,60 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
   /></PageHeader>
   <section class="records-section">
     <div>
-      <div class="actions record-filters">
-        <Input
-          class="field"
-          type="search"
-          placeholder="搜索物品"
-          aria-label="搜索记录"
-          id="recordSearch"
-          v-model="keyword"
-        />
-        <Select
-          class="field"
-          aria-label="系统"
-          id="recordSystem"
-          v-model="system"
-          :options="[
-            ['', '全部系统'],
-            ...db.systems.map((s): [string, string] => [s.id, s.name]),
-          ]"
-        />
-        <Select
-          class="field"
-          aria-label="归档原因"
-          id="recordReason"
-          v-model="reason"
-          :options="[
-            ['', '全部原因'],
-            ...reasons.map((r): [string, string] => [r, r]),
-          ]"
-        />
-        <Select
-          class="field"
-          aria-label="排序"
-          id="recordSort"
-          :model-value="String(sort)"
-          @update:model-value="sort = Number($event)"
-          :options="[
-            ['0', '最新优先'],
-            ['1', '最早优先'],
-            ['2', '名称'],
-          ]"
-        />
+      <CollapsibleRoot
+        ><div class="record-toolbar">
+          <Input
+            class="field"
+            type="search"
+            placeholder="搜索物品"
+            aria-label="搜索记录"
+            id="recordSearch"
+            v-model="keyword"
+          />
+          <CollapsibleTrigger class="btn">筛选</CollapsibleTrigger
+          ><SortButton
+            compact
+            v-model:order="sort"
+            :record-label="trash ? '删除时间' : '归档时间'"
+          />
+        </div>
+        <CollapsibleContent class="record-filters"
+          ><Select
+            class="field"
+            aria-label="系统"
+            id="recordSystem"
+            v-model="system"
+            :options="[
+              ['', '全部系统'],
+              ...db.systems.map((s): [string, string] => [s.id, s.name]),
+            ]"
+          />
+          <Select
+            class="field"
+            aria-label="归档原因"
+            id="recordReason"
+            v-model="reason"
+            :options="[
+              ['', '全部原因'],
+              ...reasons.map((r): [string, string] => [r, r]),
+            ]"
+          /> </CollapsibleContent
+      ></CollapsibleRoot>
+      <div class="record-chips" v-if="reason || system || keyword">
+        <FilterChip
+          v-if="system"
+          :label="db.systems.find((s) => s.id === system)?.name || '系统'"
+          @click="system = ''"
+        /><FilterChip
+          v-if="reason"
+          :label="reason"
+          @click="reason = ''"
+        /><Button
+          variant="ghost"
+          class="btn"
+          @click="system = reason = keyword = ''"
+          >清除</Button
+        >
       </div>
       <p id="recordCount">
         {{ rows.length }} 条物品记录 · 共
@@ -184,7 +204,10 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
             <ItemAvatar :item="i" /><span>{{ i.name }}</span> × {{ i.quantity }}
           </button>
           <span class="muted"
-            >{{ reasonName(i.archiveReason) }} {{ formatDate(date(i)) }}
+            >{{ reasonName(i.archiveReason) }}
+            <time :datetime="date(i)" :title="formatDetailDate(date(i))">{{
+              shortDate(date(i))
+            }}</time>
             {{ i.archiveNote }}</span
           >
           <Button
@@ -201,3 +224,34 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
     </div>
   </section>
 </template>
+<style scoped>
+.record-toolbar,
+.record-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+}
+.record-toolbar :deep(.field) {
+  min-width: 0;
+  width: 100%;
+}
+.record-toolbar :deep(.item-sort) {
+  width: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.record-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.record-filters {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.record-chips,
+.record-filters {
+  margin-top: 8px;
+}
+</style>

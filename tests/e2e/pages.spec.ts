@@ -499,8 +499,7 @@ for (const width of [320, 1280]) {
   });
 }
 test("回收站按真实时刻及名称自然排序", async ({ page }) => {
-  await page.goto("./");
-  await page.evaluate((d) => {
+  await page.addInitScript((d) => {
     const added = ["2026-01-02T01:00:00+08:00", "2026-01-01T20:00:00Z"].map(
       (deletedAt, i) => ({
         ...d.items[0],
@@ -515,9 +514,24 @@ test("回收站按真实时刻及名称自然排序", async ({ page }) => {
     );
   }, DEFAULT_DB);
   await page.goto("./#/trash");
-  await page.reload();
   await expect(page.locator(".record-name").first()).toContainText("物品10");
   await page.locator("#recordSort").click();
-  await page.getByRole("option", { name: "名称", exact: true }).click();
+  await page.getByRole("menuitemradio", { name: "名称", exact: true }).click();
   await expect(page.locator(".record-name").first()).toContainText("物品2");
+});
+test("手机记录筛选可单独移除，排序使用底部面板", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("./#/archive");
+  await page.getByRole("button", { name: "筛选", exact: true }).click();
+  await page.locator("#recordSystem").click();
+  await page.getByRole("option", { name: "家具家电" }).click();
+  await page.getByRole("button", { name: "移除筛选 家具家电" }).click();
+  await expect(page.locator("#recordSystem")).toContainText("全部系统");
+  await page.locator("#recordSort").click();
+  await page.locator(".sort-sheet").getByText("名称", { exact: true }).click();
+  await page.locator(".sort-sheet [data-close]").click();
+  await expect(page.locator("#recordSort")).toHaveAccessibleName(/名称/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
 });

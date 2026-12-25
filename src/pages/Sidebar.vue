@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconButton from "../components/ui/IconButton.vue";
 import { checkUpdate, checking } from "../app/pwa/update";
 
 import { Button } from "../components/ui/button";
@@ -158,9 +159,9 @@ function focusTrigger() {
           @close-auto-focus.prevent="focusTrigger"
           ><div class="modal-header">
             <DialogTitle class="modal-title">关于东西</DialogTitle>
-            <button aria-label="关闭" class="icon-btn" @click="showing = false">
+            <IconButton hide-tooltip label="关闭" @click="showing = false">
               <X :size="18" />
-            </button>
+            </IconButton>
           </div>
           <div class="modal-body">
             <div class="about-brand">
