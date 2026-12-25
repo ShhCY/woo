@@ -122,6 +122,7 @@ div.confirm-dialog {
   z-index: 4500;
 }
 button.woo-icon {
+  transition-property: color, background-color, box-shadow;
   display: inline-grid;
   place-items: center;
   width: var(--target);

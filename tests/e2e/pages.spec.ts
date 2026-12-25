@@ -383,6 +383,8 @@ test("折叠导航偏好与移动列表操作列", async ({ page }) => {
   const table = page.locator(".item-table-scroll");
   const cell = page.locator(".item-row td:last-child").first();
   await expect(cell).toHaveCSS("position", "sticky");
+  await expect(cell).toHaveCSS("width", "56px");
+  await expect(cell.locator(".item-more")).toHaveCSS("width", "44px");
   const x = (await cell.boundingBox())!.x;
   await table.evaluate((el) => (el.scrollLeft = el.scrollWidth));
   await expect

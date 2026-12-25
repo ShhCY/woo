@@ -182,6 +182,8 @@
   white-space: nowrap;
 }
 #woo .item-table :is(td, th):last-child {
+  min-width: 56px;
+  padding-inline: 4px;
   position: sticky;
   right: 0;
   background: var(--surface);
