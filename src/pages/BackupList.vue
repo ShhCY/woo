@@ -126,7 +126,7 @@ async function audit() {
     }}<Button variant="ghost" class="btn" @click="retry">重试</Button>
   </div>
   <div id="backups">
-    <div v-if="!entries.length">{{ message }}</div>
+    <div v-if="!entries.length && !backupWarning">{{ message }}</div>
     <div v-for="b in entries" :key="b.id" class="management-row">
       <div>
         {{ b.reason }} · {{ formatDetailDate(b.time) }}<br />{{ count(b) }} ·

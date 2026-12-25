@@ -250,3 +250,174 @@ test.describe("窄屏触控", () => {
     ).toBeLessThanOrEqual(1);
   });
 });
+
+test.describe("触屏检查", () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 780 } });
+  test("主要页面在窄屏无横溢且符合 axe 自动检查", async ({ page }) => {
+    test.setTimeout(120000);
+    await seed(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const route of [
+      "search",
+      "tags",
+      "attributes",
+      "archive",
+      "trash",
+      "settings",
+      "sync",
+      "systems/sys-home",
+    ]) {
+      await page.goto("./#/" + route);
+      await expect(page.locator(".page-title")).toBeVisible();
+      if (route === "search")
+        await page.locator("#globalSearch").fill("MacBook");
+      if (route === "search" || route.startsWith("systems")) {
+        await expect(
+          page.locator("input[type=search], #keywordInput").first(),
+        ).toHaveCSS("font-size", "16px");
+        const quick = page.locator("button.quick");
+        await expect(quick.first()).toBeVisible();
+        expect(
+          await quick.evaluateAll((nodes) =>
+            nodes.every((e) => e.clientWidth >= 44 && e.clientHeight >= 44),
+          ),
+        ).toBe(true);
+      }
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        route,
+      ).toBe(true);
+      const result = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      expect(
+        result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+        route,
+      ).toEqual([]);
+    }
+  });
+  test("平板跨断点切换导航与分类，保留关键词和表单草稿", async ({ page }) => {
+    await seed(page);
+    await page.goto("./#/systems/sys-home");
+    await page.locator("#keywordInput").fill("沙发");
+    for (const width of [390, 768, 820, 1023, 1024, 1440, 820]) {
+      await page.setViewportSize({ width, height: 850 });
+      await expect(page.locator("#keywordInput")).toHaveValue("沙发");
+      await expect(
+        page.locator(".fold:visible,#mobileMenuBtn:visible"),
+      ).toHaveCount(1);
+      await expect(page.locator("#openTree")).toBeVisible({
+        visible: width !== 1440,
+      });
+      await expect(page.locator("#treeDock")).toBeVisible({
+        visible: width === 1440,
+      });
+      await expect(page.locator("#addItemBtn")).toHaveCSS("height", "44px");
+    }
+    await page.locator("#addItemBtn").tap();
+    await page.locator("#itemName").fill("横竖屏草稿");
+    for (const width of [1180, 820, 390]) {
+      await page.setViewportSize({ width, height: 760 });
+      await expect(page.locator("#itemName")).toHaveValue("横竖屏草稿");
+    }
+  });
+});
+test("备份库不可用时保留暂存，重新打开后恢复且不重复", async ({ page }) => {
+  await seed(page);
+  await page.goto("./#/");
+  await expect(page.locator("#addSystemBtn")).toBeVisible();
+  await page.evaluate(() => {
+    Object.defineProperty(IDBFactory.prototype, "open", {
+      value() {
+        throw new DOMException("blocked", "SecurityError");
+      },
+    });
+  });
+  await page.locator('[data-page="settings"]').click();
+  await expect(page.getByText("备份不可用", { exact: false })).toBeVisible();
+  await page.locator("#manualBackup").click();
+  const count = () =>
+    page.evaluate(
+      () =>
+        Object.keys(localStorage).filter((k) =>
+          k.startsWith("woo_backup_pending_"),
+        ).length,
+    );
+  await expect.poll(count).toBe(1);
+  await page.reload();
+  await expect(page.locator("#backups .management-row")).toHaveCount(1);
+  await expect.poll(count).toBe(0);
+  await page.reload();
+  await expect(page.locator("#backups .management-row")).toHaveCount(1);
+});
+test("批量重试暂存备份按类型去重和限量，已有手动副本不丢失", async ({
+  page,
+}) => {
+  await seed(page);
+  await page.goto("./#/settings");
+  await expect(page.locator("#backups")).toContainText("暂无备份");
+  await page.evaluate((data) => {
+    for (const kind of ["daily", "safety", "manual"]) {
+      for (let i = 0; i < 12; i++) {
+        const id = kind + i;
+        const raw = JSON.stringify({ ...data, seq: kind === "manual" ? 0 : i });
+        localStorage.setItem(
+          "woo_backup_pending_" + id,
+          JSON.stringify({ id, time: 1000 + i, raw, kind, reason: kind }),
+        );
+      }
+    }
+  }, DEFAULT_DB);
+  await page.evaluate(() => {
+    for (const kind of ["daily", "safety"]) {
+      const last = JSON.parse(
+        localStorage.getItem("woo_backup_pending_" + kind + "11")!,
+      );
+      localStorage.setItem(
+        "woo_backup_pending_" + kind + "duplicate",
+        JSON.stringify({ ...last, id: kind + "duplicate", time: 1012 }),
+      );
+    }
+  });
+  await page.reload();
+  const rows = page.locator("#backups .management-row");
+  await expect(rows).toHaveCount(24);
+  for (const [kind, total] of [
+    ["manual", 12],
+    ["daily", 7],
+    ["safety", 5],
+  ] as const) {
+    await expect(rows.filter({ hasText: kind })).toHaveCount(total);
+    const newest = page.locator(
+      '[data-id="' + kind + '11"],[data-id="' + kind + 'duplicate"]',
+    );
+    await expect(rows.filter({ has: newest })).toHaveCount(1);
+    await expect(
+      rows.filter({
+        has: page.locator('[data-id="' + kind + (12 - total) + '"]'),
+      }),
+    ).toHaveCount(1);
+  }
+});
+test("归档与回收站共享工具栏布局基线", async ({ page, browserName }) => {
+  await seed(page);
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 780 });
+    for (const route of ["archive", "trash"]) {
+      await page.goto("./#/" + route);
+      await expect(page.locator(".page-title")).toHaveText(
+        route === "trash" ? "回收站" : "归档",
+      );
+      const row = page.locator(".record-toolbar");
+      await expect(row).toBeVisible();
+      if (browserName === "chromium")
+        await expect(row).toHaveScreenshot("records-" + width + ".png", {
+          animations: "disabled",
+          stylePath: "tests/e2e/quality-layout.css",
+          maxDiffPixelRatio: 0.015,
+        });
+    }
+  }
+});

@@ -20,3 +20,10 @@
 .category-tree-list :is(.tree-all-label, .category-tree-label) {
   background: linear-gradient(#64748b, #64748b) left center / 32px 8px no-repeat;
 }
+.record-toolbar button.field,
+.record-toolbar input::placeholder {
+  color: transparent !important;
+}
+.record-toolbar svg {
+  visibility: hidden !important;
+}
