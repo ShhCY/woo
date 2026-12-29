@@ -485,8 +485,34 @@ for (const width of [320, 1280]) {
     await page.setViewportSize({ width, height: 740 });
     await page.goto("./#/systems/sys-home");
     if (width < 1024) await page.locator("#mobileMenuBtn").click();
-    await page.locator("#appSettings").click();
+    const settings = page.locator("#appSettings");
+    const navStyle = (el: Element) => {
+      const {
+        height,
+        padding,
+        margin,
+        color,
+        fontSize,
+        fontWeight,
+        borderRadius,
+      } = getComputedStyle(el);
+      return {
+        height,
+        padding,
+        margin,
+        color,
+        fontSize,
+        fontWeight,
+        borderRadius,
+      };
+    };
+    await expect(settings.locator("svg")).toHaveCount(0);
+    expect(await settings.evaluate(navStyle)).toEqual(
+      await page.locator('.nav-item[data-page="home"]').evaluate(navStyle),
+    );
+    await settings.click();
     await expect(page.locator("#checkUpdate")).toBeVisible();
+    await expect(page.locator(".settings-row svg")).toHaveCount(4);
     const card = (await page
       .locator(".settings-sheet, .settings-menu")
       .boundingBox())!;

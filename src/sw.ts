@@ -68,16 +68,19 @@ async function windows() {
   });
   return tabs.filter((c) => c.url.startsWith(scope));
 }
+// Only an explicit true is a vote to activate. Older windows answer true or false.
+type Vote = true | "transient" | "busy" | "unresponsive";
 function idle(tab: Tab) {
-  return new Promise<boolean>((resolve) => {
+  return new Promise<Vote>((resolve) => {
     const channel = new MessageChannel();
-    function finish(value: boolean) {
+    function finish(value: Vote) {
       clearTimeout(timer);
       channel.port1.close();
       resolve(value);
     }
-    const timer = setTimeout(() => finish(false), 2500);
-    channel.port1.onmessage = (e) => finish(e.data === true);
+    const timer = setTimeout(() => finish("unresponsive"), 2500);
+    channel.port1.onmessage = (e) =>
+      finish(e.data === true || e.data === "transient" ? e.data : "busy");
     tab.postMessage({ type: "woo-idle" }, [channel.port2]);
   });
 }
@@ -87,17 +90,21 @@ self.addEventListener("activate", (event) => {
 });
 async function activate(build: string) {
   const html = await (await matchPrecache(index))?.text();
-  if (!html?.includes('name="woo-build" content="' + build + '"')) return false;
+  if (!html?.includes('name="woo-build" content="' + build + '"'))
+    return "mismatch";
   const tabs = await windows();
-  if (!tabs.length || !(await Promise.all(tabs.map(idle))).every(Boolean))
-    return false;
+  if (!tabs.length) return false;
+  const votes = await Promise.all(tabs.map(idle));
+  if (votes.includes("busy")) return "busy";
+  if (votes.includes("unresponsive")) return "unresponsive";
+  if (!votes.every((v) => v === true)) return "transient";
   const ids = new Set(tabs.map((tab) => tab.id));
   if ((await windows()).some((tab) => !ids.has(tab.id))) return false;
   approved = true;
   await self.skipWaiting();
   return true;
 }
-let voting: Promise<boolean> | undefined;
+let voting: ReturnType<typeof activate> | undefined;
 self.addEventListener("message", (event) => {
   if (
     event.data?.type !== "woo-activate" ||

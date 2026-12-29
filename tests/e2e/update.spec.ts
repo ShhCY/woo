@@ -47,6 +47,7 @@ for (const broken of [false, true]) {
         return { html, worker };
       };
       let { html, worker } = render(next);
+      let advertisedVersion = "9.9.9";
       let updated = false,
         requested = false;
       const server = createServer((req, res) => {
@@ -66,7 +67,13 @@ for (const broken of [false, true]) {
             return;
           }
           if (name === "version.json") {
-            res.end(JSON.stringify({ ...info, build: next }));
+            res.end(
+              JSON.stringify({
+                ...info,
+                build: next,
+                version: advertisedVersion,
+              }),
+            );
             return;
           }
           if (name === "sw.js") {
@@ -103,11 +110,15 @@ for (const broken of [false, true]) {
         await draft.goto(url);
         await draft.locator("#addItemBtn").click();
         await draft.locator("#itemName").fill("未保存草稿");
-        if (broken) await page.locator("#appSettings").click();
+        await page.locator("#appSettings").click();
         updated = true;
-        if (broken) await page.locator("#checkUpdate").click();
-        else
-          await page.evaluate(() => window.dispatchEvent(new Event("online")));
+        await page.locator("#checkUpdate").click();
+        await expect(
+          page.getByText(
+            broken ? "更新失败，已保留当前版本" : "等待其他窗口完成操作",
+            { exact: true },
+          ),
+        ).toBeVisible({ timeout: 15000 });
         await expect.poll(() => requested, { timeout: 15000 }).toBe(true);
         await expect
           .poll(
@@ -134,16 +145,24 @@ for (const broken of [false, true]) {
         });
         await expect(page.locator("#addItemBtn")).toBeVisible();
         if (!broken) {
+          advertisedVersion = info.version;
           for (const build of ["c".repeat(40), info.build]) {
             updated = build !== info.build;
             next = build;
             if (updated) ({ html, worker } = render(next));
-            await page.locator("#appSettings").click();
-            await page.locator("#checkUpdate").click();
+            if (updated)
+              await page.evaluate(() =>
+                window.dispatchEvent(new Event("online")),
+              );
+            else {
+              await page.locator("#appSettings").click();
+              await page.locator("#checkUpdate").click();
+            }
             await expect(meta).toHaveAttribute("content", build, {
               timeout: 20000,
             });
             await expect(page.locator("#addItemBtn")).toBeVisible();
+            await expect(page.getByText(/^已更新至/)).toHaveCount(0);
             expect(await inventory()).toBe(original);
             expected = build;
           }
@@ -160,3 +179,44 @@ for (const broken of [false, true]) {
     },
   );
 }
+
+test("新版启动只提示一次，同版本、目标不符和普通重载保持安静", async ({
+  page,
+}) => {
+  const { version, build } = JSON.parse(
+    readFileSync("dist/version.json", "utf8"),
+  );
+  const initialCheck = page.waitForResponse("**/version.json");
+  await page.goto("./#/");
+  await initialCheck;
+  const settings = page.locator("#appSettings");
+  await expect(settings).toBeVisible();
+  const success = page.getByText("已更新至 v" + version, { exact: true });
+  await expect(success).toHaveCount(0);
+  await settings.click();
+  await page.locator("#checkUpdate").click();
+  await expect(page.getByText("已是最新版本", { exact: true })).toBeVisible();
+  const previous = { version: "1.0.0", build: "0".repeat(40), target: build };
+  for (const [marker, show] of [
+    [previous, true],
+    [null, false],
+    [{ ...previous, version }, false],
+    [{ ...previous, target: "1".repeat(40) }, false],
+    [{}, true],
+  ] as const) {
+    if (marker)
+      await page.evaluate(
+        (record) => sessionStorage.setItem("woo_update_scroll", record),
+        JSON.stringify({ ...marker, url: page.url(), top: 0 }),
+      );
+    await page.reload();
+    await expect(settings).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(() => sessionStorage.getItem("woo_update_scroll")),
+      )
+      .toBeNull();
+    if (show) await expect(success).toBeVisible();
+    else await expect(success).toHaveCount(0);
+  }
+});

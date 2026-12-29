@@ -40,6 +40,14 @@
   text-align: left;
   margin: 2px 0;
 }
+@media (hover: hover) {
+  .nav-item:not(.active):hover {
+    background: var(--hover);
+  }
+}
+.nav-item[data-state="open"] {
+  background: var(--hover);
+}
 .nav-item.active {
   color: var(--primary-text);
 }

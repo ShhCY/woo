@@ -1,12 +1,14 @@
 import { ref } from "vue";
 import { hasOverlay } from "../components/overlays";
-import { question, showToast } from "../components/feedback";
+import { toast } from "vue-sonner";
+import { APP_VERSION } from "../config";
+import { question } from "../components/feedback";
 import { menu } from "../components/menu";
 import { panels } from "../components/modal";
 import { state } from "../state";
 import { rememberPage } from "../router";
 import { mainScroll } from "../../composables/mainScroll";
-import { busyUpdatingData } from "./guards";
+import { protectedReason } from "./guards";
 import { offlineStatus } from "./install";
 
 const current = document.querySelector<HTMLMetaElement>(
@@ -16,44 +18,66 @@ const interval = 30 * 60 * 1000;
 export const checking = ref(false);
 let registration: ServiceWorkerRegistration | undefined;
 let channel: BroadcastChannel | undefined;
-let target = "";
+let target:
+  | { build: string; version: string; manual: boolean; notified: boolean }
+  | undefined;
 let deferred = false;
 let retry: number | undefined;
-let notified = false;
+
 let lastCheck = 0;
 let activating = false;
 let reloading = false;
 let interaction = 0;
 
-function idle() {
-  return !(
+const waitMessages = {
+  draft: "保存或取消编辑后将自动更新",
+  selection: "结束批量选择后将自动更新",
+  operation: "数据操作完成后将自动更新",
+  busy: "等待其他窗口完成操作",
+  unresponsive: "其他窗口暂未响应，稍后自动重试",
+};
+function blocker() {
+  const reason = protectedReason();
+  if (reason) return reason;
+  if (state.selection) return "selection";
+  if (
     panels.value.length ||
     question.value ||
     menu.value ||
     hasOverlay() ||
-    state.selection ||
-    busyUpdatingData() ||
     Date.now() - interaction < 900
-  );
+  )
+    return "transient";
 }
 function feedback(message: string, manual: boolean) {
   offlineStatus.value = message;
-  if (manual) showToast(message);
+  if (manual) toast(message, { id: "woo-update", duration: 3000 });
 }
-function postpone() {
-  if (!notified) {
-    notified = true;
-    showToast("完成当前操作后将自动更新。");
+function postpone(
+  reason: keyof typeof waitMessages | "transient" = "transient",
+) {
+  if (
+    reason !== "transient" &&
+    target?.manual &&
+    !target.notified &&
+    target.version !== APP_VERSION
+  ) {
+    target.notified = true;
+    feedback(waitMessages[reason], true);
   }
   window.clearTimeout(retry);
-  retry = window.setTimeout(attempt, 4000);
+  retry = window.setTimeout(attempt, reason === "transient" ? 1000 : 4000);
+}
+function fail() {
+  const report = !!target?.manual;
+  window.clearTimeout(retry);
+  target = undefined;
+  feedback("更新失败，已保留当前版本", report);
 }
 function reload() {
   if (reloading) return;
-  if (!idle()) {
-    postpone();
-    return;
-  }
+  const reason = blocker();
+  if (reason) return postpone(reason);
   reloading = true;
   rememberPage();
   try {
@@ -61,6 +85,9 @@ function reload() {
       "woo_update_scroll",
       JSON.stringify({
         url: location.href,
+        version: APP_VERSION,
+        build: current,
+        target: target?.build,
         top: mainScroll.value?.scrollTop ?? 0,
       }),
     );
@@ -74,19 +101,26 @@ function attempt() {
   if (deferred) return reload();
   const next = registration?.waiting;
   if (!next || !target || activating) return;
-  if (!idle()) return postpone();
+  const reason = blocker();
+  if (reason) return postpone(reason);
   activating = true;
   const pair = new MessageChannel();
-  const finish = (ok: boolean) => {
+  const finish = (reply: unknown) => {
     clearTimeout(timer);
     pair.port1.close();
     activating = false;
-    if (!ok && registration?.waiting === next) postpone();
+    if (reply !== true && registration?.waiting === next) {
+      if (reply === "mismatch" && !registration.installing) fail();
+      else if (reply === "busy" || reply === "unresponsive") postpone(reply);
+      else postpone();
+    }
   };
-  const timer = setTimeout(() => finish(false), 5000);
-  pair.port1.onmessage = (e) => finish(e.data === true);
+  const timer = setTimeout(() => finish("unresponsive"), 5000);
+  pair.port1.onmessage = (e) => finish(e.data);
   try {
-    next.postMessage({ type: "woo-activate", build: target }, [pair.port2]);
+    next.postMessage({ type: "woo-activate", build: target.build }, [
+      pair.port2,
+    ]);
   } catch {
     finish(false);
   }
@@ -108,19 +142,18 @@ function observe(worker: ServiceWorker | null) {
       !registration?.waiting &&
       target
     ) {
-      feedback("更新失败，继续使用当前版本。", true);
-      target = "";
+      fail();
     }
   });
 }
 export async function checkUpdate(manual = false) {
   if (checking.value) return;
   if (!navigator.onLine) {
-    if (manual) showToast("当前离线，无法检查更新。");
+    if (manual) feedback("当前离线，无法检查更新", true);
     return;
   }
   if (!registration || !current) {
-    if (manual) showToast("更新服务尚未就绪，请稍后重试。");
+    if (manual) feedback("更新服务尚未就绪，请稍后重试", true);
     return;
   }
   checking.value = true;
@@ -142,24 +175,39 @@ export async function checkUpdate(manual = false) {
       typeof data.build !== "string" ||
       !/^[0-9a-f]{40}$/.test(data.build) ||
       !("version" in data) ||
-      typeof data.version !== "string"
+      typeof data.version !== "string" ||
+      !/^\d+\.\d+\.\d+$/.test(data.version)
     )
       throw Error();
     if (data.build === current) {
-      target = "";
+      target = undefined;
       offlineStatus.value = "";
-      if (manual) showToast("已是最新版本。");
+      if (manual) toast("已是最新版本", { id: "woo-update" });
       return;
     }
-    target = data.build;
-    feedback("发现新版本 v" + data.version + "，正在准备更新…", manual);
+    if (target?.build !== data.build)
+      target = {
+        build: data.build,
+        version: data.version,
+        manual,
+        notified: false,
+      };
+    else if (manual) {
+      target.manual = true;
+      target.notified = false;
+    }
+    if (manual && data.version !== APP_VERSION)
+      feedback("正在更新至 v" + data.version + "…", true);
+    else if (manual) toast("已是最新版本", { id: "woo-update" });
+
     if (!registration.installing) await registration.update();
+    if (!target) return;
     if (registration.waiting) attempt();
-    else if (!registration.installing && !deferred)
-      feedback("新版本资源尚未就绪，继续使用当前版本。", manual);
+    else if (!registration.installing && !deferred) fail();
   } catch {
     lastCheck = 0;
-    feedback("检查更新失败，继续使用当前版本。", manual);
+    if (target && !registration.waiting && !registration.installing) fail();
+    else feedback("检查更新失败，已保留当前版本", manual);
   } finally {
     clearTimeout(timer);
     checking.value = false;
@@ -193,7 +241,10 @@ export function registerOffline() {
   }
   sw.addEventListener("controllerchange", changed);
   sw.addEventListener("message", (e) => {
-    if (e.data?.type === "woo-idle") e.ports[0]?.postMessage(idle());
+    if (e.data?.type === "woo-idle") {
+      const reason = blocker();
+      e.ports[0]?.postMessage(reason === "transient" ? "transient" : !reason);
+    }
   });
   try {
     channel = new BroadcastChannel("woo-updates:" + import.meta.env.BASE_URL);

@@ -37,7 +37,7 @@ import { shortDate, formatDetailDate } from "../app/utils/date.ts";
 const trash = state.page === "trash";
 const { date, all, keyword, system, reason, sort, rows } = useRecords(trash);
 const selected = ref(new Set<string>());
-useUpdateGuard(() => selected.value.size > 0);
+useUpdateGuard(() => selected.value.size > 0, "selection");
 watch([all, keyword, system, reason], () => selected.value.clear());
 function apply(action: "restore" | "delete" | "purge", empty = false) {
   applyRecords(

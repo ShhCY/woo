@@ -28,7 +28,7 @@ export function useCloudSync() {
   const configured = ref(!!(config.url && config.key));
   const dirty = ref(false),
     busy = ref(false);
-  useUpdateGuard(() => dirty.value);
+  useUpdateGuard(() => dirty.value, "draft");
   const configOpen = ref(!configured.value);
   const disabled = computed(
     () => dirty.value || busy.value || !configured.value,

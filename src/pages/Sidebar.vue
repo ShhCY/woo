@@ -16,7 +16,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "reka-ui";
-import { Settings, Keyboard, RefreshCw, Download, Info, X } from "@lucide/vue";
+import { Keyboard, RefreshCw, Download, Info, X } from "@lucide/vue";
 import { singleKeys } from "../composables/useShortcuts";
 
 import { useLayout } from "../breakpoints";
@@ -196,7 +196,7 @@ function focusTrigger() {
     <footer class="sidebar-footer">
       <DropdownMenuRoot v-if="desktop" v-model:open="dropdown" :modal="false">
         <DropdownMenuTrigger class="nav-item" id="appSettings"
-          ><Settings :size="20" />设置</DropdownMenuTrigger
+          >设置</DropdownMenuTrigger
         >
         <DropdownMenuPortal
           ><DropdownMenuContent
@@ -237,7 +237,7 @@ function focusTrigger() {
         aria-haspopup="dialog"
         @click="mobileSettings"
       >
-        <Settings :size="20" />设置
+        设置
       </button>
     </footer>
   </component>
@@ -307,12 +307,6 @@ function focusTrigger() {
   border-top: 1px solid var(--line);
   padding-block: 8px;
 }
-#appSettings {
-  min-height: 44px;
-  margin: 0;
-}
-#appSettings:hover,
-#appSettings[data-state="open"],
 .settings-row:enabled:hover {
   background: var(--hover);
 }
@@ -333,8 +327,7 @@ function focusTrigger() {
   line-height: 20px;
   color: var(--text);
 }
-.settings-row svg,
-#appSettings svg {
+.settings-row svg {
   color: var(--icon-color);
 }
 .settings-row kbd {

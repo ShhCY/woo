@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useUpdateGuard } from "../app/pwa/guards";
 import IconButton from "../components/ui/IconButton.vue";
 import { DialogRoot, DialogContent, DialogTitle, DialogOverlay } from "reka-ui";
 import { Button } from "../components/ui/button";
@@ -16,6 +17,7 @@ const props = defineProps<{
   dirty?: boolean;
   submit?: () => void | Promise<void>;
 }>();
+useUpdateGuard(() => !!props.dirty, "draft");
 const root = ref<HTMLElement>(),
   error = ref(""),
   busy = ref(false),
