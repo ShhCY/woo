@@ -14,6 +14,7 @@ import { useBackDismiss } from "../app/components/overlays";
 import { computed, ref } from "vue";
 import Sheet from "../components/ui/Sheet.vue";
 import { state } from "../app/state";
+defineProps<{ hasCategories: boolean }>();
 const emit = defineEmits(["tree", "reset"]);
 const filters = ref(false),
   triggerButton = ref<InstanceType<typeof Button>>();
@@ -42,7 +43,13 @@ function outside(e: CustomEvent) {
         aria-label="系统内搜索"
         v-model="state.keyword"
       />
-      <Button variant="ghost" class="btn" id="openTree" @click="emit('tree')">
+      <Button
+        v-if="hasCategories"
+        variant="ghost"
+        class="btn"
+        id="openTree"
+        @click="emit('tree')"
+      >
         分类
       </Button>
       <Button

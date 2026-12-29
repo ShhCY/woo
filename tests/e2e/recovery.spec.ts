@@ -30,6 +30,7 @@ test("首次新增连续创建系统分类和物品", async ({ page }) => {
   await page.locator("#homeAddBtn").click();
   await page.locator("#systemName").fill("旅行");
   await page.locator("#saveSystemBtn").click();
+  await page.locator("#itemAddCategory").click();
   await page.locator("#categoryName").fill("背包");
   await page.locator("#saveCategoryBtn").click();
   await page.locator("#itemName").fill("登山包");

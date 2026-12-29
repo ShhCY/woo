@@ -12,7 +12,7 @@ import { validateAttributeValue } from "../core/validation.ts";
 import { uid } from "../utils/id.ts";
 import { isEmptyAttribute } from "../utils/format.ts";
 export type Supplements = Record<string, Record<string, Value>>;
-export function missingFields(item: Item, category: string) {
+export function missingFields(item: Item, category: string | null) {
   return getApplicableAttributes(item.systemId, category).filter(
     (a) => a.required && isEmptyAttribute(getAttributeValue(item.id, a.id)),
   );
@@ -37,8 +37,15 @@ export function supplement(d: Inventory, item: Item, values: Supplements) {
       });
   }
 }
-export function planMove(items: Item[], system: string, category: string) {
-  if (!getSystem(system) || getCategory(category)?.systemId !== system)
+export function planMove(
+  items: Item[],
+  system: string,
+  category: string | null,
+) {
+  if (
+    !getSystem(system) ||
+    (category !== null && getCategory(category)?.systemId !== system)
+  )
     throw Error("请选择目标系统和分类");
   const required = getApplicableAttributes(system, category).filter(
     (a) => a.required,
@@ -57,7 +64,7 @@ export function planMove(items: Item[], system: string, category: string) {
   );
   let duplicates = 0;
   const rows = items
-    .filter((i) => i.categoryId !== category)
+    .filter((i) => i.systemId !== system || i.categoryId !== category)
     .map((item) => {
       const name = normalize(item);
       if (names.has(name)) duplicates++;
@@ -74,7 +81,7 @@ export function planMove(items: Item[], system: string, category: string) {
 export function moveItems(
   items: Item[],
   system: string,
-  category: string,
+  category: string | null,
   values: Supplements = {},
 ) {
   const { rows } = planMove(items, system, category);

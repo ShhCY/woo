@@ -37,6 +37,7 @@ for (const count of [500, 2000, 10000]) {
     const start = performance.now();
     assert.equal(getFilteredItems(first.systemId).length, count / 2);
     assert.equal(itemCount(), count);
+    assert.ok(first.categoryId);
     assert.equal(categoryCount(first.categoryId), count);
     assert.equal(totalQuantity(first.systemId), 2 * count);
     assert.equal(statusCount(0), count / 2);

@@ -6,22 +6,30 @@ import { computed } from "vue";
 const totals = computed(() => {
   const map = new Map<
     string | null,
-    { records: number; quantity: number; statuses: number[] }
+    {
+      records: number;
+      quantity: number;
+      uncategorized: number;
+      statuses: number[];
+    }
   >();
   const categoryTotals = new Map<string, number>();
   for (const item of db.items) {
     if (!current(item)) continue;
-    categoryTotals.set(
-      item.categoryId,
-      (categoryTotals.get(item.categoryId) ?? 0) + 1,
-    );
+    if (item.categoryId !== null)
+      categoryTotals.set(
+        item.categoryId,
+        (categoryTotals.get(item.categoryId) ?? 0) + 1,
+      );
     for (const key of [null, item.systemId]) {
       const group = map.get(key) ?? {
         records: 0,
         quantity: 0,
+        uncategorized: 0,
         statuses: [0, 0, 0, 0, 0],
       };
       group.records++;
+      if (item.categoryId === null) group.uncategorized++;
       group.quantity += item.quantity;
       group.statuses[item.status]++;
       map.set(key, group);
@@ -39,6 +47,9 @@ const totals = computed(() => {
   }
   return { map, subtree };
 });
+export function uncategorizedCount(id: string | null) {
+  return totals.value.map.get(id)?.uncategorized ?? 0;
+}
 export function itemCount(systemId: string | null = null) {
   return totals.value.map.get(systemId)?.records ?? 0;
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MatchMode from "./MatchMode.vue";
 import IconButton from "../components/ui/IconButton.vue";
 import { RadioGroupRoot, RadioGroupItem } from "reka-ui";
 import { X } from "@lucide/vue";
@@ -24,6 +25,7 @@ const emit = defineEmits(["close", "reset"]);
     </header>
     <fieldset>
       <legend>物品状态</legend>
+      <MatchMode label="状态匹配" v-model="state.excludeStatus" />
       <div class="filter-options">
         <label class="tag-filter-option"
           ><Checkbox
@@ -53,6 +55,7 @@ const emit = defineEmits(["close", "reset"]);
     </fieldset>
     <fieldset>
       <legend>标签</legend>
+      <MatchMode label="标签条件" v-model="state.excludeTags" />
       <TagChoices
         :tags="db.tagDefinitions"
         name="filterTag"
@@ -66,7 +69,7 @@ const emit = defineEmits(["close", "reset"]);
         aria-label="标签匹配"
         class="filter-options"
         ><RadioGroupItem
-          v-for="(label, mode) in { OR: '包含任一', AND: '同时包含' }"
+          v-for="(label, mode) in { OR: '匹配任一', AND: '匹配全部' }"
           :key="mode"
           :value="mode"
           class="tag-filter-option"

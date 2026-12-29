@@ -82,8 +82,7 @@ const values = computed(() =>
   Object.fromEntries(attributes.value.map((a) => [a.id, form.values[a.id]])),
 );
 async function save() {
-  if (!form.name.trim() || !form.system || !form.category)
-    throw Error("请填写名称并选择系统和分类");
+  if (!form.name.trim() || !form.system) throw Error("请填写名称并选择系统");
   if (!Number.isSafeInteger(form.quantity) || form.quantity < 1)
     throw Error("数量必须为正整数");
   for (const a of attributes.value) {
@@ -104,7 +103,7 @@ async function save() {
       status: form.status,
       description: form.description.trim(),
       systemId: form.system,
-      categoryId: form.category,
+      categoryId: form.category || null,
     },
     form.tags,
     values.value,
@@ -115,6 +114,9 @@ async function save() {
     Object.assign(state, {
       keyword: "",
       categoryId: null,
+      categoryScope: "all",
+      excludeTags: false,
+      excludeStatus: false,
       statuses: [],
       tagIds: [],
     });
@@ -157,7 +159,7 @@ async function save() {
       >
         本系统已有 {{ matches.length }} 条同名记录。可继续保存。
         <div v-for="m in matches" :key="m.id">
-          {{ getCategoryPath(m.categoryId) }} × {{ m.quantity }} ·
+          {{ getCategoryPath(m.categoryId) || "未分类" }} × {{ m.quantity }} ·
           {{ STATUS[m.status].name }}
           {{ Object.values(m.visible).join("、") }}
           {{

@@ -17,10 +17,17 @@ import StatusBadge from "../components/ui/StatusBadge.vue";
 import Tag from "../components/shared/Tag.vue";
 const emit = defineEmits(["reset", "add"]);
 const items = computed(() => getFilteredItems(state.systemId));
+const categoryLabel = computed(() =>
+  state.categoryScope === "categorized"
+    ? "已分类"
+    : state.categoryScope === "uncategorized"
+      ? "未分类"
+      : getCategoryPath(state.categoryId),
+);
 const filtered = computed(
   () =>
     state.keyword ||
-    state.categoryId ||
+    categoryLabel.value ||
     state.statuses.length ||
     state.tagIds.length,
 );
@@ -90,32 +97,36 @@ function selectAll(checked: boolean | string) {
     <div v-else class="inventory-results">
       <span>{{ items.length }} 条物品</span
       ><FilterChip
-        v-if="state.categoryId"
+        v-if="categoryLabel"
         data-remove-filter="category"
         class="cat-chip"
-        :label="getCategoryPath(state.categoryId)"
-        @click="state.categoryId = null"
-        ><span class="truncate">{{
-          getCategoryPath(state.categoryId)
-        }}</span></FilterChip
+        :label="categoryLabel"
+        @click="
+          state.categoryId = null;
+          state.categoryScope = 'all';
+        "
+        ><span class="truncate">{{ categoryLabel }}</span></FilterChip
       >
       <FilterChip
         v-for="code in state.statuses"
         :key="code"
-        :label="STATUS[code].name"
+        :label="(state.excludeStatus ? '排除：' : '') + STATUS[code].name"
         data-remove-filter="status"
         :data-code="code"
         @click="state.statuses = state.statuses.filter((x) => x !== code)"
-        ><StatusBadge :code="code"
+        >{{ state.excludeStatus ? "排除：" : "" }}<StatusBadge :code="code"
       /></FilterChip>
       <FilterChip
         v-for="id in state.tagIds"
         :key="'tag' + id"
-        :label="getTag(id)?.name || '标签'"
+        :label="
+          (state.excludeTags ? '排除：' : '') + (getTag(id)?.name || '标签')
+        "
         data-remove-filter="tag"
         :data-tag="id"
         @click="state.tagIds = state.tagIds.filter((x) => x !== id)"
-        ><Tag v-if="getTag(id)" :tag="getTag(id)!" /></FilterChip
+        >{{ state.excludeTags ? "排除：" : ""
+        }}<Tag v-if="getTag(id)" :tag="getTag(id)!" /></FilterChip
       ><Button
         variant="ghost"
         class="btn"

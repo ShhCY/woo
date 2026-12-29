@@ -113,6 +113,7 @@ export function validateImportedDB(input: unknown): input is Inventory {
     if (item.sourceItemId === item.id) throw Error("归档来源不能指向自身");
 
     if (
+      item.categoryId !== null &&
       (categories.has(item.categoryId) ||
         (!item.archivedAt && !item.deletedAt)) &&
       categories.get(item.categoryId)?.systemId !== item.systemId
@@ -148,7 +149,11 @@ export function validateImportedDB(input: unknown): input is Inventory {
     throw new Error("存在无效的物品系统引用");
   if (
     data.items.some(
-      (x) => !x.archivedAt && !x.deletedAt && !categoryIds.has(x.categoryId),
+      (x) =>
+        !x.archivedAt &&
+        !x.deletedAt &&
+        x.categoryId !== null &&
+        !categoryIds.has(x.categoryId),
     )
   )
     throw new Error("存在无效的物品分类引用");

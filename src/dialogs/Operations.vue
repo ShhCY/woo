@@ -72,12 +72,16 @@ const f = reactive({
   replacements: Object.fromEntries(
     items.map((i) => [
       i.id,
-      db.categories.some((c) => c.id === i.categoryId) ? i.categoryId : "",
+      db.categories.some((c) => c.id === i.categoryId)
+        ? (i.categoryId ?? "")
+        : "",
     ]),
   ),
 });
 const plan = computed(() =>
-  op === "categoryId" && f.target ? planMove(items, f.system, f.target) : null,
+  op === "categoryId" && f.system
+    ? planMove(items, f.system, f.target || null)
+    : null,
 );
 const missing = computed(() => plan.value?.rows.filter((r) => r.fields.length));
 const initial = JSON.stringify(f);
@@ -87,8 +91,6 @@ const categories = (id: string) =>
   db.categories.filter((c) => c.systemId === id).sort(compareOrder);
 async function submit() {
   if (p.kind === "restore") {
-    if (items.some((i) => !f.replacements[i.id]))
-      throw Error("请为每条记录选择或新建分类");
     p.finish(f.replacements, f.values);
     closeModal();
     return;
@@ -137,7 +139,7 @@ async function submit() {
           " 条记录移动到「" +
           getSystem(f.system)?.name +
           " / " +
-          getCategoryPath(f.target) +
+          (getCategoryPath(f.target) || "未分类") +
           "」？" +
           (skip ? "跳过 " + skip + " 条已在此分类的记录。" : "") +
           warning,
@@ -145,7 +147,7 @@ async function submit() {
       ))
     )
       return;
-    moveItems(items, f.system, f.target, f.values);
+    moveItems(items, f.system, f.target || null, f.values);
     closeModal();
     state.selection = null;
     showToast("已移动 " + count + " 条记录");
@@ -237,9 +239,10 @@ async function submit() {
             :id="'restore-' + row.id"
             :categories="categories(row.systemId)"
             v-model="f.replacements[row.id]"
+            empty="未分类"
             :data-reassign="row.id" /></FormField
         ><AttributeFields
-          v-if="f.replacements[row.id] && !(row.deletedAt && row.archivedAt)"
+          v-if="!(row.deletedAt && row.archivedAt)"
           :attributes="missingFields(row, f.replacements[row.id])"
           :values="f.values[row.id]"
         /></section

@@ -116,7 +116,7 @@ test("移动物品切换目标系统后清空分类，支持新建与确认", as
   await page.locator('[data-pick-category="cat-furniture"]').click();
   await page.locator("#moveSystemButton").click();
   await page.locator('[data-choice="sys-digital"]').click();
-  await expect(page.locator("#moveCategoryButton")).toHaveText("请选择分类");
+  await expect(page.locator("#moveCategoryButton")).toHaveText("未分类");
   await page.locator("#moveAddCategory").click();
   await page.locator("#categoryName").fill("新分类");
   await page.locator("#saveCategoryBtn").click();

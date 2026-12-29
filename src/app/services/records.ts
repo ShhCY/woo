@@ -71,7 +71,7 @@ export function changeRecords(
   area: string,
   action: string,
   merge = false,
-  replacements: Record<string, string> = {},
+  replacements: Record<string, string | null> = {},
   values: Supplements = {},
 ) {
   updateDB(
@@ -84,8 +84,8 @@ export function changeRecords(
       if (rows.length !== ids.size) throw Error("记录已变化，请重新选择");
       if (action === "purge" && area === "trash") return removeItems(d, ids);
       for (const row of rows) {
-        if (action === "restore" && replacements[row.id])
-          row.categoryId = replacements[row.id];
+        if (action === "restore" && Object.hasOwn(replacements, row.id))
+          row.categoryId = replacements[row.id] || null;
         if (action === "restore" && !(area === "trash" && row.archivedAt))
           supplement(d, row, values);
         if (action === "delete") row.deletedAt = new Date().toISOString();

@@ -12,7 +12,10 @@ export async function deleteCategory(categoryId: string) {
   const ids = getDescendantCategoryIds(categoryId);
   const rows: [string, number][] = [
     ["子分类", ids.length - 1],
-    ["物品记录", db.items.filter((x) => ids.includes(x.categoryId)).length],
+    [
+      "物品记录",
+      db.items.filter((x) => x.categoryId && ids.includes(x.categoryId)).length,
+    ],
     [
       "属性定义",
       db.attributeDefinitions.filter(

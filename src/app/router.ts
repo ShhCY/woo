@@ -37,6 +37,9 @@ export function rememberPage() {
     page,
     systemId,
     categoryId,
+    categoryScope,
+    excludeTags,
+    excludeStatus,
     view,
     sort,
     categoryTreeMode,
@@ -49,6 +52,9 @@ export function rememberPage() {
   preferences.last = { page, systemId };
   preferences[viewKey()] = {
     categoryId,
+    categoryScope,
+    excludeTags,
+    excludeStatus,
     view,
     sort,
     categoryTreeMode,
@@ -80,6 +86,14 @@ export function restorePage(page: unknown, systemId: unknown) {
   state.categoryId = inSystem(saved.categoryId)
     ? (saved.categoryId ?? null)
     : null;
+  state.categoryScope =
+    !state.categoryId &&
+    (saved.categoryScope === "categorized" ||
+      saved.categoryScope === "uncategorized")
+      ? saved.categoryScope
+      : "all";
+  state.excludeTags = saved.excludeTags === true;
+  state.excludeStatus = saved.excludeStatus === true;
   state.view = saved.view === "card" ? "card" : "list";
   state.sort = isItemSort(saved.sort) ? saved.sort : "updatedAt-desc";
   state.categoryTreeMode = !!saved.categoryTreeMode;

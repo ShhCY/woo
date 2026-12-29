@@ -26,6 +26,7 @@ const limit = computed(() => (props.card ? 2 : 3));
 function filterPath() {
   if (state.selection) return pick();
   state.categoryId = props.item.categoryId;
+  state.categoryScope = state.categoryId ? "all" : "uncategorized";
   if (getCategory(state.categoryId)?.parentId) state.categoryTreeMode = true;
   expandParents(state.categoryId, state.expandedCategories);
 }

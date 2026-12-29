@@ -68,7 +68,7 @@ function addCategory() {
     ><CategoryField
       :id="prefix + 'CategoryButton'"
       :categories="db.categories.filter((c) => c.systemId === system)"
-      :empty="optional ? '全部分类' : undefined"
+      :empty="optional ? '全部分类' : '未分类'"
       :disabled="!system"
       v-model="category"
     />

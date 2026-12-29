@@ -46,7 +46,8 @@ export async function applyRecords(
         ? rows.filter(
             (i) =>
               ids.has(i.id) &&
-              (!db.categories.some((c) => c.id === i.categoryId) ||
+              ((i.categoryId !== null &&
+                !db.categories.some((c) => c.id === i.categoryId)) ||
                 (!(trash && i.archivedAt) &&
                   missingFields(i, i.categoryId).length > 0)),
           )

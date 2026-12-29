@@ -61,7 +61,12 @@ function edit(copy = false) {
             class="detail-info-item"
             v-for="[label, value] in [
               ['所属系统', getSystem(item.systemId)?.name],
-              ['所属分类', getCategoryPath(item.categoryId) || '原分类已失效'],
+              [
+                '所属分类',
+                item.categoryId === null
+                  ? '未分类'
+                  : getCategoryPath(item.categoryId) || '原分类已失效',
+              ],
               ['数量', '× ' + item.quantity],
             ]"
             :key="label"

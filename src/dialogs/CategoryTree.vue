@@ -63,6 +63,7 @@ function update(ids: string[]) {
     >
       <span class="tree-all-label">{{ empty }}</span><slot name="all-count" />
     </button>
+    <slot name="filters" />
     <TreeRoot
       v-if="categories.length"
       aria-label="分类"

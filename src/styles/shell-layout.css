@@ -135,6 +135,9 @@
   flex: 1;
   overflow-wrap: anywhere;
 }
+#woo .workspace:not(:has(#treeDock)) {
+  display: block;
+}
 #woo .workspace {
   display: grid;
   grid-template-columns: 190px minmax(0, 1fr);
@@ -217,6 +220,9 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(88px, 1.55fr);
     gap: 6px;
+  }
+  #woo .inventory-tools:not(:has(#openTree)) {
+    grid-template-columns: 1fr 1fr 1.55fr;
   }
   #woo .inventory-search,
   #woo .inventory-display {

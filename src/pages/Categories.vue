@@ -1,19 +1,35 @@
 <script setup lang="ts">
-import { Button } from "../components/ui/button";
-
 import CategoryTree from "../dialogs/CategoryTree.vue";
-import { openModal } from "../app/components/modal.ts";
+
 import { db } from "../app/core/database.ts";
 import { computed } from "vue";
 import { state } from "../app/state.ts";
 import { getCategory } from "../app/core/query.ts";
-import { categoryCount, itemCount } from "../app/services/statistics.ts";
+import {
+  categoryCount,
+  itemCount,
+  uncategorizedCount,
+} from "../app/services/statistics.ts";
 import { ToggleGroupRoot, ToggleGroupItem } from "reka-ui";
 const emit = defineEmits(["close"]);
 const visible = computed(() =>
   db.categories.filter((c) => c.systemId === state.systemId),
 );
-function choose(id: string | null) {
+const fixed = computed(() => {
+  const n = uncategorizedCount(state.systemId),
+    total = itemCount(state.systemId);
+  return [
+    { scope: "all" as const, label: "全部物品", count: total },
+    ...(n && n < total
+      ? [
+          { scope: "uncategorized" as const, label: "未分类", count: n },
+          { scope: "categorized" as const, label: "已分类", count: total - n },
+        ]
+      : []),
+  ];
+});
+function choose(id: string | null, scope: typeof state.categoryScope = "all") {
+  state.categoryScope = scope;
   state.categoryId = id;
   emit("close");
 }
@@ -61,30 +77,26 @@ function toggleMode() {
           :top-only="!state.categoryTreeMode"
           :expanded="state.expandedCategories"
           @expand="state.expandedCategories = $event"
-          empty="全部分类"
           @choose="choose($event || null)"
           ><template #count="{ row }"
             ><small>{{ categoryCount(row.id) }}</small></template
-          ><template #all-count
-            ><small>{{ itemCount(state.systemId) }}</small></template
-          ></CategoryTree
-        >
-        <Button
-          variant="ghost"
-          v-if="!visible.length"
-          class="btn small"
-          @click="
-            emit('close');
-            openModal({
-              kind: 'definition',
-              type: 'category',
-              systemId: state.systemId!,
-              id: null,
-            });
-          "
-        >
-          新建分类
-        </Button>
+          ><template #filters>
+            <button
+              v-for="row in fixed"
+              :key="row.scope"
+              type="button"
+              class="tree-all"
+              :aria-pressed="
+                !state.categoryId && state.categoryScope === row.scope
+              "
+              :data-category-filter="row.scope === 'all' ? '' : undefined"
+              @click="choose(null, row.scope)"
+            >
+              <span class="tree-all-label">{{ row.label }}</span
+              ><small>{{ row.count }}</small>
+            </button>
+            <hr v-if="fixed.length > 1" class="my-1" /> </template
+        ></CategoryTree>
       </div>
     </div>
   </section>

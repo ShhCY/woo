@@ -24,6 +24,25 @@ import Stats from "./Stats.vue";
 
 import Inventory from "./Inventory.vue";
 import Categories from "./Categories.vue";
+import { db } from "../app/core/database";
+import { itemCount, uncategorizedCount } from "../app/services/statistics";
+const hasCategories = computed(() =>
+  db.categories.some((c) => c.systemId === state.systemId),
+);
+watch(
+  () => [
+    state.categoryScope,
+    hasCategories.value,
+    uncategorizedCount(state.systemId),
+    itemCount(state.systemId),
+  ],
+  () => {
+    const n = uncategorizedCount(state.systemId);
+    if (!hasCategories.value || !n || n === itemCount(state.systemId))
+      state.categoryScope = "all";
+  },
+  { immediate: true },
+);
 const system = computed(() => getSystem(state.systemId));
 const sheet = ref<HTMLElement>(),
   showTree = ref(false);
@@ -41,6 +60,9 @@ watch(
     state.tagIds,
     state.tagMatch,
     state.categoryId,
+    state.categoryScope,
+    state.excludeStatus,
+    state.excludeTags,
   ],
   () => {
     state.selection = null;
@@ -57,9 +79,12 @@ function reset(all = false) {
   state.statuses = [];
   state.tagIds = [];
   state.tagMatch = "OR";
+  state.excludeStatus = false;
+  state.excludeTags = false;
   if (all) {
     state.keyword = "";
     state.categoryId = null;
+    state.categoryScope = "all";
   }
 }
 function selectStat(code: string) {
@@ -88,17 +113,18 @@ function settings(id: string) {
     /></PageHeader>
     <Stats :system-id="system.id" @choose="selectStat" />
     <div class="workspace">
-      <aside id="treeDock">
+      <aside v-if="hasCategories" id="treeDock">
         <Categories v-if="!showTree" />
       </aside>
       <Sheet title="分类" v-model="showTree" id="categorySheet"
         ><div ref="sheet"><Categories @close="showTree = false" /></div
       ></Sheet>
       <section class="inventory-section">
-        <InventoryToolbar @tree="showTree = true" @reset="reset()" /><Inventory
-          @add="add"
-          @reset="reset"
-        />
+        <InventoryToolbar
+          :has-categories="hasCategories"
+          @tree="showTree = true"
+          @reset="reset()"
+        /><Inventory @add="add" @reset="reset" />
       </section></div
   ></template>
   <Empty v-else>系统不存在或已删除</Empty>

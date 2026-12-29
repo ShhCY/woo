@@ -35,6 +35,7 @@ const counts = computed(() => {
   const totals = new Map<string, { records: number; quantity: number }>();
   for (const i of db.items.filter(current)) {
     const key = systemId ? i.categoryId : i.systemId;
+    if (key === null) continue;
     const t = totals.get(key) ?? { records: 0, quantity: 0 };
     t.records++;
     t.quantity += i.quantity;

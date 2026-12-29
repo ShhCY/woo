@@ -84,10 +84,15 @@ export function getFilteredItems(systemId: string | null) {
   return sortItems(
     db.items.filter(current).filter((item) => {
       if (systemId && item.systemId !== systemId) return false;
-      if (categories && !categories.has(item.categoryId)) return false;
+      if (state.categoryScope === "uncategorized" && item.categoryId !== null)
+        return false;
+      if (state.categoryScope === "categorized" && item.categoryId === null)
+        return false;
+      if (categories && (!item.categoryId || !categories.has(item.categoryId)))
+        return false;
       if (
         state.statuses.length &&
-        !state.statuses.includes(String(item.status))
+        state.statuses.includes(String(item.status)) === state.excludeStatus
       )
         return false;
       if (state.tagIds.length) {
@@ -96,7 +101,7 @@ export function getFilteredItems(systemId: string | null) {
           state.tagMatch === "AND"
             ? state.tagIds.every((id) => ids.includes(id))
             : state.tagIds.some((id) => ids.includes(id));
-        if (!matched) return false;
+        if (matched === state.excludeTags) return false;
       }
       return !state.keyword.trim() || matchesItem(item, state.keyword);
     }),

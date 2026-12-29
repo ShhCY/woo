@@ -15,20 +15,7 @@ export function openItemModal(
         id: null,
         afterCreate: (sys) => openItemModal(sys),
       });
-    const target =
-      systemId ??
-      (db.systems.length === 1 || db.categories.length === 0
-        ? db.systems[0].id
-        : null);
-    if (target && !db.categories.some((c) => c.systemId === target))
-      return openModal({
-        kind: "definition",
-        type: "category",
-        systemId: target,
-        id: null,
-        afterCreate: (cat) => openItemModal(target, cat),
-      });
-    systemId = target;
+    if (!systemId && db.systems.length === 1) systemId = db.systems[0].id;
   }
   const item = getItem(id || copyId);
   openModal({

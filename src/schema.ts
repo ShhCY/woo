@@ -28,7 +28,7 @@ export const inventory = z.looseObject({
   items: entity
     .extend({
       systemId: id,
-      categoryId: id,
+      categoryId: id.nullable(),
       description: z.string(),
       avatar: z.string().optional(),
       createdAt: timestamp,
