@@ -165,3 +165,27 @@ test("字段标题旁新增按钮与同行控件对齐，多选属性可增删",
   await page.getByRole("button", { name: "移除选项一" }).click();
   await expect(page.getByRole("button", { name: "移除选项一" })).toHaveCount(0);
 });
+
+for (const width of [375, 1440])
+  test("表单和筛选控件等高 " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 860 });
+    await page.goto("./#/systems/sys-home");
+    const check = async (selector: string, count: number) => {
+      const rows = page.locator(selector);
+      await expect(rows).toHaveCount(count);
+      await expect(rows.first()).toBeVisible();
+      expect(
+        await rows.evaluateAll((els) =>
+          els.map((el) => el.getBoundingClientRect().height),
+        ),
+      ).toEqual(Array(count).fill(width === 375 ? 44 : 36));
+    };
+    await page.locator("#openFilters").click();
+    await check("#inventoryFilters .view-toggle", 3);
+    await page.keyboard.press("Escape");
+    await page.locator("#addItemBtn").click();
+    await check(
+      "#itemName,#itemSystemButton,#itemCategoryButton,#itemStatusButton,#itemQuantity",
+      5,
+    );
+  });

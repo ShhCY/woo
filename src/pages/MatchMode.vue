@@ -28,12 +28,4 @@ const exclude = defineModel<boolean>({ required: true });
   width: fit-content;
   margin-bottom: 8px;
 }
-.mode button {
-  min-height: 32px;
-}
-@media (pointer: coarse) {
-  .mode button {
-    min-height: 44px;
-  }
-}
 </style>

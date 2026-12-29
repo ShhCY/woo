@@ -108,7 +108,7 @@ select:focus {
   background: white;
   color: var(--muted);
 }
-.view-toggle button.active {
+.view-toggle button:is(.active, [data-state="checked"]) {
   background: var(--primary-light);
   color: var(--primary-text);
 }
@@ -697,4 +697,13 @@ button[data-slot="checkbox"][aria-checked="mixed"] {
   .woo-more [role="menuitem"] {
     min-height: 44px;
   }
+}
+
+#inventoryFilters .view-toggle {
+  width: fit-content;
+  height: var(--toolbar-height);
+}
+#inventoryFilters .view-toggle button {
+  padding-block: 0;
+  min-height: 0;
 }

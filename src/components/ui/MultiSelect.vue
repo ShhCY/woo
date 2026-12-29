@@ -10,7 +10,7 @@ import {
   ComboboxEmpty,
   ComboboxTrigger,
 } from "reka-ui";
-import { ChevronDown } from "@lucide/vue";
+import { ChevronDown, X } from "@lucide/vue";
 defineProps<{
   options: string[];
   label: string;
@@ -53,7 +53,7 @@ const model = defineModel<string[]>({ default: () => [] });
         :aria-label="'移除' + v"
         @click="model = model.filter((x) => x !== v)"
       >
-        {{ v }} ×
+        {{ v }} <X :size="16" aria-hidden="true" />
       </button>
     </div>
   </ComboboxRoot>

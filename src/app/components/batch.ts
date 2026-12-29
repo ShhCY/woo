@@ -54,5 +54,6 @@ export function applyItems(
     changed
       ? (op === "delete" ? "已删除" : "已更新") + " " + changed + " 项"
       : "没有变化",
+    changed ? "success" : "info",
   );
 }

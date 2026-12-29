@@ -104,8 +104,23 @@ button.disclosure {
   width: var(--icon-small);
   height: var(--icon-small);
 }
-.woo-form-field .scope-picker {
-  height: 40px;
+.form-group :is(button, input).form-control,
+.stepper :is(input, button) {
+  height: var(--toolbar-height);
+  padding-block: 0;
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .field-heading button.create-action {
+    position: relative;
+  }
+  .field-heading button.create-action::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+  .woo-form-field .field-heading {
+    margin-bottom: 10px;
+  }
 }
 .woo-form-field {
   min-width: 0;
@@ -113,11 +128,6 @@ button.disclosure {
 #categorySheet .panel-header .actions {
   width: auto;
   flex: none;
-}
-@media (max-width: 767px) {
-  .woo-form-field .scope-picker {
-    height: 44px;
-  }
 }
 .move-values {
   margin-top: 16px;

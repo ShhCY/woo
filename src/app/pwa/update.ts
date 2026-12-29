@@ -198,7 +198,7 @@ export async function checkUpdate(manual = false) {
     }
     if (manual && data.version !== APP_VERSION)
       feedback("正在更新至 v" + data.version + "…", true);
-    else if (manual) showToast("已是最新版本", "success", "woo-update");
+    else if (manual) feedback("正在更新…", true);
 
     if (!registration.installing) await registration.update();
     if (!target) return;

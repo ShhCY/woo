@@ -36,10 +36,7 @@ const emit = defineEmits(["close", "reset"]);
             code="0"
             label="全部"
         /></label>
-        <label
-          class="tag-filter-option"
-          v-for="[id, label] in statusChoices"
-          :key="id"
+        <label v-for="[id, label] in statusChoices" :key="id"
           ><Checkbox
             name="filterStatus"
             :value="id"
@@ -67,12 +64,11 @@ const emit = defineEmits(["close", "reset"]);
       <RadioGroupRoot
         v-model="state.tagMatch"
         aria-label="标签匹配"
-        class="filter-options"
+        class="view-toggle"
         ><RadioGroupItem
           v-for="(label, mode) in { OR: '匹配任一', AND: '匹配全部' }"
           :key="mode"
           :value="mode"
-          class="tag-filter-option"
           >{{ label }}</RadioGroupItem
         ></RadioGroupRoot
       >

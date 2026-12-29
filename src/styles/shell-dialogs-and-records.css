@@ -21,7 +21,6 @@
   min-height: 0;
 }
 @media (max-width: 767px), (pointer: coarse) {
-  button.create-action,
   #woo .page-header #systemSettings,
   .modal-header .icon-btn {
     width: 44px;

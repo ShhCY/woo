@@ -4,7 +4,6 @@ import IconButton from "../components/ui/IconButton.vue";
 import { checkUpdate, checking } from "../app/pwa/update";
 
 import {
-  VisuallyHidden,
   DialogRoot,
   DialogContent,
   DialogTitle,
@@ -17,7 +16,15 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "reka-ui";
-import { Settings, Keyboard, RefreshCw, Download, Info, X } from "@lucide/vue";
+import {
+  ExternalLink,
+  Settings,
+  Keyboard,
+  RefreshCw,
+  Download,
+  Info,
+  X,
+} from "@lucide/vue";
 import { singleKeys } from "../composables/useShortcuts";
 
 import { useLayout } from "../breakpoints";
@@ -269,30 +276,37 @@ function focusTrigger() {
           class="modal about-card about-dialog"
           :aria-describedby="undefined"
           @close-auto-focus.prevent="focusTrigger"
-          ><VisuallyHidden as-child
-            ><DialogTitle>关于东西</DialogTitle></VisuallyHidden
-          >
+          ><DialogTitle class="about-heading">关于东西</DialogTitle>
           <div class="about-close">
             <IconButton hide-tooltip label="关闭" @click="showing = false"
               ><X :size="20"
             /></IconButton>
           </div>
           <div class="modal-body">
-            <img
-              :src="'/woo/assets/images/logo.svg'"
-              width="64"
-              height="64"
-              alt=""
-            />
-            <strong>东西 Woo</strong
-            ><span class="muted app-version">v{{ APP_VERSION }}</span>
-            <p>支持离线使用、本地备份和多设备同步</p>
-            <div class="author muted">作者　{{ APP_AUTHOR }}</div>
-          </div></DialogContent
-        ></DialogOverlay
-      ></DialogPortal
-    ></DialogRoot
-  >
+            <div class="about-brand">
+              <img
+                :src="'/woo/assets/images/logo.svg'"
+                width="48"
+                height="48"
+                alt=""
+              /><strong>东西 Woo</strong>
+            </div>
+            <dl>
+              <dt>版本</dt>
+              <dd class="app-version">v{{ APP_VERSION }}</dd>
+              <dt>作者</dt>
+              <dd>{{ APP_AUTHOR }}</dd>
+              <dt>项目地址</dt>
+              <dd>
+                <a
+                  href="https://github.com/ShhCY/woo"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >GitHub <ExternalLink :size="16"
+                /></a>
+              </dd>
+            </dl></div></DialogContent></DialogOverlay></DialogPortal
+  ></DialogRoot>
 </template>
 <style scoped>
 .sidebar-tools {
@@ -303,36 +317,50 @@ function focusTrigger() {
 .modal.about-card {
   position: relative;
   width: min(360px, calc(100vw - 24px));
-  text-align: center;
+  text-align: left;
 }
-.about-close {
-  z-index: 1;
-  position: absolute;
-  top: 8px;
-  right: 8px;
-}
-.about-card .modal-body {
-  padding: 36px 20px 22px;
-}
-.about-card img {
-  display: block;
-  margin: 0 auto 16px;
-}
-.about-card strong {
-  display: block;
-  font-size: 20px;
+.about-heading {
+  margin: 0;
+  padding: 18px 20px 0;
+  font-size: 16px;
   font-weight: 600;
 }
-.app-version {
-  display: block;
-  margin-top: 4px;
-  font-size: 13px;
+.about-close {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+}
+.about-card .modal-body {
+  padding: 22px 20px 16px;
+}
+.about-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 20px;
+}
+.about-card dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  row-gap: 12px;
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.about-card dt {
+  color: var(--muted);
+}
+.about-card dd {
+  margin: 0;
+  text-align: right;
   font-weight: 400;
 }
-.about-card p {
-  margin: 20px 0;
-  font-size: 14px;
-  line-height: 1.6;
+.about-card a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--primary-text);
 }
 .settings-row:enabled:hover {
   background: var(--hover);
@@ -385,10 +413,5 @@ function focusTrigger() {
 .settings-row:disabled {
   opacity: 0.5;
   cursor: default;
-}
-.author {
-  margin-top: 16px;
-  border-top: 1px solid var(--line);
-  padding-top: 16px;
 }
 </style>

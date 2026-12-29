@@ -157,6 +157,12 @@ for (const broken of [false, true]) {
             else {
               await page.locator("#appSettings").click();
               await page.locator("#checkUpdate").click();
+              await expect(
+                page.getByText("正在更新…", { exact: true }),
+              ).toBeVisible();
+              await expect(
+                page.getByText("已是最新版本", { exact: true }),
+              ).toHaveCount(0);
             }
             await expect(meta).toHaveAttribute("content", build, {
               timeout: 20000,

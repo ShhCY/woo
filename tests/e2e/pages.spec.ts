@@ -515,6 +515,10 @@ for (const width of [320, 1280]) {
     await expect(
       page.getByRole("dialog", { name: "关于东西" }),
     ).not.toContainText("个人物品管理工具");
+    await expect(page.locator(".about-card a")).toHaveAttribute(
+      "href",
+      "https://github.com/ShhCY/woo",
+    );
     const about = (await page.locator(".about-card").boundingBox())!;
     const close = (await page.locator(".about-close").boundingBox())!;
     expect(about.x + about.width - close.x - close.width).toBeLessThan(12);

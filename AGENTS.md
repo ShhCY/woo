@@ -24,7 +24,7 @@
 - 库存变更只走 `updateDB` 或 `replaceDB`。草稿、批量选择及异步操作须按原因接入[更新保护](docs/项目架构.md#pwa-与更新)。修改更新流程时验证多窗口等待、同版本重部署及新版启动反馈。
 - 修改分类、移动或恢复时，覆盖系统直属物品、无效引用及跨系统同为未分类的情况，遵循[数据模型](docs/数据模型.md)。
 - 修改[侧栏](src/pages/Sidebar.vue)时复用顶部图标按钮，桌面菜单与移动面板共用操作定义，验证键盘、触控、关闭后的焦点及独立安装模式。
-- Toast 统一走 [showToast](src/app/components/feedback.ts)，按操作结果选择语义和图标。
+- Toast 统一走 [showToast](src/app/components/feedback.ts)，按操作结果选择语义和图标。检查更新时按构建判断是否最新。
 - 快捷键通过[统一入口](src/composables/useShortcuts.ts)分发，按[UI 规范](docs/UI设计规范.md)检查输入、弹层和选择范围。
 - 测试仅用隔离环境、虚构库存和模拟同步服务，禁用真实密钥和线上命名空间。
 - `docs/` 只保留现行规范。同一规则在一处详述，其他文档链接引用。版本历史仅写入 [CHANGELOG](CHANGELOG.md)。

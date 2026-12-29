@@ -38,14 +38,19 @@ export function showToast(
   message: string,
   kind: ToastKind = "success",
   id?: string,
+  persistent = false,
 ) {
-  const persistent = kind === "error" && !id;
+  const durations = { success: 2500, info: 3000, warning: 4000, error: 5000 };
   toast[kind](message, {
     id,
-    duration: persistent ? Infinity : id ? 3000 : 2200,
+    duration: persistent
+      ? Infinity
+      : id === "woo-update" && kind === "success"
+        ? 3000
+        : durations[kind],
     closeButton: persistent,
   });
 }
 export function reportError(message: string) {
-  showToast(message, "error");
+  showToast(message, "error", undefined, true);
 }
