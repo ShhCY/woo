@@ -47,7 +47,7 @@ async function copySQL() {
     const selection = window.getSelection();
     selection?.removeAllRanges();
     selection?.addRange(range);
-    showToast("已选中 SQL，请手动复制");
+    showToast("已选中 SQL，请手动复制", "info");
   }
 }
 </script>

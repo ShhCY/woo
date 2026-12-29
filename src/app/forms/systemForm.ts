@@ -9,7 +9,7 @@ export function openSystemModal(id: string | null = null) {
 }
 export async function deleteSystem(systemId: string) {
   const system = getSystem(systemId);
-  if (!system) return showToast("系统不存在或已删除");
+  if (!system) return showToast("系统不存在或已删除", "warning");
 
   const { categoryCount, itemCountInSystem, attributeCount } =
     systemReferences(systemId);

@@ -196,6 +196,9 @@ test("新版启动只提示一次，同版本、目标不符和普通重载保�
   await settings.click();
   await page.locator("#checkUpdate").click();
   await expect(page.getByText("已是最新版本", { exact: true })).toBeVisible();
+  await expect(
+    page.locator('[data-sonner-toast][data-type="success"] [data-icon] svg'),
+  ).toBeVisible();
   const previous = { version: "1.0.0", build: "0".repeat(40), target: build };
   for (const [marker, show] of [
     [previous, true],

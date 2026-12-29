@@ -33,10 +33,19 @@ export function ask(message: string, action = "确认", danger = false) {
     question.value = { message, action, danger, resolve };
   });
 }
-export function showToast(message: string, error = false) {
-  if (error) toast.error(message, { duration: Infinity, closeButton: true });
-  else toast.success(message, { duration: 2200 });
+export type ToastKind = "success" | "info" | "warning" | "error";
+export function showToast(
+  message: string,
+  kind: ToastKind = "success",
+  id?: string,
+) {
+  const persistent = kind === "error" && !id;
+  toast[kind](message, {
+    id,
+    duration: persistent ? Infinity : id ? 3000 : 2200,
+    closeButton: persistent,
+  });
 }
 export function reportError(message: string) {
-  showToast(message, true);
+  showToast(message, "error");
 }

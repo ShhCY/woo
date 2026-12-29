@@ -486,30 +486,16 @@ for (const width of [320, 1280]) {
     await page.goto("./#/systems/sys-home");
     if (width < 1024) await page.locator("#mobileMenuBtn").click();
     const settings = page.locator("#appSettings");
-    const navStyle = (el: Element) => {
-      const {
-        height,
-        padding,
-        margin,
-        color,
-        fontSize,
-        fontWeight,
-        borderRadius,
-      } = getComputedStyle(el);
-      return {
-        height,
-        padding,
-        margin,
-        color,
-        fontSize,
-        fontWeight,
-        borderRadius,
-      };
-    };
-    await expect(settings.locator("svg")).toHaveCount(0);
-    expect(await settings.evaluate(navStyle)).toEqual(
-      await page.locator('.nav-item[data-page="home"]').evaluate(navStyle),
-    );
+    await expect(settings).toHaveAccessibleName("设置");
+    await expect(settings.locator("svg")).toHaveCount(1);
+    const gear = (await settings.boundingBox())!;
+    const fold = (await page.locator(".sidebar-head .fold").boundingBox())!;
+    expect(gear.x + gear.width).toBeLessThanOrEqual(fold.x);
+    expect([gear.y, gear.width, gear.height]).toEqual([
+      fold.y,
+      fold.width,
+      fold.height,
+    ]);
     await settings.click();
     await expect(page.locator("#checkUpdate")).toBeVisible();
     await expect(page.locator(".settings-row svg")).toHaveCount(4);
@@ -526,6 +512,12 @@ for (const width of [320, 1280]) {
     if (width < 1024) await expect(page.locator("#sidebar")).toBeHidden();
     await page.locator("#aboutWoo").click();
     await expect(page.locator(".app-version")).toHaveText(/^v\d+\.\d+\.\d+$/);
+    await expect(
+      page.getByRole("dialog", { name: "关于东西" }),
+    ).not.toContainText("个人物品管理工具");
+    const about = (await page.locator(".about-card").boundingBox())!;
+    const close = (await page.locator(".about-close").boundingBox())!;
+    expect(about.x + about.width - close.x - close.width).toBeLessThan(12);
     await page.locator('.about-card [aria-label="关闭"]').click();
     await expect(
       page.locator(width < 1024 ? "#mobileMenuBtn" : "#appSettings"),

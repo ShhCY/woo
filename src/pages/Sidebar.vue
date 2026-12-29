@@ -4,6 +4,7 @@ import IconButton from "../components/ui/IconButton.vue";
 import { checkUpdate, checking } from "../app/pwa/update";
 
 import {
+  VisuallyHidden,
   DialogRoot,
   DialogContent,
   DialogTitle,
@@ -16,7 +17,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "reka-ui";
-import { Keyboard, RefreshCw, Download, Info, X } from "@lucide/vue";
+import { Settings, Keyboard, RefreshCw, Download, Info, X } from "@lucide/vue";
 import { singleKeys } from "../composables/useShortcuts";
 
 import { useLayout } from "../breakpoints";
@@ -141,7 +142,54 @@ function focusTrigger() {
           alt="东西 Logo"
         /><span class="brand-text">东西</span></a
       >
-      <NavigationButton v-if="desktop ? !shell.collapsed : shell.open" inside />
+      <div class="sidebar-tools">
+        <DropdownMenuRoot v-if="desktop" v-model:open="dropdown" :modal="false">
+          <DropdownMenuTrigger as-child
+            ><IconButton id="appSettings" label="设置" :hide-tooltip="dropdown"
+              ><Settings :size="20" /></IconButton></DropdownMenuTrigger
+          ><DropdownMenuPortal
+            ><DropdownMenuContent
+              class="woo-more settings-menu"
+              side="bottom"
+              align="end"
+              :side-offset="8"
+              :collision-padding="14"
+              aria-label="设置"
+            >
+              <template v-for="action in settings" :key="action.id">
+                <DropdownMenuSeparator
+                  v-if="action.id === 'checkUpdate'"
+                  class="settings-divider"
+                />
+                <DropdownMenuItem
+                  :id="action.id"
+                  class="settings-row"
+                  :disabled="action.disabled"
+                  @select="select(action.run)"
+                >
+                  <component :is="action.icon" :size="20" />{{ action.label }}
+                  <kbd
+                    v-if="action.id === 'shortcuts' && singleKeys"
+                    aria-hidden="true"
+                    >?</kbd
+                  >
+                </DropdownMenuItem></template
+              >
+            </DropdownMenuContent></DropdownMenuPortal
+          >
+        </DropdownMenuRoot>
+        <IconButton
+          v-else
+          id="appSettings"
+          label="设置"
+          aria-haspopup="dialog"
+          @click="mobileSettings"
+          ><Settings :size="20" /></IconButton
+        ><NavigationButton
+          v-if="desktop ? !shell.collapsed : shell.open"
+          inside
+        />
+      </div>
     </header>
     <div class="sidebar-scroll">
       <button
@@ -193,53 +241,6 @@ function focusTrigger() {
         </button>
       </div>
     </div>
-    <footer class="sidebar-footer">
-      <DropdownMenuRoot v-if="desktop" v-model:open="dropdown" :modal="false">
-        <DropdownMenuTrigger class="nav-item" id="appSettings"
-          >设置</DropdownMenuTrigger
-        >
-        <DropdownMenuPortal
-          ><DropdownMenuContent
-            class="woo-more settings-menu"
-            side="top"
-            align="start"
-            :side-offset="8"
-            :collision-padding="8"
-            aria-label="设置"
-          >
-            <template v-for="action in settings" :key="action.id">
-              <DropdownMenuSeparator
-                v-if="action.id === 'checkUpdate'"
-                class="settings-divider"
-              />
-              <DropdownMenuItem
-                :id="action.id"
-                class="settings-row"
-                :disabled="action.disabled"
-                @select="select(action.run)"
-              >
-                <component :is="action.icon" :size="20" />{{ action.label }}
-                <kbd
-                  v-if="action.id === 'shortcuts' && singleKeys"
-                  aria-hidden="true"
-                  >?</kbd
-                >
-              </DropdownMenuItem></template
-            >
-          </DropdownMenuContent></DropdownMenuPortal
-        >
-      </DropdownMenuRoot>
-      <button
-        v-else
-        id="appSettings"
-        type="button"
-        class="nav-item"
-        aria-haspopup="dialog"
-        @click="mobileSettings"
-      >
-        设置
-      </button>
-    </footer>
   </component>
   <Sheet title="设置" class="settings-sheet" v-model="sheet">
     <header>
@@ -268,50 +269,76 @@ function focusTrigger() {
           class="modal about-card about-dialog"
           :aria-describedby="undefined"
           @close-auto-focus.prevent="focusTrigger"
-          ><div class="modal-header">
-            <DialogTitle class="modal-title">关于东西</DialogTitle>
-            <IconButton hide-tooltip label="关闭" @click="showing = false">
-              <X :size="20" />
-            </IconButton>
+          ><VisuallyHidden as-child
+            ><DialogTitle>关于东西</DialogTitle></VisuallyHidden
+          >
+          <div class="about-close">
+            <IconButton hide-tooltip label="关闭" @click="showing = false"
+              ><X :size="20"
+            /></IconButton>
           </div>
           <div class="modal-body">
-            <div class="about-brand">
-              <img
-                :src="'/woo/assets/images/logo.svg'"
-                width="54"
-                height="54"
-                alt=""
-              />
-              <div>
-                <strong>东西 Woo</strong
-                ><span class="muted app-version">v{{ APP_VERSION }}</span>
-              </div>
-            </div>
-            <p>个人物品管理工具，支持离线使用、本地备份和多设备同步。</p>
-            <div class="author">
-              <span class="muted">作者</span>{{ APP_AUTHOR }}
-            </div>
-          </div>
-        </DialogContent></DialogOverlay
+            <img
+              :src="'/woo/assets/images/logo.svg'"
+              width="64"
+              height="64"
+              alt=""
+            />
+            <strong>东西 Woo</strong
+            ><span class="muted app-version">v{{ APP_VERSION }}</span>
+            <p>支持离线使用、本地备份和多设备同步</p>
+            <div class="author muted">作者　{{ APP_AUTHOR }}</div>
+          </div></DialogContent
+        ></DialogOverlay
       ></DialogPortal
     ></DialogRoot
   >
 </template>
 <style scoped>
-.about-card {
-  width: min(440px, calc(100vw - 24px));
+.sidebar-tools {
+  display: flex;
+  gap: 4px;
+  align-items: center;
 }
-
-.sidebar-footer {
-  flex: none;
-  border-top: 1px solid var(--line);
-  padding-block: 8px;
+.modal.about-card {
+  position: relative;
+  width: min(360px, calc(100vw - 24px));
+  text-align: center;
+}
+.about-close {
+  z-index: 1;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+.about-card .modal-body {
+  padding: 36px 20px 22px;
+}
+.about-card img {
+  display: block;
+  margin: 0 auto 16px;
+}
+.about-card strong {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+}
+.app-version {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 400;
+}
+.about-card p {
+  margin: 20px 0;
+  font-size: 14px;
+  line-height: 1.6;
 }
 .settings-row:enabled:hover {
   background: var(--hover);
 }
 :global(.settings-menu) {
-  width: var(--reka-dropdown-menu-trigger-width);
+  width: calc(var(--sidebar-width) - 2 * 14px - 1px);
 }
 .settings-divider {
   height: 1px;
@@ -339,8 +366,7 @@ function focusTrigger() {
   padding: 10px 14px calc(14px + env(safe-area-inset-bottom));
   border-radius: 16px 16px 0 0;
 }
-.settings-sheet header,
-.author {
+.settings-sheet header {
   display: flex;
   align-items: center;
   justify-content: space-between;

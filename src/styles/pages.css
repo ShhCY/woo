@@ -133,27 +133,6 @@
   line-height: 1.7;
   margin: var(--space-sm) 0 0;
 }
-.modal.about-card {
-  width: min(420px, 100%);
-}
-.about-brand {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-}
-.about-brand strong {
-  display: block;
-  font-size: 21px;
-  margin-bottom: var(--space-xs);
-}
-.app-version {
-  font-size: var(--font-md);
-  font-weight: 400;
-}
-.about-card p {
-  line-height: 1.8;
-  margin: 18px 0 0;
-}
 .sync-sql {
   background: #1f2937;
   color: #f1f5f9;

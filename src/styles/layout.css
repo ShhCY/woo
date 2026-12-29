@@ -45,9 +45,6 @@
     background: var(--hover);
   }
 }
-.nav-item[data-state="open"] {
-  background: var(--hover);
-}
 .nav-item.active {
   color: var(--primary-text);
 }

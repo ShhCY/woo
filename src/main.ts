@@ -1,4 +1,4 @@
-import { toast } from "vue-sonner";
+import { showToast } from "./app/components/feedback";
 import { APP_VERSION } from "./app/config";
 import { routes } from "./routes";
 import { createApp } from "vue";
@@ -38,10 +38,7 @@ async function boot() {
         saved.version !== APP_VERSION &&
         (!saved.target || saved.target === build);
       if (build && (legacy || switched))
-        toast.success("已更新至 v" + APP_VERSION, {
-          id: "woo-update",
-          duration: 3000,
-        });
+        showToast("已更新至 v" + APP_VERSION, "success", "woo-update");
     }
   } catch {
     /* Storage may be disabled. */

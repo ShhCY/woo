@@ -26,7 +26,7 @@ export function exportJSON() {
     "woo-inventory-data-" + new Date().toISOString().slice(0, 10) + ".json",
   );
 
-  showToast("正在导出");
+  showToast("正在导出", "info");
 }
 
 export async function importJSON(file: File) {

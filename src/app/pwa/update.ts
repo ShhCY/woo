@@ -1,8 +1,8 @@
 import { ref } from "vue";
 import { hasOverlay } from "../components/overlays";
-import { toast } from "vue-sonner";
+
 import { APP_VERSION } from "../config";
-import { question } from "../components/feedback";
+import { question, showToast, type ToastKind } from "../components/feedback";
 import { menu } from "../components/menu";
 import { panels } from "../components/modal";
 import { state } from "../state";
@@ -49,9 +49,9 @@ function blocker() {
   )
     return "transient";
 }
-function feedback(message: string, manual: boolean) {
+function feedback(message: string, manual: boolean, kind: ToastKind = "info") {
   offlineStatus.value = message;
-  if (manual) toast(message, { id: "woo-update", duration: 3000 });
+  if (manual) showToast(message, kind, "woo-update");
 }
 function postpone(
   reason: keyof typeof waitMessages | "transient" = "transient",
@@ -72,7 +72,7 @@ function fail() {
   const report = !!target?.manual;
   window.clearTimeout(retry);
   target = undefined;
-  feedback("更新失败，已保留当前版本", report);
+  feedback("更新失败，已保留当前版本", report, "error");
 }
 function reload() {
   if (reloading) return;
@@ -149,11 +149,11 @@ function observe(worker: ServiceWorker | null) {
 export async function checkUpdate(manual = false) {
   if (checking.value) return;
   if (!navigator.onLine) {
-    if (manual) feedback("当前离线，无法检查更新", true);
+    if (manual) feedback("当前离线，无法检查更新", true, "warning");
     return;
   }
   if (!registration || !current) {
-    if (manual) feedback("更新服务尚未就绪，请稍后重试", true);
+    if (manual) feedback("更新服务尚未就绪，请稍后重试", true, "warning");
     return;
   }
   checking.value = true;
@@ -182,7 +182,7 @@ export async function checkUpdate(manual = false) {
     if (data.build === current) {
       target = undefined;
       offlineStatus.value = "";
-      if (manual) toast("已是最新版本", { id: "woo-update" });
+      if (manual) showToast("已是最新版本", "success", "woo-update");
       return;
     }
     if (target?.build !== data.build)
@@ -198,7 +198,7 @@ export async function checkUpdate(manual = false) {
     }
     if (manual && data.version !== APP_VERSION)
       feedback("正在更新至 v" + data.version + "…", true);
-    else if (manual) toast("已是最新版本", { id: "woo-update" });
+    else if (manual) showToast("已是最新版本", "success", "woo-update");
 
     if (!registration.installing) await registration.update();
     if (!target) return;
@@ -207,7 +207,7 @@ export async function checkUpdate(manual = false) {
   } catch {
     lastCheck = 0;
     if (target && !registration.waiting && !registration.installing) fail();
-    else feedback("检查更新失败，已保留当前版本", manual);
+    else feedback("检查更新失败，已保留当前版本", manual, "error");
   } finally {
     clearTimeout(timer);
     checking.value = false;
