@@ -11,15 +11,14 @@ import {
 } from "reka-ui";
 import { useLayout } from "../breakpoints";
 import { searchFocus } from "../shell";
-import { useTemplateRef } from "vue";
-const searchInput = useTemplateRef<InstanceType<typeof Input>>("searchInput");
-searchFocus.on(() => searchInput.value?.focusAndSelect());
 import Input from "../components/ui/Input.vue";
 import SortButton from "../components/shared/SortButton.vue";
 import { useBackDismiss } from "../app/components/overlays";
-import { computed, ref } from "vue";
+import { computed, ref, useTemplateRef } from "vue";
 import Sheet from "../components/ui/Sheet.vue";
 import { state } from "../app/state";
+const searchInput = useTemplateRef<InstanceType<typeof Input>>("searchInput");
+searchFocus.on(() => searchInput.value?.focusAndSelect());
 defineProps<{ hasCategories: boolean }>();
 const emit = defineEmits(["tree", "reset"]);
 const filters = ref(false),

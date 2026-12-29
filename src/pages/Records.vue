@@ -12,13 +12,10 @@ import { useRecords } from "../composables/useRecords";
 import Select from "../components/ui/Select.vue";
 
 import { searchFocus } from "../shell";
-import { useTemplateRef } from "vue";
-const searchInput = useTemplateRef<InstanceType<typeof Input>>("searchInput");
-searchFocus.on(() => searchInput.value?.focusAndSelect());
 import Input from "../components/ui/Input.vue";
 import MoreMenu from "./MoreMenu.vue";
 import PageHeader from "./PageHeader.vue";
-import { ref, watch } from "vue";
+import { ref, watch, useTemplateRef } from "vue";
 import {
   archiveDialog,
   inspectRecord,
@@ -27,6 +24,8 @@ import {
 import { db } from "../app/core/database.ts";
 import { reasons, reasonName } from "../app/core/lifecycle.ts";
 import { state } from "../app/state.ts";
+const searchInput = useTemplateRef<InstanceType<typeof Input>>("searchInput");
+searchFocus.on(() => searchInput.value?.focusAndSelect());
 import SortButton from "../components/shared/SortButton.vue";
 import FilterChip from "../components/shared/FilterChip.vue";
 import {
