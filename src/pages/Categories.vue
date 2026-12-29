@@ -96,7 +96,7 @@ function toggleMode() {
                 row.count
               }}</small>
             </button>
-            <hr v-if="fixed.length > 1" class="my-1" /> </template
+            <hr class="category-divider" /> </template
         ></CategoryTree>
       </div>
     </div>

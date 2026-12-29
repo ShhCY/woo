@@ -103,7 +103,7 @@ for (const broken of [false, true]) {
         await draft.goto(url);
         await draft.locator("#addItemBtn").click();
         await draft.locator("#itemName").fill("未保存草稿");
-        if (broken) await page.locator("#aboutWoo").click();
+        if (broken) await page.locator("#appSettings").click();
         updated = true;
         if (broken) await page.locator("#checkUpdate").click();
         else
@@ -138,7 +138,7 @@ for (const broken of [false, true]) {
             updated = build !== info.build;
             next = build;
             if (updated) ({ html, worker } = render(next));
-            await page.locator("#aboutWoo").click();
+            await page.locator("#appSettings").click();
             await page.locator("#checkUpdate").click();
             await expect(meta).toHaveAttribute("content", build, {
               timeout: 20000,

@@ -93,8 +93,11 @@ test("模拟同步配置，编辑命名空间后锁定上传下载", async ({ pa
 });
 test("关于弹层关闭后可通过快捷键搜索", async ({ page }) => {
   await page.goto("./");
+  await page.locator("#appSettings").click();
   await page.locator("#aboutWoo").click();
-  await expect(page.locator("#installApp")).toBeVisible();
+  await expect(page.locator(".about-dialog")).toBeVisible();
+  await expect(page.locator(".about-dialog")).toContainText("ShhCY");
+  await expect(page.locator(".about-dialog button")).toHaveCount(1);
   await page.keyboard.press("Escape");
   await expect(page.locator(".about-dialog")).toHaveCount(0);
   await page.keyboard.press("Control+k");
@@ -401,6 +404,8 @@ test("侧栏固定栏、零占位及同级分类对齐", async ({ page }) => {
   const button = page.locator(".sidebar-head .fold");
   await expect(button).toBeVisible();
   const before = await button.boundingBox();
+  const settings = page.locator("#appSettings");
+  const start = await settings.boundingBox();
   expect(
     await page.locator(".sidebar-scroll").evaluate((el) => {
       el.scrollTop = 500;
@@ -408,6 +413,7 @@ test("侧栏固定栏、零占位及同级分类对齐", async ({ page }) => {
     }),
   ).toBeGreaterThan(0);
   expect(await button.boundingBox()).toEqual(before);
+  expect(await settings.boundingBox()).toEqual(start);
   await button.click();
   await expect(page.locator("#sidebar")).toBeHidden();
   expect((await page.locator(".main").boundingBox())?.x).toBe(0);
@@ -475,20 +481,29 @@ test("手机导航与面板共用弹层，返回优先关闭并恢复焦点", as
   await expect(nav).toBeFocused();
 });
 for (const width of [320, 1280]) {
-  test("关于按钮边界和管理分类缩进 " + width, async ({ page }) => {
+  test("设置操作边界、关于信息和管理分类缩进 " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });
     await page.goto("./#/systems/sys-home");
     if (width < 1024) await page.locator("#mobileMenuBtn").click();
-    await page.locator("#aboutWoo").click();
+    await page.locator("#appSettings").click();
     await expect(page.locator("#checkUpdate")).toBeVisible();
-    const card = (await page.locator(".about-card").boundingBox())!;
+    const card = (await page
+      .locator(".settings-sheet, .settings-menu")
+      .boundingBox())!;
     const a = (await page.locator("#checkUpdate").boundingBox())!;
     const b = (await page.locator("#installApp").boundingBox())!;
     expect(a.x).toBeGreaterThan(card.x);
     expect(b.x + b.width).toBeLessThan(card.x + card.width);
-    expect(a.y).toBe(b.y);
+    expect(a.y + a.height).toBeLessThanOrEqual(b.y);
     expect(Math.abs(a.width - b.width)).toBeLessThan(1);
+    await expect(page.locator(".settings-row")).toHaveCount(4);
+    if (width < 1024) await expect(page.locator("#sidebar")).toBeHidden();
+    await page.locator("#aboutWoo").click();
+    await expect(page.locator(".app-version")).toHaveText(/^v\d+\.\d+\.\d+$/);
     await page.locator('.about-card [aria-label="关闭"]').click();
+    await expect(
+      page.locator(width < 1024 ? "#mobileMenuBtn" : "#appSettings"),
+    ).toBeFocused();
     await page.locator("#systemSettings").click();
     await page.getByText("管理分类", { exact: true }).click();
     const left = async (id: string) =>
@@ -848,7 +863,7 @@ test("单键快捷键按页面和弹窗生效，输入、关闭单键后不触�
   await page.keyboard.press("[");
   await expect(page.locator("#mobileMenuBtn")).toBeVisible();
   await page.keyboard.press("[");
-  await expect(page.locator("#aboutWoo")).toBeVisible();
+  await expect(page.locator("#appSettings")).toBeVisible();
   await page.keyboard.press("?");
   await page.getByRole("switch", { name: "单键快捷键" }).click();
   await page.keyboard.press("Escape");
@@ -856,9 +871,79 @@ test("单键快捷键按页面和弹窗生效，输入、关闭单键后不触�
   await expect(page.locator("#addItemBtn")).toBeVisible();
   await page.keyboard.press("n");
   await expect(page.locator("#itemName")).toHaveCount(0);
-  await page.locator("#aboutWoo").click();
-  await page.getByRole("button", { name: "快捷键" }).click();
+  await page.locator("#appSettings").click();
+  await page.getByRole("menuitem", { name: "快捷键" }).click();
   await expect(
     page.getByRole("switch", { name: "单键快捷键" }),
   ).not.toBeChecked();
+});
+
+for (const width of [375, 1280]) {
+  test("分类筛选分隔线铺满、上下间距一致 " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 810 });
+    await page.goto("./#/systems/sys-home");
+    for (const mixed of [false, true]) {
+      if (mixed) {
+        await page.locator("#addItemBtn").click();
+        await page.locator("#itemName").fill("未归类测试");
+        await page.locator("#saveItemBtn").click();
+        await expect(page.locator("#itemName")).toBeHidden();
+      }
+      if (width < 1024) await page.locator("#openTree").click();
+      const tree = page.locator(width < 1024 ? "#categorySheet" : "#treeDock");
+      await expect(tree.locator(".tree-all")).toHaveCount(mixed ? 3 : 1);
+      const line = tree.locator(".category-divider");
+      await expect(line).toBeVisible();
+      expect(
+        await line.evaluate((el) => {
+          const rect = el.getBoundingClientRect();
+          const before = el.previousElementSibling!.getBoundingClientRect();
+          const after = el.nextElementSibling!.getBoundingClientRect();
+          return [
+            rect.height,
+            rect.width - before.width,
+            rect.left - before.left,
+            rect.top - before.bottom,
+            after.top - rect.bottom,
+          ];
+        }),
+      ).toEqual([1, 0, 0, 8, 8]);
+      if (width < 1024) await page.keyboard.press("Escape");
+    }
+  });
+}
+test("设置可键盘操作，安装后禁用重复安装", async ({ page }) => {
+  await page.goto("./");
+  const button = page.locator("#appSettings");
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#shortcuts")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("switch", { name: "单键快捷键" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(button).toBeFocused();
+  await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+  await button.click();
+  await expect(page.locator("#installApp")).toHaveText("已安装");
+  await expect(page.locator("#installApp")).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await page.keyboard.press("Escape");
+  await expect(button).toBeFocused();
+});
+test("手机设置打开快捷键和安装说明，不叠加导航抽屉", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("./");
+  for (const action of ["#shortcuts", "#installApp"]) {
+    await page.locator("#mobileMenuBtn").click();
+    await page.locator("#appSettings").click();
+    await page.locator(action).click();
+    await expect(page.getByRole("dialog")).toHaveCount(1);
+    await expect(page.locator(".modal-title")).toHaveText(
+      action === "#shortcuts" ? "快捷键" : "安装东西",
+    );
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#mobileMenuBtn")).toBeFocused();
+  }
 });

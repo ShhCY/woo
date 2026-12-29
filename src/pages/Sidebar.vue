@@ -3,25 +3,31 @@ import { openModal } from "../app/components/modal";
 import IconButton from "../components/ui/IconButton.vue";
 import { checkUpdate, checking } from "../app/pwa/update";
 
-import { Button } from "../components/ui/button";
-
-import { useLayout } from "../breakpoints";
-const { desktop } = useLayout();
-
-import NavigationButton from "./NavigationButton.vue";
 import {
   DialogRoot,
   DialogContent,
   DialogTitle,
   DialogPortal,
   DialogOverlay,
+  DropdownMenuRoot,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuPortal,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
 } from "reka-ui";
+import { Settings, Keyboard, RefreshCw, Download, Info, X } from "@lucide/vue";
+import { singleKeys } from "../composables/useShortcuts";
 
-import { computed, ref } from "vue";
+import { useLayout } from "../breakpoints";
+const { desktop } = useLayout();
+
+import NavigationButton from "./NavigationButton.vue";
+import { computed, ref, nextTick, watch } from "vue";
 import Sheet from "../components/ui/Sheet.vue";
 import { useBackDismiss } from "../app/components/overlays";
-import { X } from "@lucide/vue";
-import { useShell } from "../shell";
+
+import { useShell, navigationFocus } from "../shell";
 
 import { db } from "../app/core/database.ts";
 import { compareOrder } from "../app/core/model.ts";
@@ -30,14 +36,63 @@ import { itemCount } from "../app/services/statistics.ts";
 import { state } from "../app/state.ts";
 import { navigate } from "../app/router.ts";
 import { APP_VERSION, APP_AUTHOR } from "../app/config.ts";
-import { installWoo } from "../app/pwa/install.ts";
+import { installWoo, installed } from "../app/pwa/install.ts";
 const shell = useShell();
 const showing = ref(false);
 useBackDismiss(showing, () => {
   showing.value = false;
 });
-function showAbout() {
-  showing.value = true;
+const dropdown = ref(false),
+  sheet = ref(false);
+useBackDismiss(dropdown, () => {
+  dropdown.value = false;
+});
+watch(desktop, () => {
+  dropdown.value = false;
+  sheet.value = false;
+});
+const settings = computed(() => [
+  {
+    id: "shortcuts",
+    label: "快捷键",
+    icon: Keyboard,
+    run: () => openModal({ kind: "shortcuts" }),
+  },
+  {
+    id: "checkUpdate",
+    label: checking.value ? "正在检查…" : "检查更新",
+    icon: RefreshCw,
+    disabled: checking.value,
+    run: () => checkUpdate(true),
+  },
+  {
+    id: "installApp",
+    label: installed.value ? "已安装" : "安装东西",
+    icon: Download,
+    disabled: installed.value,
+    run: installWoo,
+  },
+  {
+    id: "aboutWoo",
+    label: "关于东西",
+    icon: Info,
+    run: () => {
+      showing.value = true;
+    },
+  },
+]);
+async function mobileSettings() {
+  shell.close();
+  await nextTick();
+  await navigationFocus.trigger(false);
+  sheet.value = true;
+}
+async function select(run: () => unknown) {
+  dropdown.value = false;
+  sheet.value = false;
+  await nextTick();
+  focusTrigger();
+  run();
 }
 const groups = {
   配置: { tags: "标签", attributes: "属性" },
@@ -57,8 +112,7 @@ function go(page: string, id: string | null = null) {
   navigate(page, id);
 }
 function focusTrigger() {
-  if (document.getElementById("installDone")) return;
-  const id = !desktop.value ? "mobileMenuBtn" : "aboutWoo";
+  const id = !desktop.value ? "mobileMenuBtn" : "appSettings";
   document.getElementById(id)?.focus({ preventScroll: true });
 }
 </script>
@@ -138,22 +192,75 @@ function focusTrigger() {
           {{ label }}
         </button>
       </div>
-      <div class="about-woo">
-        <button
-          class="nav-item"
-          id="aboutWoo"
-          type="button"
-          aria-haspopup="dialog"
-          @click="
-            shell.close();
-            showAbout();
-          "
-        >
-          关于东西
-        </button>
-      </div>
     </div>
+    <footer class="sidebar-footer">
+      <DropdownMenuRoot v-if="desktop" v-model:open="dropdown" :modal="false">
+        <DropdownMenuTrigger class="nav-item" id="appSettings"
+          ><Settings :size="20" />设置</DropdownMenuTrigger
+        >
+        <DropdownMenuPortal
+          ><DropdownMenuContent
+            class="woo-more settings-menu"
+            side="top"
+            align="start"
+            :side-offset="8"
+            :collision-padding="8"
+            aria-label="设置"
+          >
+            <template v-for="action in settings" :key="action.id">
+              <DropdownMenuSeparator
+                v-if="action.id === 'checkUpdate'"
+                class="settings-divider"
+              />
+              <DropdownMenuItem
+                :id="action.id"
+                class="settings-row"
+                :disabled="action.disabled"
+                @select="select(action.run)"
+              >
+                <component :is="action.icon" :size="20" />{{ action.label }}
+                <kbd
+                  v-if="action.id === 'shortcuts' && singleKeys"
+                  aria-hidden="true"
+                  >?</kbd
+                >
+              </DropdownMenuItem></template
+            >
+          </DropdownMenuContent></DropdownMenuPortal
+        >
+      </DropdownMenuRoot>
+      <button
+        v-else
+        id="appSettings"
+        type="button"
+        class="nav-item"
+        aria-haspopup="dialog"
+        @click="mobileSettings"
+      >
+        <Settings :size="20" />设置
+      </button>
+    </footer>
   </component>
+  <Sheet title="设置" class="settings-sheet" v-model="sheet">
+    <header>
+      <strong>设置</strong
+      ><IconButton label="关闭" hide-tooltip @click="sheet = false"
+        ><X :size="20"
+      /></IconButton>
+    </header>
+    <template v-for="action in settings" :key="action.id">
+      <hr class="settings-divider" v-if="action.id === 'checkUpdate'" />
+      <button
+        type="button"
+        :id="action.id"
+        class="settings-row"
+        :disabled="action.disabled"
+        @click="select(action.run)"
+      >
+        <component :is="action.icon" :size="20" />{{ action.label }}
+      </button>
+    </template>
+  </Sheet>
   <DialogRoot v-model:open="showing"
     ><DialogPortal
       ><DialogOverlay class="modal-backdrop"
@@ -176,50 +283,14 @@ function focusTrigger() {
                 alt=""
               />
               <div>
-                <strong
-                  >东西
-                  <small class="muted app-version"
-                    >v{{ APP_VERSION }}</small
-                  ></strong
-                ><span class="muted">作者 · {{ APP_AUTHOR }}</span>
+                <strong>东西 Woo</strong
+                ><span class="muted app-version">v{{ APP_VERSION }}</span>
               </div>
             </div>
-            <p>个人物品管理工具。</p>
-            <p>支持离线使用、本地备份和多设备同步。</p>
-            <Button
-              type="button"
-              variant="ghost"
-              class="btn small"
-              @click="
-                showing = false;
-                openModal({ kind: 'shortcuts' });
-              "
-              >快捷键</Button
-            >
-          </div>
-          <div class="modal-footer">
-            <Button
-              variant="ghost"
-              class="btn"
-              id="checkUpdate"
-              :disabled="checking"
-              @click="
-                showing = false;
-                checkUpdate(true);
-              "
-              >{{ checking ? "正在检查…" : "检查更新" }}</Button
-            >
-            <Button
-              variant="ghost"
-              class="btn primary"
-              id="installApp"
-              @click="
-                showing = false;
-                installWoo();
-              "
-            >
-              安装东西
-            </Button>
+            <p>个人物品管理工具，支持离线使用、本地备份和多设备同步。</p>
+            <div class="author">
+              <span class="muted">作者</span>{{ APP_AUTHOR }}
+            </div>
           </div>
         </DialogContent></DialogOverlay
       ></DialogPortal
@@ -229,5 +300,76 @@ function focusTrigger() {
 <style scoped>
 .about-card {
   width: min(440px, calc(100vw - 24px));
+}
+
+.sidebar-footer {
+  flex: none;
+  border-top: 1px solid var(--line);
+  padding-block: 8px;
+}
+#appSettings {
+  min-height: 44px;
+  margin: 0;
+}
+#appSettings:hover,
+#appSettings[data-state="open"],
+.settings-row:enabled:hover {
+  background: var(--hover);
+}
+:global(.settings-menu) {
+  width: var(--reka-dropdown-menu-trigger-width);
+}
+.settings-divider {
+  height: 1px;
+  margin: 5px 8px;
+  border: 0;
+  background: var(--line);
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  line-height: 20px;
+  color: var(--text);
+}
+.settings-row svg,
+#appSettings svg {
+  color: var(--icon-color);
+}
+.settings-row kbd {
+  margin-left: auto;
+  font: inherit;
+  color: var(--muted);
+}
+:global(.settings-sheet) {
+  padding: 10px 14px calc(14px + env(safe-area-inset-bottom));
+  border-radius: 16px 16px 0 0;
+}
+.settings-sheet header,
+.author {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.settings-sheet header {
+  padding-left: 12px;
+}
+.settings-sheet .settings-row {
+  width: 100%;
+  padding: 0 12px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+  min-height: 48px;
+}
+.settings-row:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.author {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
 }
 </style>

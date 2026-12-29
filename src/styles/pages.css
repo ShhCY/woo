@@ -154,14 +154,6 @@
   line-height: 1.8;
   margin: 18px 0 0;
 }
-.about-card .modal-footer {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.about-card .btn {
-  width: 100%;
-  min-width: 0;
-}
 .sync-sql {
   background: #1f2937;
   color: #f1f5f9;

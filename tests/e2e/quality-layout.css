@@ -10,7 +10,7 @@
   visibility: hidden !important;
 }
 .category-tree-list *,
-.about-card .modal-footer * {
+.settings-menu .settings-row {
   color: transparent !important;
 }
 .category-tree-list svg {

@@ -311,6 +311,14 @@ textarea.form-control {
   flex-wrap: wrap;
   align-items: center;
 }
+.category-divider {
+  border: 0;
+  width: 100%;
+  height: 1px;
+  flex: none;
+  background: var(--line);
+  margin: 3px 0;
+}
 .category-tree-list {
   display: flex;
   flex-direction: column;
@@ -655,4 +663,38 @@ button[data-slot="checkbox"][aria-checked="mixed"] {
 .filter-options button[role="radio"][aria-checked="true"] {
   background: var(--selected);
   color: var(--primary-text);
+}
+
+.woo-more {
+  background: white;
+  z-index: 3500;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px #15273518;
+  min-width: 140px;
+  max-height: var(--reka-dropdown-menu-content-available-height);
+  overflow: auto;
+}
+.woo-more [role="menuitem"] {
+  cursor: pointer;
+  padding: 10px 12px;
+  border-radius: 8px;
+  outline: none;
+}
+.woo-more [data-highlighted],
+.more-trigger:hover {
+  background: var(--hover);
+}
+.woo-more [data-disabled] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.woo-more .danger {
+  color: var(--red);
+}
+@media (pointer: coarse) {
+  .woo-more [role="menuitem"] {
+    min-height: 44px;
+  }
 }

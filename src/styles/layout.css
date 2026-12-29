@@ -111,11 +111,6 @@
 .sidebar-group .nav-label {
   padding-top: 0;
 }
-.about-woo {
-  margin-top: var(--space-lg);
-  border-top: 1px solid var(--line);
-  padding-top: 10px;
-}
 .sidebar {
   display: flex;
   flex-direction: column;

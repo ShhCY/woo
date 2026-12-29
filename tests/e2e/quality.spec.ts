@@ -190,7 +190,7 @@ test("系统工具栏保留手机和桌面布局基线", async ({ page, browserN
       });
   }
 });
-test("关于操作与分类树保留布局基线", async ({ page, browserName }) => {
+test("设置菜单与分类树保留布局基线", async ({ page, browserName }) => {
   await seed(page);
   await page.setViewportSize({ width: 1280, height: 840 });
   await page.goto("./#/systems/sys-home");
@@ -212,13 +212,13 @@ test("关于操作与分类树保留布局基线", async ({ page, browserName })
       "tree.png",
       options,
     );
-  await page.locator("#aboutWoo").click();
-  const footer = page.locator(".about-card .modal-footer");
-  await expect(footer).toBeVisible();
+  await page.locator("#appSettings").click();
+  const menu = page.locator(".settings-menu");
+  await expect(menu).toBeVisible();
   if (browserName === "chromium")
-    await expect(footer).toHaveScreenshot("about-actions.png", options);
+    await expect(menu).toHaveScreenshot("settings-menu.png", options);
   await page.keyboard.press("Escape");
-  await expect(page.locator("#aboutWoo")).toBeFocused();
+  await expect(page.locator("#appSettings")).toBeFocused();
 });
 test.describe("窄屏触控", () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 740 } });

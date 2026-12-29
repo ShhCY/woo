@@ -9,24 +9,24 @@ interface InstallEvent extends Event {
 let installEvent: InstallEvent | null = null;
 const standalone = () =>
   matchMedia("(display-mode: standalone)").matches ||
-  ("standalone" in navigator && navigator.standalone);
+  ("standalone" in navigator && navigator.standalone === true);
 const iosDevice =
   /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-let installed = standalone();
+export const installed = ref(standalone());
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
-  installed = false;
+  installed.value = false;
   installEvent = e as InstallEvent;
 });
 window.addEventListener("appinstalled", () => {
-  installed = true;
+  installed.value = true;
   installEvent = null;
   showToast("已安装东西");
 });
 function showInstallHelp() {
   const instructions =
-    installed || standalone()
+    installed.value || standalone()
       ? "已安装，可从桌面或主屏幕打开。"
       : location.protocol === "file:"
         ? "本地文件无法安装，请通过 HTTPS 或 localhost 打开。"
