@@ -25,7 +25,6 @@ const exclude = defineModel<boolean>({ required: true });
 </template>
 <style scoped>
 .mode {
-  width: fit-content;
   margin-bottom: 8px;
 }
 </style>

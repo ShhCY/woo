@@ -124,17 +124,15 @@ function edit(copy = false) {
     </div>
     <template #footer v-if="current(item)"
       ><Button
-        variant="ghost"
+        variant="danger"
         type="button"
-        class="btn danger"
         id="detailDeleteBtn"
         @click="remove"
       >
         删除</Button
       ><Button
-        variant="ghost"
+        variant="neutral"
         type="button"
-        class="btn"
         id="detailArchive"
         @click="
           closeModal();
@@ -143,17 +141,15 @@ function edit(copy = false) {
       >
         归档</Button
       ><Button
-        variant="ghost"
+        variant="neutral"
         type="button"
-        class="btn"
         id="detailCopyBtn"
         @click="edit(true)"
       >
         复制</Button
       ><Button
-        variant="ghost"
+        variant="primary"
         type="button"
-        class="btn primary"
         id="detailEditBtn"
         @click="edit()"
       >

@@ -115,15 +115,11 @@ async function audit() {
 </script>
 <template>
   <div class="actions">
-    <Button variant="ghost" class="btn" id="manualBackup" @click="manual"
-      >手动备份</Button
-    ><Button variant="ghost" class="btn" id="auditDB" @click="audit"
-      >检查完整性</Button
-    >
+    <Button variant="neutral" id="manualBackup" @click="manual">手动备份</Button
+    ><Button variant="neutral" id="auditDB" @click="audit">检查完整性</Button>
   </div>
   <div v-if="backupWarning" role="alert">
-    {{ backupWarning
-    }}<Button variant="ghost" class="btn" @click="retry">重试</Button>
+    {{ backupWarning }}<Button variant="neutral" @click="retry">重试</Button>
   </div>
   <div id="backups">
     <div v-if="!entries.length && !backupWarning">{{ message }}</div>
@@ -134,10 +130,10 @@ async function audit() {
       </div>
       <div class="row-actions">
         <Button
-          variant="ghost"
+          variant="neutral"
           v-for="op in ['导出', '恢复', '删除']"
           :key="op"
-          class="btn small"
+          class="small"
           :data-id="b.id"
           @click="action(b, op)"
         >

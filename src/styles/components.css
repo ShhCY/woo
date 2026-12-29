@@ -98,13 +98,15 @@ select:focus {
 }
 .view-toggle {
   display: flex;
+  height: var(--control-height);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   overflow: hidden;
 }
 .view-toggle button {
   border: 0;
-  padding: 7px 10px;
+  min-height: 0;
+  padding: 0 10px;
   background: white;
   color: var(--muted);
 }
@@ -508,7 +510,7 @@ button.stat-card {
   padding-block: 6px;
 }
 .btn.small {
-  min-height: 28px;
+  min-height: var(--control-compact);
   padding-block: 4px;
 }
 .btn,
@@ -666,20 +668,21 @@ button[data-slot="checkbox"][aria-checked="mixed"] {
 }
 
 .woo-more {
-  background: white;
+  background: var(--surface);
   z-index: 3500;
-  padding: 4px;
+  padding: var(--menu-padding);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: 0 8px 24px #15273518;
+  border-radius: var(--radius);
+  box-shadow: var(--floating-shadow);
   min-width: 140px;
   max-height: var(--reka-dropdown-menu-content-available-height);
   overflow: auto;
 }
-.woo-more [role="menuitem"] {
+.woo-more :is([role="menuitem"], [role="menuitemradio"]) {
+  min-height: var(--menu-item-height);
   cursor: pointer;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   outline: none;
 }
 .woo-more [data-highlighted],
@@ -693,17 +696,12 @@ button[data-slot="checkbox"][aria-checked="mixed"] {
 .woo-more .danger {
   color: var(--red);
 }
-@media (pointer: coarse) {
-  .woo-more [role="menuitem"] {
-    min-height: 44px;
+@media (pointer: coarse), (max-width: 767px) {
+  :root {
+    --menu-item-height: var(--touch-size);
   }
 }
 
 #inventoryFilters .view-toggle {
   width: fit-content;
-  height: var(--toolbar-height);
-}
-#inventoryFilters .view-toggle button {
-  padding-block: 0;
-  min-height: 0;
 }

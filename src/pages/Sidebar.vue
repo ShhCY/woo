@@ -366,7 +366,7 @@ function focusTrigger() {
   background: var(--hover);
 }
 :global(.settings-menu) {
-  width: calc(var(--sidebar-width) - 2 * 14px - 1px);
+  width: calc(var(--sidebar-width) - 2 * var(--sidebar-padding) - 1px);
 }
 .settings-divider {
   height: 1px;
@@ -378,7 +378,7 @@ function focusTrigger() {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 40px;
+  min-height: var(--menu-item-height);
   line-height: 20px;
   color: var(--text);
 }

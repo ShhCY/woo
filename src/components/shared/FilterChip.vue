@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { X } from "@lucide/vue";
 import { Button } from "../ui/button";
-defineProps<{ label: string }>();
+defineProps<{ label: string; removalLabel?: string }>();
 </script>
 <template>
   <Button
-    variant="ghost"
+    variant="neutral"
     type="button"
-    class="btn filter-chip"
-    :aria-label="'移除筛选 ' + label"
+    class="filter-chip"
+    :aria-label="removalLabel ?? '移除筛选 ' + label"
     ><slot
       ><span class="chip-label">{{ label }}</span></slot
     ><X :size="16" aria-hidden="true"

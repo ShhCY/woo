@@ -8,7 +8,6 @@
   height: 100vh;
   position: sticky;
   top: 0;
-  overflow-y: auto;
   background: var(--surface);
   border-right: 1px solid var(--line);
   padding: 22px 14px;

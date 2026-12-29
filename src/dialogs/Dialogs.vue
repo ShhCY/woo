@@ -53,8 +53,7 @@ onErrorCaptured((e) => {
         <div v-if="offlineStatus" class="sync-note">{{ offlineStatus }}</div>
         <template #footer
           ><Button
-            variant="ghost"
-            class="btn primary"
+            variant="primary"
             id="installDone"
             type="button"
             @click="closeModal"
@@ -102,9 +101,7 @@ onErrorCaptured((e) => {
             @click="answer()"
             >取消</AlertDialogCancel
           ><Button
-            variant="ghost"
-            class="btn"
-            :class="question.danger ? 'danger' : 'primary'"
+            :variant="question.danger ? 'danger' : 'primary'"
             value="ok"
             @click="answer(true)"
           >

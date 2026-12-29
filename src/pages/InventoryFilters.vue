@@ -75,14 +75,13 @@ const emit = defineEmits(["close", "reset"]);
     </fieldset>
     <footer>
       <Button
-        variant="ghost"
+        variant="neutral"
         type="button"
-        class="btn"
         id="resetFilterDraft"
         @click="emit('reset')"
       >
         重置</Button
-      ><Button type="submit" variant="ghost" class="btn primary">关闭</Button>
+      ><Button type="submit" variant="primary">关闭</Button>
     </footer>
   </form>
 </template>

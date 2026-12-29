@@ -59,10 +59,10 @@ function selectAll(checked: boolean | string) {
         >已选 {{ state.selection.size }} 项</span
       >
       <Button
-        variant="ghost"
+        variant="neutral"
         v-for="(label, code) in batchActions"
         :key="code"
-        class="btn small"
+        class="small"
         :data-batch="code"
         :disabled="!state.selection.size"
         @click="openBatch"
@@ -76,8 +76,8 @@ function selectAll(checked: boolean | string) {
         }}</span>
       </Button>
       <Button
-        variant="ghost"
-        class="btn small primary"
+        variant="primary"
+        class="small"
         id="applyBatch"
         aria-haspopup="menu"
         :disabled="!state.selection.size"
@@ -86,8 +86,8 @@ function selectAll(checked: boolean | string) {
         更多
       </Button>
       <Button
-        variant="ghost"
-        class="btn small"
+        variant="neutral"
+        class="small"
         id="exitBatch"
         @click="state.selection = null"
       >
@@ -128,8 +128,7 @@ function selectAll(checked: boolean | string) {
         >{{ state.excludeTags ? "排除：" : ""
         }}<Tag v-if="getTag(id)" :tag="getTag(id)!" /></FilterChip
       ><Button
-        variant="ghost"
-        class="btn"
+        variant="neutral"
         v-if="filtered"
         data-remove-filter="all"
         @click="emit('reset', true)"
@@ -145,8 +144,7 @@ function selectAll(checked: boolean | string) {
             ? "此分类暂无物品"
             : "暂无物品"
       }}<Button
-        variant="ghost"
-        class="btn"
+        variant="neutral"
         @click="noMatch ? ((state.keyword = ''), emit('reset')) : emit('add')"
       >
         {{ constrained ? "清除筛选" : state.keyword ? "清除搜索" : "新增物品" }}

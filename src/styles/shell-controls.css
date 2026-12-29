@@ -1,5 +1,6 @@
 #woo #sidebar {
-  padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom);
+  padding: env(safe-area-inset-top) var(--sidebar-padding)
+    env(safe-area-inset-bottom);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -82,7 +83,7 @@ button.disclosure {
 .woo-form-field .field-heading {
   display: flex;
   align-items: center;
-  height: 28px;
+  height: var(--control-compact);
   gap: 4px;
   margin-bottom: 6px;
 }
@@ -90,9 +91,9 @@ button.disclosure {
   margin: 0;
 }
 .field-heading button.create-action {
-  width: 28px;
-  height: 28px;
-  min-height: 28px;
+  width: var(--control-compact);
+  height: var(--control-compact);
+  min-height: var(--control-compact);
   padding: 0;
   color: var(--muted);
   background: transparent;
@@ -106,7 +107,7 @@ button.disclosure {
 }
 .form-group :is(button, input).form-control,
 .stepper :is(input, button) {
-  height: var(--toolbar-height);
+  height: var(--control-height);
   padding-block: 0;
 }
 @media (max-width: 767px), (pointer: coarse) {
@@ -151,8 +152,8 @@ button.woo-icon:not(.field-heading *) svg.lucide {
 #woo .record-toolbar .field,
 #woo #globalSearch,
 #woo .results .item-sort {
-  height: var(--toolbar-height);
-  min-height: var(--toolbar-height);
+  height: var(--control-height);
+  min-height: var(--control-height);
   box-sizing: border-box;
 }
 #woo .record-toolbar button.field {

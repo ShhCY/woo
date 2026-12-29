@@ -112,11 +112,7 @@ function show(code: string) {
               >
             </button>
             <Empty v-if="!systems.length">
-              暂无系统<Button
-                variant="ghost"
-                class="btn"
-                @click="manageSystems"
-              >
+              暂无系统<Button variant="neutral" @click="manageSystems">
                 新建系统
               </Button>
             </Empty>

@@ -57,8 +57,7 @@ function outside(e: CustomEvent) {
       />
       <Button
         v-if="hasCategories"
-        variant="ghost"
-        class="btn"
+        variant="neutral"
         id="openTree"
         @click="emit('tree')"
       >
@@ -66,8 +65,7 @@ function outside(e: CustomEvent) {
       </Button>
       <Tooltip label="筛选" shortcut="F"
         ><Button
-          variant="ghost"
-          class="btn"
+          variant="neutral"
           id="openFilters"
           aria-haspopup="dialog"
           ref="triggerButton"

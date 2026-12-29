@@ -89,15 +89,10 @@ onChange(async (files) => {
       </div>
     </div>
     <div class="panel-body actions local-transfer">
-      <Button
-        variant="ghost"
-        class="btn"
-        id="settingsExportBtn"
-        @click="exportJSON"
+      <Button variant="neutral" id="settingsExportBtn" @click="exportJSON"
         >导出数据</Button
       ><Button
-        variant="ghost"
-        class="btn"
+        variant="neutral"
         id="settingsImportBtn"
         @click="
           choosing = true;
@@ -116,8 +111,7 @@ onChange(async (files) => {
     <div class="panel-body">
       <p class="muted">清空本机库存后无法撤销，请先导出备份。</p>
       <Button
-        variant="ghost"
-        class="btn danger"
+        variant="danger"
         id="resetDataBtn"
         @click="protectOperation(resetData)"
       >

@@ -99,20 +99,18 @@ function initialFocus(event: Event) {
           <div v-if="!$slots.header || $slots.footer" class="modal-footer">
             <slot name="footer"
               ><Button
-                variant="ghost"
+                variant="neutral"
                 type="button"
-                class="btn"
                 id="cancelModal"
                 @click="cancel"
               >
                 {{ saveId ? "取消" : "关闭" }}</Button
               ><Button
-                variant="ghost"
+                variant="primary"
                 v-if="saveId"
                 type="submit"
                 :id="saveId"
                 :disabled="busy"
-                class="btn primary"
               >
                 {{ action || "保存" }}
               </Button></slot

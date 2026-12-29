@@ -162,6 +162,9 @@ test("字段标题旁新增按钮与同行控件对齐，多选属性可增删",
   await page.getByPlaceholder("搜索或选择").click();
   await page.getByRole("option", { name: "选项一" }).click();
   await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("button", { name: "移除选项一" }).locator("svg.lucide-x"),
+  ).toBeVisible();
   await page.getByRole("button", { name: "移除选项一" }).click();
   await expect(page.getByRole("button", { name: "移除选项一" })).toHaveCount(0);
 });

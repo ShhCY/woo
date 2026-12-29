@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from "./components/ui/button";
 import TextTooltip from "./components/ui/TextTooltip.vue";
 import { TooltipProvider } from "reka-ui";
 
@@ -36,13 +37,13 @@ function setMain(element: unknown) {
           >
             <h2>库存需要恢复</h2>
             <p>{{ inventoryStore.warning }}</p>
-            <button
+            <Button
+              variant="neutral"
               v-if="state.page !== 'settings'"
-              class="btn"
               @click="navigate('settings')"
             >
               导出原文或恢复备份
-            </button>
+            </Button>
           </section>
           <div
             role="alert"
@@ -50,9 +51,13 @@ function setMain(element: unknown) {
             class="sync-note"
           >
             {{ backupWarning }}
-            <button class="btn small" @click="navigate('settings')">
+            <Button
+              variant="neutral"
+              class="small"
+              @click="navigate('settings')"
+            >
               本地数据
-            </button>
+            </Button>
           </div>
           <RouterView
             v-if="

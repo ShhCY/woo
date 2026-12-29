@@ -1,7 +1,6 @@
 :root {
-  --control: 40px;
   --target: 32px;
-  --toolbar-height: 36px;
+  --control-height: 36px;
   --icon-color: #525d6c;
   --overlay: #0f172a59;
   --floating-shadow: 0 8px 24px #15273518;
@@ -9,7 +8,7 @@
 @media (pointer: coarse), (max-width: 767px) {
   :root {
     --target: var(--touch-size);
-    --toolbar-height: var(--touch-size);
+    --control-height: var(--touch-size);
   }
 }
 .woo-tip {

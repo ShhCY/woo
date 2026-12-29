@@ -116,8 +116,7 @@ async function copySQL() {
           </div>
           <div class="sync-actions">
             <Button
-              variant="ghost"
-              class="btn primary"
+              variant="primary"
               id="saveSupabaseConfigBtn"
               @click="run(configureSupabase)"
               :disabled="busy"
@@ -139,8 +138,7 @@ async function copySQL() {
       </div>
       <div class="sync-actions">
         <Button
-          variant="ghost"
-          class="btn"
+          variant="neutral"
           id="checkSupabaseBtn"
           @click="run(checkSupabaseRemote)"
           :disabled="disabled"
@@ -148,8 +146,7 @@ async function copySQL() {
           检查版本
         </Button>
         <Button
-          variant="ghost"
-          class="btn"
+          variant="neutral"
           id="downloadSupabaseBtn"
           @click="run(downloadSupabaseData)"
           :disabled="disabled"
@@ -157,8 +154,7 @@ async function copySQL() {
           下载
         </Button>
         <Button
-          variant="ghost"
-          class="btn primary"
+          variant="primary"
           id="uploadSupabaseBtn"
           @click="run(uploadSupabaseData)"
           :disabled="disabled"
@@ -179,8 +175,8 @@ async function copySQL() {
     ><CollapsibleContent>
       <div class="panel-body">
         <Button
-          variant="ghost"
-          class="btn sync-copy"
+          variant="neutral"
+          class="sync-copy"
           id="copySQL"
           @click="copySQL"
         >

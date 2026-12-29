@@ -113,10 +113,7 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
           v-if="reason"
           :label="reason"
           @click="reason = ''"
-        /><Button
-          variant="ghost"
-          class="btn"
-          @click="system = reason = keyword = ''"
+        /><Button variant="neutral" @click="system = reason = keyword = ''"
           >清除</Button
         >
       </div>
@@ -140,8 +137,7 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
           />全选</label
         >
         <Button
-          variant="ghost"
-          class="btn"
+          variant="neutral"
           id="recordRestore"
           :disabled="!selected.size"
           @click="apply('restore')"
@@ -149,8 +145,7 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
           恢复
         </Button>
         <Button
-          variant="ghost"
-          class="btn danger"
+          variant="danger"
           id="recordDelete"
           :disabled="!selected.size"
           @click="apply(trash ? 'purge' : 'delete')"
@@ -180,9 +175,9 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
             {{ i.archiveNote }}</span
           >
           <Button
-            variant="ghost"
+            variant="neutral"
             v-if="!trash"
-            class="btn small"
+            class="small"
             @click="archiveDialog([i], true)"
           >
             编辑归档

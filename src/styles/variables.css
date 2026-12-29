@@ -26,6 +26,10 @@
   --radius-xl: 16px;
   --space-panel: 20px;
   --sidebar-width: 248px;
+  --sidebar-padding: 14px;
+  --menu-padding: 4px;
+  --menu-item-height: 40px;
+  --control-compact: 28px;
   font-family:
     Inter,
     -apple-system,

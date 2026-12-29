@@ -10,7 +10,8 @@ import {
   ComboboxEmpty,
   ComboboxTrigger,
 } from "reka-ui";
-import { ChevronDown, X } from "@lucide/vue";
+import FilterChip from "../shared/FilterChip.vue";
+import { ChevronDown } from "@lucide/vue";
 defineProps<{
   options: string[];
   label: string;
@@ -45,16 +46,13 @@ const model = defineModel<string[]>({ default: () => [] });
       ></ComboboxPortal
     >
     <div class="filter-options" v-if="model.length">
-      <button
-        type="button"
-        class="btn small"
+      <FilterChip
         v-for="v in model"
         :key="v"
-        :aria-label="'移除' + v"
+        :label="v"
+        :removal-label="'移除' + v"
         @click="model = model.filter((x) => x !== v)"
-      >
-        {{ v }} <X :size="16" aria-hidden="true" />
-      </button>
+      />
     </div>
   </ComboboxRoot>
 </template>

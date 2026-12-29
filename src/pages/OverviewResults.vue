@@ -80,8 +80,7 @@ const rows = computed(() =>
         /></template> </ItemSummaryRow
       ><Empty v-if="!rows.length">
         未找到物品<Button
-          variant="ghost"
-          class="btn"
+          variant="neutral"
           v-if="search"
           @click="
             state.keyword = '';

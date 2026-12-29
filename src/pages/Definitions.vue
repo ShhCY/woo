@@ -98,9 +98,7 @@ function description(row: TagDefinition | Attribute) {
       </div>
       <Empty v-if="!rows.length">
         暂无{{ name
-        }}<Button variant="ghost" class="btn" @click="edit()"
-          >新建{{ name }}</Button
-        >
+        }}<Button variant="neutral" @click="edit()">新建{{ name }}</Button>
       </Empty>
     </div>
   </section>

@@ -128,12 +128,7 @@ function choose(event: MouseEvent) {
           {{ text }}
         </button>
       </section>
-      <Button
-        variant="ghost"
-        class="btn primary"
-        data-close
-        @click="sheet = false"
-      >
+      <Button variant="primary" data-close @click="sheet = false">
         完成
       </Button>
     </div>

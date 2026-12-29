@@ -9,8 +9,8 @@
   flex: none;
 }
 #woo .inventory-tools :is(button, input, .view-toggle) {
-  height: var(--toolbar-height);
-  min-height: var(--toolbar-height);
+  height: var(--control-height);
+  min-height: var(--control-height);
 }
 #woo .inventory-tools .view-toggle {
   display: flex;
