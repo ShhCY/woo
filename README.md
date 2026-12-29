@@ -1,17 +1,25 @@
 # 东西 Woo
 
-ShhCY 的个人物品管理 PWA。支持系统、分类、标签、动态属性、归档、回收站、本地备份和手动 Supabase 同步。
+[打开 Woo](https://shhcy.github.io/woo/) · [查看更新](CHANGELOG.md)
 
-## 数据与同步
+Woo 是 ShhCY 的个人物品管理应用。按系统和分类整理物品，用标签、状态和自定义属性查找记录。支持批量移动、部分归档和回收站恢复。
 
-仅使用 Woo 的 V2 库存和备份。旧应用的存储不会自动导入或清理。使用 Supabase 时在 SQL Editor 执行云端同步页面的初始化 SQL，仅配置 woo_inventory_data。连接已有 Woo 数据库无需重新建表。首次上传前核对目标命名空间及本机库存。
+## 本机使用
 
-## 开发
+直接在浏览器打开即可使用，无需注册。首次联网加载并缓存后可离线使用。从「关于东西」查看安装方式或检查更新。
 
-应用、构建配置和测试使用 TypeScript，Vue 单文件组件使用 `<script setup lang="ts">`。运行 npm run typecheck 检查全部源码，npm run lint 检查格式和规则。src/app/ 存放业务模块，src/dialogs/ 存放表单与弹窗，src/pages/ 存放路由页面。
+库存保存在当前设备的浏览器中。换设备、清理站点数据或重新安装前，在「本地数据 → 数据概况」选择「导出数据」，将 JSON 保存在浏览器之外。恢复时选择「导入数据」，核对差异后再覆盖。仅支持 Woo V2 库存。
 
-使用 Node.js 24，执行 npm ci，再运行 npx vite，访问开发服务器的 /woo/。生产构建使用 npm run build。请通过 HTTPS 或 localhost 使用 PWA。
+## 多设备同步（可选）
 
-非主分支可在 Actions 手动运行 Woo 进行验证。正式地址为 https://shhcy.github.io/woo/ 。由 main 分支通过 GitHub Actions 发布 dist。
+1. 首次建库时，在「云端同步 → 初始化数据库」复制 SQL，在 Supabase SQL Editor 执行。连接已有 Woo 数据库可跳过。
+2. 在「数据同步」填写 Project URL、Publishable Key 或 anon key 和命名空间，选择「保存并连接」。共用库存的设备填写相同配置。
+3. 先在已有库存的设备上「检查版本」。云端为空时上传本机库存，其他设备再下载。已有云端数据时，先核对差异和覆盖方向。
 
-[架构](docs/项目架构.md) · [界面](docs/UI设计规范.md) · [数据模型](docs/数据模型.md) · [安全](docs/数据安全规范.md) · [协作](AGENTS.md) · [更新](CHANGELOG.md)
+同步需要联网，手动上传或下载会替换目标库存，不会自动合并。默认匿名策略允许持有配置者读写所有命名空间。请妥善保管配置，切勿使用服务端密钥。
+
+## 本地开发
+
+使用 Node.js 24，运行 `npm ci` 和 `npx vite`，打开终端显示的本地地址下的 `/woo/`。安装 PWA 需要 HTTPS 或 localhost。
+
+[开发约定与检查命令](AGENTS.md) · [项目架构](docs/项目架构.md) · [UI 设计](docs/UI设计规范.md) · [数据模型](docs/数据模型.md) · [数据安全](docs/数据安全规范.md)
