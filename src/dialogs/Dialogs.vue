@@ -16,6 +16,7 @@ import { panels, closeModal } from "../app/components/modal.ts";
 import { question, reportError } from "../app/components/feedback.ts";
 import { menu } from "../app/components/menu.ts";
 import { offlineStatus } from "../app/pwa/install.ts";
+import Shortcuts from "./Shortcuts.vue";
 import ChoiceMenu from "./ChoiceMenu.vue";
 import Frame from "./Frame.vue";
 import ItemForm from "./ItemForm.vue";
@@ -62,7 +63,10 @@ onErrorCaptured((e) => {
           </Button></template
         ></Frame
       >
-      <Operations v-else :panel="data" />
+      <Shortcuts v-else-if="data.kind === 'shortcuts'" /><Operations
+        v-else
+        :panel="data"
+      />
     </div>
     <ChoiceMenu
       v-if="menu"

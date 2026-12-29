@@ -11,6 +11,8 @@ import Dialogs from "./dialogs/Dialogs.vue";
 import { mainScroll } from "./composables/mainScroll";
 import Sidebar from "./pages/Sidebar.vue";
 import { useShell } from "./shell";
+import { useShortcuts } from "./composables/useShortcuts";
+useShortcuts();
 const shell = useShell();
 function setMain(element: unknown) {
   mainScroll.value = element instanceof HTMLElement ? element : undefined;

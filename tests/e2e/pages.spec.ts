@@ -767,3 +767,98 @@ test("键盘开关导航及排序菜单恢复焦点，单选项可识别", async
   await page.keyboard.press("Escape");
   await expect(button).toBeFocused();
 });
+
+test("无分类系统直接录入，跨系统移动至未分类", async ({ page }) => {
+  await page.goto("./#/systems/sys-other");
+  await expect(page.locator("#addItemBtn")).toBeVisible();
+  await expect(page.locator("#treeDock, #openTree")).toHaveCount(0);
+  await page.keyboard.press("n");
+  await expect(page.locator("#itemCategoryButton")).toHaveText("未分类");
+  await page.locator("#itemName").fill("测试包");
+  await page.keyboard.press("Control+Enter");
+  await expect(page.locator(".item-name")).toHaveText("测试包");
+  await page.keyboard.press("b");
+  await page.keyboard.press("Control+a");
+  await expect(page.locator("#pickedCount")).toHaveText("已选 1 项");
+  await page.locator('[data-batch="categoryId"]').click();
+  await page.locator("#moveSystemButton").click();
+  await page.locator('[data-choice="sys-home"]').click();
+  await page.locator("#saveBatch").click();
+  await page.locator(".confirm-dialog [value=ok]").click();
+  await expect(page.locator(".item-row")).toHaveCount(0);
+  await page.locator("[data-system=sys-home]").click();
+  const fixed = page.locator("#treeDock .tree-all");
+  await expect(fixed).toHaveText(["全部物品2", "未分类1", "已分类1"]);
+  await fixed.nth(1).click();
+  await expect(page.locator(".item-name")).toHaveText("测试包");
+  await fixed.nth(2).click();
+  await expect(page.locator(".item-name")).toHaveText("客厅沙发");
+  await fixed.first().click();
+  await expect(page.locator(".item-row")).toHaveCount(2);
+});
+test("状态、标签独立排除，清除后恢复包含", async ({ page }) => {
+  await page.goto("./#/systems/sys-digital");
+  await expect(page.locator(".item-row")).toHaveCount(2);
+  await page.keyboard.press("f");
+  const filters = page.locator("#inventoryFilters");
+  await filters.locator('[aria-label="标签条件"]').getByText("排除").click();
+  await filters
+    .locator('label:has([name="filterTag"][value="tag-work"])')
+    .click();
+  await expect(page.locator(".item-name")).toHaveText("iPhone");
+  await filters.locator('[aria-label="状态匹配"]').getByText("排除").click();
+  await filters.locator('label:has([name="filterStatus"][value="0"])').click();
+  await expect(page.locator(".item-row")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await expect(page.locator(".filter-chip")).toHaveText([
+    "排除：使用",
+    "排除：工作使用",
+  ]);
+  await page.locator('[data-remove-filter="all"]').click();
+  await expect(page.locator(".item-row")).toHaveCount(2);
+  await page.locator("#openFilters").click();
+  await expect(filters.locator(".mode .active")).toHaveText(["包含", "包含"]);
+});
+test("单键快捷键按页面和弹窗生效，输入、关闭单键后不触发", async ({ page }) => {
+  await page.goto("./#/systems/sys-home");
+  await expect(page.locator("#keywordInput")).toBeVisible();
+  await page.keyboard.press("/");
+  await expect(page.locator("#keywordInput")).toBeFocused();
+  await page.keyboard.type("n");
+  await expect(page.locator("#keywordInput")).toHaveValue("n");
+  await page.locator("#keywordInput").fill("");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("v");
+  await expect(page.locator(".item-card")).toBeVisible();
+  await page.keyboard.press("s");
+  await expect(page.locator(".choice-popup")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.locator(".item-card-name").click();
+  await expect(page.locator("#detailEditBtn")).toBeVisible();
+  await page.keyboard.press("e");
+  await expect(page.locator("#itemName")).toHaveValue("客厅沙发");
+  await page.keyboard.press("Escape");
+  await page.locator(".item-card-name").click();
+  await expect(page.locator("#detailCopyBtn")).toBeVisible();
+  await page.keyboard.press("d");
+  await expect(page.locator(".modal-title")).toHaveText("复制新增");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#itemName")).toBeHidden();
+  await page.keyboard.press("[");
+  await expect(page.locator("#mobileMenuBtn")).toBeVisible();
+  await page.keyboard.press("[");
+  await expect(page.locator("#aboutWoo")).toBeVisible();
+  await page.keyboard.press("?");
+  await page.getByRole("switch", { name: "单键快捷键" }).click();
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await expect(page.locator("#addItemBtn")).toBeVisible();
+  await page.keyboard.press("n");
+  await expect(page.locator("#itemName")).toHaveCount(0);
+  await page.locator("#aboutWoo").click();
+  await page.getByRole("button", { name: "快捷键" }).click();
+  await expect(
+    page.getByRole("switch", { name: "单键快捷键" }),
+  ).not.toBeChecked();
+});

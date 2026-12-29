@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { commandKey } from "../composables/useShortcuts";
 import { Button } from "../components/ui/button";
 
 import ItemAvatar from "../components/shared/ItemAvatar.vue";
@@ -39,6 +40,9 @@ async function remove() {
     closeModal();
   }
 }
+commandKey.on((key) => {
+  if (current(item) && (key === "e" || key === "d")) edit(key === "d");
+});
 function edit(copy = false) {
   closeModal();
   openItemModal(null, null, copy ? null : item.id, copy ? item.id : null);

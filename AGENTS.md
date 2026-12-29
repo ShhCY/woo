@@ -22,6 +22,8 @@
 
 - 使用 Vue 3 和严格 TypeScript，保持 `allowJs: false`。库存类型从 [Zod 模型](src/schema.ts) 推导。
 - 库存变更只走 `updateDB` 或 `replaceDB`。新增草稿、批量选择及异步库存操作必须接入 PWA 更新保护。
+- 修改分类、移动或恢复时，覆盖系统直属物品、无效引用及跨系统同为未分类的情况，遵循[数据模型](docs/数据模型.md)。
+- 快捷键通过[统一入口](src/composables/useShortcuts.ts)分发，按[UI 规范](docs/UI设计规范.md)检查输入、弹层和选择范围。
 - 测试仅用隔离环境、虚构库存和模拟同步服务，禁用真实密钥和线上命名空间。
 - `docs/` 只保留现行规范。同一规则在一处详述，其他文档链接引用。版本历史仅写入 [CHANGELOG](CHANGELOG.md)。
 

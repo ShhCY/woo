@@ -423,3 +423,52 @@ test("属性值按类型验证，拒绝隐式转换和无效日历日期，保�
     assert.equal(JSON.stringify(data), before);
   }
 });
+
+test("未分类跨系统移动、归档恢复与导入校验", async () => {
+  const { moveItems } = await import("../src/app/services/move.ts");
+  const { archive, changeRecords } =
+    await import("../src/app/services/records.ts");
+  const id = "item-1";
+  const row = () => getItem(id)!;
+  assert.equal(moveItems([row()], "sys-digital", null), 1);
+  assert.equal(moveItems([row()], "sys-other", null), 1);
+  assert.equal(row().systemId, "sys-other");
+  assert.equal(moveItems([row()], "sys-other", null), 0);
+  archive([id], {
+    archiveReason: "出售",
+    archiveNote: "",
+    archivedAt: "2025-01-01",
+  });
+  changeRecords(new Set([id]), "archive", "restore");
+  assert.equal(row().categoryId, null);
+  assert.equal(getItemTags(id).length, 2);
+  const data = deepClone(database.db);
+  validateImportedDB(data);
+  for (const ref of ["", "unknown", "cat-phone"]) {
+    data.items.find((i) => i.id === id)!.categoryId = ref;
+    assert.throws(() => validateImportedDB(data));
+  }
+});
+test("标签排除对整个匹配结果取反，独立于状态排除", async () => {
+  const { state } = await import("../src/app/state.ts");
+  const { getFilteredItems } = await import("../src/app/services/search.ts");
+  state.$reset();
+  try {
+    const count = () => getFilteredItems(null).length;
+    state.excludeStatus = true;
+    state.excludeTags = true;
+    assert.equal(count(), 4);
+    state.statuses = ["4"];
+    assert.equal(count(), 3);
+    state.tagIds = ["tag-work", "tag-home"];
+    assert.equal(count(), 2);
+    state.tagMatch = "AND";
+    assert.equal(count(), 3);
+    state.tagIds = ["tag-work", "tag-important"];
+    assert.equal(count(), 2);
+    state.excludeTags = false;
+    assert.equal(count(), 1);
+  } finally {
+    state.$reset();
+  }
+});

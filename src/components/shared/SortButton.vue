@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { commandKey } from "../../composables/useShortcuts";
 import IconButton from "../ui/IconButton.vue";
 import { ArrowUpDown, ChevronDown } from "@lucide/vue";
 
@@ -71,6 +72,14 @@ function apply(value: string) {
   state.sort = next;
   queueViewSave();
 }
+const sortTrigger = ref<InstanceType<typeof Button>>();
+commandKey.on((key) => {
+  if (key === "s" && state.page === "system") {
+    const trigger = sortTrigger.value?.$el as HTMLButtonElement | undefined;
+    trigger?.focus();
+    trigger?.click();
+  }
+});
 function choose(event: MouseEvent) {
   if (mobile.value) sheet.value = true;
   else popup(event.currentTarget, groups(), apply);
@@ -86,10 +95,15 @@ function choose(event: MouseEvent) {
     @click="choose"
     ><ArrowUpDown :size="20"
   /></IconButton>
-  <Tooltip v-else :disabled="!compact" :label="caption || '排序'"
+  <Tooltip
+    v-else
+    :disabled="!compact && state.page !== 'system'"
+    :shortcut="state.page === 'system' ? 'S' : undefined"
+    :label="caption || '排序'"
     ><Button
       variant="ghost"
       type="button"
+      ref="sortTrigger"
       :id="recordLabel ? 'recordSort' : undefined"
       class="item-sort"
       :class="compact ? 'field' : 'btn'"

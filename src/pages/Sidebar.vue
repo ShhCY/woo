@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { openModal } from "../app/components/modal";
 import IconButton from "../components/ui/IconButton.vue";
 import { checkUpdate, checking } from "../app/pwa/update";
 
@@ -185,6 +186,16 @@ function focusTrigger() {
             </div>
             <p>个人物品管理工具。</p>
             <p>支持离线使用、本地备份和多设备同步。</p>
+            <Button
+              type="button"
+              variant="ghost"
+              class="btn small"
+              @click="
+                showing = false;
+                openModal({ kind: 'shortcuts' });
+              "
+              >快捷键</Button
+            >
           </div>
           <div class="modal-footer">
             <Button

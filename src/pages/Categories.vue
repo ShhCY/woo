@@ -92,8 +92,9 @@ function toggleMode() {
               :data-category-filter="row.scope === 'all' ? '' : undefined"
               @click="choose(null, row.scope)"
             >
-              <span class="tree-all-label">{{ row.label }}</span
-              ><small>{{ row.count }}</small>
+              <span class="tree-all-label">{{ row.label }}</span><small>{{
+                row.count
+              }}</small>
             </button>
             <hr v-if="fixed.length > 1" class="my-1" /> </template
         ></CategoryTree>

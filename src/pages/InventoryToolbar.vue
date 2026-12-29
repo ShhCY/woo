@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { commandKey } from "../composables/useShortcuts";
+import Tooltip from "../components/ui/Tooltip.vue";
 import { Button } from "../components/ui/button";
 import InventoryFilters from "./InventoryFilters.vue";
 import {
@@ -8,6 +10,10 @@ import {
   PopoverContent,
 } from "reka-ui";
 import { useLayout } from "../breakpoints";
+import { searchFocus } from "../shell";
+import { useTemplateRef } from "vue";
+const searchInput = useTemplateRef<InstanceType<typeof Input>>("searchInput");
+searchFocus.on(() => searchInput.value?.focusAndSelect());
 import Input from "../components/ui/Input.vue";
 import SortButton from "../components/shared/SortButton.vue";
 import { useBackDismiss } from "../app/components/overlays";
@@ -21,6 +27,12 @@ const filters = ref(false),
 const trigger = computed(
   () => triggerButton.value?.$el as HTMLButtonElement | undefined,
 );
+commandKey.on((key) => {
+  if (key === "f") {
+    trigger.value?.focus();
+    filters.value = true;
+  }
+});
 const { mobile } = useLayout();
 useBackDismiss(
   () => !mobile.value && filters.value,
@@ -39,6 +51,7 @@ function outside(e: CustomEvent) {
       <Input
         class="field"
         id="keywordInput"
+        ref="searchInput"
         placeholder="搜索物品…"
         aria-label="系统内搜索"
         v-model="state.keyword"
@@ -52,17 +65,19 @@ function outside(e: CustomEvent) {
       >
         分类
       </Button>
-      <Button
-        variant="ghost"
-        class="btn"
-        id="openFilters"
-        aria-haspopup="dialog"
-        ref="triggerButton"
-        :aria-expanded="filters"
-        @click="filters = !filters"
+      <Tooltip label="筛选" shortcut="F"
+        ><Button
+          variant="ghost"
+          class="btn"
+          id="openFilters"
+          aria-haspopup="dialog"
+          ref="triggerButton"
+          :aria-expanded="filters"
+          @click="filters = !filters"
+        >
+          筛选{{ count ? " (" + count + ")" : "" }}
+        </Button></Tooltip
       >
-        筛选{{ count ? " (" + count + ")" : "" }}
-      </Button>
     </div>
     <div class="inventory-display">
       <SortButton />

@@ -10,10 +10,10 @@ defineExpose({
   },
 });
 defineOptions({ inheritAttrs: false });
-defineProps<{ label: string; hideTooltip?: boolean }>();
+defineProps<{ label: string; shortcut?: string; hideTooltip?: boolean }>();
 </script>
 <template>
-  <Tooltip :label="label" :disabled="hideTooltip"
+  <Tooltip :shortcut="shortcut" :label="label" :disabled="hideTooltip"
     ><Button
       ref="button"
       type="button"

@@ -2,6 +2,7 @@ import { getItem } from "../core/query.ts";
 import { shallowRef, nextTick } from "vue";
 export type DefinitionKind = "tag" | "attribute" | "system" | "category";
 export type Panel =
+  | { kind: "shortcuts" }
   | {
       kind: "definition";
       type: DefinitionKind;

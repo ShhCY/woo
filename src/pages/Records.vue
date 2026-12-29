@@ -11,6 +11,10 @@ import { useRecords } from "../composables/useRecords";
 
 import Select from "../components/ui/Select.vue";
 
+import { searchFocus } from "../shell";
+import { useTemplateRef } from "vue";
+const searchInput = useTemplateRef<InstanceType<typeof Input>>("searchInput");
+searchFocus.on(() => searchInput.value?.focusAndSelect());
 import Input from "../components/ui/Input.vue";
 import MoreMenu from "./MoreMenu.vue";
 import PageHeader from "./PageHeader.vue";
@@ -69,6 +73,7 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
             placeholder="搜索物品"
             aria-label="搜索记录"
             id="recordSearch"
+            ref="searchInput"
             v-model="keyword"
           />
           <CollapsibleTrigger class="field">筛选</CollapsibleTrigger
