@@ -4,7 +4,7 @@ import { createApp } from "vue";
 import { pinia } from "./pinia";
 import { scrollMain } from "./composables/mainScroll";
 
-import "./shell.css";
+import "./styles/index.css";
 
 async function boot() {
   const { default: App } = await import("./App.vue");

@@ -33,7 +33,7 @@ const { desktop } = useLayout();
 import NavigationButton from "./NavigationButton.vue";
 import { computed, ref, nextTick, watch, useTemplateRef } from "vue";
 import Sheet from "../components/ui/Sheet.vue";
-import { useBackDismiss } from "../app/components/overlays";
+import { useBackDismiss } from "../composables/useBackDismiss";
 
 import { useShell, navigationFocus } from "../shell";
 
@@ -125,6 +125,16 @@ function focusTrigger() {
   if (desktop.value) settingsButton.value?.focus();
   else void navigationFocus.trigger(false);
 }
+const nav = useTemplateRef<HTMLElement>("nav");
+function focusCurrent(event: Event) {
+  const current = nav.value?.querySelector<HTMLElement>(
+    '[aria-current="page"]',
+  );
+  if (current) {
+    event.preventDefault();
+    current.focus();
+  }
+}
 </script>
 <template>
   <component
@@ -134,6 +144,7 @@ function focusTrigger() {
         ? {}
         : { title: '侧边导航栏', side: 'left', modelValue: shell.open }
     "
+    @open-auto-focus="focusCurrent"
     @update:model-value="shell.open = $event"
     class="sidebar"
     id="sidebar"
@@ -204,7 +215,7 @@ function focusTrigger() {
         />
       </div>
     </header>
-    <div class="sidebar-scroll">
+    <div class="sidebar-scroll" ref="nav">
       <button
         v-for="(label, name) in { home: '总览', search: '搜索' }"
         :key="name"
@@ -419,5 +430,155 @@ function focusTrigger() {
 .settings-row:disabled {
   opacity: 0.5;
   cursor: default;
+}
+</style>
+
+<style>
+.nav-label {
+  color: var(--muted);
+  font-size: var(--font-sm);
+  letter-spacing: 0.08em;
+  padding: 17px 10px 7px;
+}
+.nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  border-radius: var(--radius-md);
+  text-align: left;
+  margin: 2px 0;
+}
+@media (hover: hover) {
+  .nav-item:not(.active):hover {
+    background: var(--hover);
+  }
+}
+.nav-item.active {
+  color: var(--primary-text);
+}
+.nav-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--font-sm);
+}
+.system-nav {
+  margin-top: 2px;
+}
+.sidebar-group {
+  margin-top: var(--space-xl);
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  padding: 0 10px var(--space-xl);
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--text);
+  font-size: 24px;
+  letter-spacing: 0.08em;
+  gap: var(--space-md);
+  padding-bottom: 26px;
+}
+.brand-logo {
+  width: 45px;
+  height: 45px;
+  display: block;
+  flex: none;
+}
+.system-nav-label {
+  margin-top: var(--space-md);
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.sidebar-group .nav-label {
+  padding-top: 0;
+}
+.system-nav .nav-item {
+  padding-left: 11px;
+}
+.system-nav .nav-item span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 1023px) {
+  .brand {
+    justify-content: flex-start;
+    padding: 0 10px var(--space-xl);
+  }
+  .nav-label {
+    display: block;
+  }
+  .nav-item {
+    justify-content: flex-start;
+    padding: var(--space-md) 11px;
+  }
+}
+@media (max-width: 767px) {
+  .brand {
+    font-size: 24px;
+  }
+}
+.sidebar.woo-sheet[data-side="left"] {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 4010;
+  max-height: 100dvh;
+  height: 100dvh;
+  border: 0;
+  visibility: visible;
+  transform: none;
+  --bar-height: 52px;
+  width: min(var(--sidebar-width), 86vw);
+}
+.sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  height: 100dvh;
+  padding: env(safe-area-inset-top) var(--sidebar-padding)
+    env(safe-area-inset-bottom);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 var(--bar-height);
+}
+.sidebar-head .brand {
+  padding: 0 8px;
+}
+.sidebar-head .brand-logo {
+  width: 32px;
+  height: 32px;
+}
+.sidebar-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-block: 10px;
+}
+@media (min-width: 1024px) {
+  .collapsed .sidebar {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .sidebar.woo-sheet[data-side="left"] {
+    width: min(290px, 90vw);
+  }
 }
 </style>

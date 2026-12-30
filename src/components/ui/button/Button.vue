@@ -27,3 +27,32 @@ const props = withDefaults(defineProps<Props>(), {
     <slot />
   </Primitive>
 </template>
+
+<style>
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.5;
+  vertical-align: middle;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--icon-color);
+  border-radius: var(--radius-md);
+  padding: 0 14px;
+  transition: 0.15s;
+  min-height: var(--control-height);
+}
+.btn.primary {
+  color: var(--surface);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.btn.danger {
+  color: var(--red);
+}
+.btn.small {
+  padding-inline: 10px;
+  font-size: var(--font-sm);
+}
+</style>

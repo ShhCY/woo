@@ -134,3 +134,49 @@ function choose(event: MouseEvent) {
     </div>
   </Sheet>
 </template>
+
+<style>
+.item-sort {
+  white-space: nowrap;
+  cursor: pointer;
+  font-size: var(--font-md);
+}
+.sort-sheet {
+  width: 100%;
+  max-width: 100%;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 16px 16px 0 0;
+}
+.sort-sheet > div {
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+}
+.sort-sheet section {
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.sort-sheet h3 {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+  margin: 0 0 8px;
+  grid-column: 1/-1;
+}
+.sort-sheet button {
+  width: 100%;
+  min-height: 44px;
+}
+.sort-sheet section button {
+  border: 0;
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+.sort-sheet button[aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--primary-text);
+}
+</style>

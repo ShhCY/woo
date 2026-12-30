@@ -5,7 +5,7 @@ import {
   TooltipContent,
   TooltipPortal,
 } from "reka-ui";
-import { singleKeys } from "../../composables/useShortcuts";
+import { singleKeys } from "../../composables/shortcutPreference";
 import { useTooltipIntent } from "../../composables/useTooltipIntent";
 const { active, canOpen } = useTooltipIntent();
 const id = Symbol();

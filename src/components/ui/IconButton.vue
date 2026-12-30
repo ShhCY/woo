@@ -19,9 +19,31 @@ defineProps<{ label: string; shortcut?: string; hideTooltip?: boolean }>();
       type="button"
       variant="ghost"
       size="icon"
-      class="woo-icon"
       v-bind="$attrs"
       :aria-label="label"
       ><slot /></Button
   ></Tooltip>
 </template>
+
+<style>
+button.woo-icon {
+  transition-property: color, background-color, box-shadow;
+  display: inline-grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--icon-color);
+  border-radius: var(--radius-md);
+  min-height: var(--target);
+}
+button.woo-icon:hover {
+  background: var(--hover);
+}
+button.woo-icon:not(.field-heading *) svg.lucide {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+</style>

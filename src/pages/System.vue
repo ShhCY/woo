@@ -113,10 +113,14 @@ function settings(id: string) {
     /></PageHeader>
     <Stats :system-id="system.id" @choose="selectStat" />
     <div class="workspace">
-      <aside v-if="hasCategories" id="treeDock">
+      <aside v-if="hasCategories" id="treeDock" class="tree-dock">
         <Categories v-if="!showTree" />
       </aside>
-      <Sheet title="分类" v-model="showTree" id="categorySheet"
+      <Sheet
+        title="分类"
+        v-model="showTree"
+        id="categorySheet"
+        class="category-sheet"
         ><div ref="sheet"><Categories @close="showTree = false" /></div
       ></Sheet>
       <section class="inventory-section">
@@ -129,3 +133,65 @@ function settings(id: string) {
   ></template>
   <Empty v-else>系统不存在或已删除</Empty>
 </template>
+
+<style>
+.workspace:not(:has(.tree-dock)) {
+  display: block;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.tree-dock {
+  position: sticky;
+  top: 60px;
+  max-height: calc(100dvh - 80px);
+  overflow: auto;
+}
+.tree-dock .panel-header,
+.category-sheet .panel-header {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.category-sheet {
+  border: 0;
+  margin: 0;
+  padding: 12px;
+  width: 280px;
+  height: 100dvh;
+  max-height: 100dvh;
+}
+@media (max-width: 1023px) {
+  .workspace {
+    display: block;
+  }
+  .tree-dock {
+    display: none;
+  }
+}
+@container (max-width:880px) {
+  .workspace {
+    display: block;
+  }
+  .tree-dock {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .category-sheet {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 80dvh;
+    border-radius: 14px 14px 0 0;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+}
+.category-sheet .panel-header .actions {
+  width: auto;
+  flex: none;
+}
+</style>

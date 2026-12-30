@@ -45,3 +45,15 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
     </SwitchThumb>
   </SwitchRoot>
 </template>
+
+<style>
+button[data-slot="switch"] {
+  padding: 0;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  direction: ltr;
+}
+button[data-slot="switch"] [data-slot="switch-thumb"] {
+  flex: none;
+}
+</style>

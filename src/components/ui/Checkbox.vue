@@ -46,3 +46,29 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
     </CheckboxIndicator>
   </CheckboxRoot>
 </template>
+
+<style>
+button[data-slot="checkbox"][aria-checked="true"],
+button[data-slot="checkbox"][aria-checked="mixed"] {
+  background: var(--primary);
+  color: var(--surface);
+  border-color: var(--primary);
+}
+button[data-slot="checkbox"] {
+  aspect-ratio: 1;
+  min-width: 16px;
+  max-width: 16px;
+  max-height: 16px;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+  border: 1px solid var(--muted);
+  background: var(--surface);
+  border-radius: 4px;
+  flex: none;
+  padding: 0;
+  border-style: solid;
+}
+</style>

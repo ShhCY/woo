@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { useBackDismiss } from "../app/components/overlays";
+import { useBackDismiss } from "../composables/useBackDismiss";
 import IconButton from "../components/ui/IconButton.vue";
 
 import {

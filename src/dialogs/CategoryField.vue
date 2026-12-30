@@ -7,7 +7,7 @@ import {
   PopoverPortal,
 } from "reka-ui";
 import { ref, computed } from "vue";
-import { useBackDismiss } from "../app/components/overlays";
+import { useBackDismiss } from "../composables/useBackDismiss";
 import CategoryTree from "./CategoryTree.vue";
 defineOptions({ inheritAttrs: false });
 const open = ref(false);

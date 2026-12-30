@@ -7,10 +7,11 @@ import { Button } from "../components/ui/button";
 import { ref, nextTick } from "vue";
 import { X } from "@lucide/vue";
 import { ask } from "../app/components/feedback.ts";
-import { useBackDismiss } from "../app/components/overlays";
+import { useBackDismiss } from "../composables/useBackDismiss";
 import { closeModal } from "../app/components/modal.ts";
 const props = defineProps<{
   title: string;
+  destructive?: boolean;
   saveId?: string;
   action?: string;
   wide?: boolean;
@@ -18,7 +19,7 @@ const props = defineProps<{
   submit?: () => void | Promise<void>;
 }>();
 useUpdateGuard(() => !!props.dirty, "draft");
-const root = ref<HTMLElement>(),
+const root = ref<HTMLFormElement>(),
   error = ref(""),
   busy = ref(false),
   feedback = ref<HTMLElement>();
@@ -57,6 +58,23 @@ function initialFocus(event: Event) {
     initial.focus();
   }
 }
+function submitShortcut(event: KeyboardEvent) {
+  if (
+    event.key !== "Enter" ||
+    !(event.ctrlKey || event.metaKey) ||
+    event.altKey ||
+    event.shiftKey ||
+    event.repeat ||
+    event.isComposing ||
+    event.defaultPrevented ||
+    !props.saveId ||
+    props.destructive ||
+    busy.value
+  )
+    return;
+  event.preventDefault();
+  root.value?.requestSubmit();
+}
 </script>
 <template>
   <DialogRoot :open="true" @update:open="!$event && cancel()"
@@ -75,6 +93,7 @@ function initialFocus(event: Event) {
           :aria-label="title"
           ref="root"
           @submit.prevent="save"
+          @keydown="submitShortcut"
           @input="error = ''"
         >
           <div class="modal-header">
@@ -121,3 +140,75 @@ function initialFocus(event: Event) {
     ></DialogRoot
   >
 </template>
+
+<style>
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  background: var(--overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  width: min(650px, 100%);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 18px 60px var(--shadow-color);
+}
+.modal.wide {
+  width: min(780px, 100%);
+}
+.modal-header {
+  padding: 19px 22px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-footer {
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 14px 22px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+.modal-body {
+  padding: 20px 22px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1023px) {
+  .modal-backdrop {
+    padding: 10px;
+  }
+  .modal {
+    max-height: 94dvh;
+  }
+}
+@media (max-width: 767px) {
+  .modal-backdrop .modal:has(.form-grid) {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    max-width: none;
+    border-radius: 0;
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  }
+  .modal-backdrop:has(.form-grid) {
+    padding: 0;
+  }
+}
+.modal-title {
+  font-size: 18px;
+  font-weight: 600;
+  flex: 1;
+}
+</style>

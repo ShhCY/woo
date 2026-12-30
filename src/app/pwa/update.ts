@@ -1,6 +1,6 @@
 import { offlineStatus } from "./install";
 import { ref } from "vue";
-import { hasOverlay } from "../components/overlays";
+import { hasOverlay } from "../../composables/useBackDismiss";
 
 import { APP_VERSION } from "../config";
 import { question, showToast } from "../components/feedback";

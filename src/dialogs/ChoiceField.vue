@@ -8,8 +8,8 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
 } from "reka-ui";
-import { useBackDismiss } from "../app/components/overlays";
-import StatusBadge from "../components/ui/StatusBadge.vue";
+import { useBackDismiss } from "../composables/useBackDismiss";
+import StatusBadge from "../components/shared/StatusBadge.vue";
 defineOptions({ inheritAttrs: false });
 defineProps<{
   label: string;

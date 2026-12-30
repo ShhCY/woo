@@ -1,9 +1,9 @@
-import { createEventHook, onKeyStroke, useLocalStorage } from "@vueuse/core";
+import { createEventHook, onKeyStroke } from "@vueuse/core";
 import { nextTick } from "vue";
 import { state } from "../app/state";
 import { inventoryStore } from "../app/core/database";
 import { getFilteredItems } from "../app/services/search";
-import { hasOverlay } from "../app/components/overlays";
+import { hasOverlay } from "../composables/useBackDismiss";
 import { question } from "../app/components/feedback";
 import { menu } from "../app/components/menu";
 import { openModal, panels } from "../app/components/modal";
@@ -11,9 +11,8 @@ import { openItemModal } from "../app/forms/itemForm";
 import { navigate } from "../app/router";
 import { useShell, searchFocus } from "../shell";
 
-export const singleKeys = useLocalStorage("woo_single_keys", true, {
-  writeDefaults: false,
-});
+import { singleKeys } from "./shortcutPreference";
+export { singleKeys };
 export const keys = {
   n: "新增物品",
   "/": "搜索",
@@ -44,7 +43,9 @@ export function useShortcuts() {
       event.repeat ||
       question.value ||
       menu.value ||
-      document.querySelector('[role="menu"],[role="listbox"]')
+      (event.target instanceof Element &&
+        (event.target.closest('[role="menu"],[role="listbox"]') ||
+          event.target.matches('[role="combobox"][aria-expanded=true]')))
     )
       return;
     const target = event.target;
@@ -56,25 +57,6 @@ export function useShortcuts() {
     const command = event.ctrlKey || event.metaKey;
     const panel = panels.value.at(-1)?.data;
     const system = state.page === "system";
-    if (
-      command &&
-      !event.shiftKey &&
-      key === "enter" &&
-      panel &&
-      target instanceof HTMLElement
-    ) {
-      const form = target.closest<HTMLFormElement>(
-        ".dialog-layer:not([inert]) form.modal",
-      );
-      if (
-        form?.querySelector('button[type="submit"]:not(:disabled)') &&
-        !(panel.kind === "batch" && panel.op === "delete")
-      ) {
-        event.preventDefault();
-        form.requestSubmit();
-      }
-      return;
-    }
     if (command && !event.shiftKey && key === "k" && !hasOverlay()) {
       event.preventDefault();
       void globalSearch();

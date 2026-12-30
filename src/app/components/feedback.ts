@@ -51,6 +51,6 @@ export function showToast(
     closeButton: persistent,
   });
 }
-export function reportError(message: string) {
-  showToast(message, "error", undefined, true);
+export function reportError(message: string, persistent = false) {
+  showToast(message, "error", undefined, persistent);
 }

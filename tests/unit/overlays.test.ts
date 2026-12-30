@@ -4,7 +4,7 @@ import {
   dismissTopOverlay,
   hasOverlay,
   useBackDismiss,
-} from "../../src/app/components/overlays";
+} from "../../src/composables/useBackDismiss";
 
 describe("弹层返回", () => {
   it("先关闭最后打开的弹层，销毁时清理回调", () => {

@@ -9,3 +9,16 @@ defineProps<{ item: Item; detail?: boolean }>();
     >{{ item.avatar || "📦" }}</span
   >
 </template>
+
+<style>
+.item-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+</style>

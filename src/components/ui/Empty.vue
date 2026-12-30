@@ -12,3 +12,15 @@ const props = defineProps<{
     <slot />
   </div>
 </template>
+
+<style>
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 48px 20px;
+}
+.empty .btn {
+  display: block;
+  margin: 12px auto 0;
+}
+</style>

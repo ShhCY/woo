@@ -103,3 +103,9 @@ function description(row: TagDefinition | Attribute) {
     </div>
   </section>
 </template>
+
+<style>
+.definitions-section .panel-header {
+  margin: 0 0 10px;
+}
+</style>

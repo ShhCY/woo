@@ -137,12 +137,57 @@ onErrorCaptured((e) => {
 }
 .reference-hint {
   font-size: 13px;
-  color: #525d6c;
+  color: var(--icon-color);
 }
 @media (max-width: 480px) {
   .reference-hint + .woo-alert-actions .btn {
     width: 100%;
     min-height: 44px;
   }
+}
+</style>
+
+<style>
+.confirm-dialog {
+  z-index: 600;
+  width: min(400px, 92vw);
+  max-height: 90dvh;
+  padding: var(--space-panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.confirm-dialog p {
+  white-space: pre-line;
+  line-height: 1.6;
+}
+.confirm-dialog .btn.danger {
+  background: var(--red);
+  color: var(--surface);
+}
+.confirm-dialog button.btn.danger:enabled:is(:hover, :active) {
+  background: var(--danger-active);
+}
+.woo-alert-layer {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay);
+  z-index: 4000;
+}
+div.confirm-dialog {
+  position: fixed;
+  z-index: 4010;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  background: var(--surface);
+  overflow: auto;
+}
+.woo-alert-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
 }
 </style>

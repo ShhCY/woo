@@ -129,3 +129,32 @@ async function move(from: number, to: number) {
         @click="edit()" /></template
   ></Frame>
 </template>
+
+<style>
+.order-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 10px 0;
+}
+.order-row span:not(.category-tree-toggle) {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.manager-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.manager-name small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+}
+.grip {
+  cursor: grab;
+  color: var(--muted);
+  touch-action: none;
+}
+</style>

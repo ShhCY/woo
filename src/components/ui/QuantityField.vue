@@ -36,3 +36,13 @@ const model = defineModel<number>({ required: true });
       ><Plus :size="16" /></NumberFieldIncrement
   ></NumberFieldRoot>
 </template>
+
+<style>
+.stepper {
+  justify-content: center;
+}
+.stepper input {
+  width: 110px;
+  text-align: center;
+}
+</style>

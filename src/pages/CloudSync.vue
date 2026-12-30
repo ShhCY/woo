@@ -190,3 +190,115 @@ async function copySQL() {
     </CollapsibleContent></CollapsibleRoot
   >
 </template>
+
+<style>
+.sync-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.sync-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.sync-field.full {
+  grid-column: 1/-1;
+}
+.sync-field label {
+  color: var(--muted);
+  font-size: var(--font-sm);
+}
+.sync-field input {
+  width: 100%;
+  height: var(--control-height);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 0 11px;
+  outline: none;
+}
+.sync-field input:focus {
+  border-color: var(--focus-line);
+  box-shadow: 0 0 0 3px var(--focus-halo);
+}
+.sync-status.success {
+  color: var(--green);
+  background: var(--green-bg);
+}
+.sync-status.error {
+  color: var(--red);
+  background: var(--red-bg);
+}
+.sync-status.warning {
+  color: var(--yellow);
+  background: var(--yellow-bg);
+}
+.sync-sql {
+  background: var(--code-bg);
+  color: var(--hover);
+  padding: 14px;
+  border-radius: var(--radius-md);
+  font: 12px/1.7 monospace;
+  overflow: auto;
+  max-width: 100%;
+  margin: 0;
+  user-select: text;
+}
+.sync-copy {
+  font-size: var(--font-sm);
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+.sync-status {
+  padding: 11px 13px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: var(--font-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  .sync-grid {
+    grid-template-columns: 1fr;
+  }
+  .sync-field.full {
+    grid-column: auto;
+  }
+}
+button.disclosure {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: var(--text);
+  gap: 10px;
+}
+.disclosure svg {
+  transition: transform 0.16s;
+}
+.disclosure[data-state="open"] svg {
+  transform: rotate(180deg);
+}
+.disclosure:hover {
+  background: var(--hover);
+}
+.disclosure .text-small {
+  margin-left: auto;
+}
+.sync-parameters.panel-body {
+  padding-bottom: 0;
+}
+.sync-help {
+  margin-top: 0;
+  line-height: 1.7;
+}
+.sync-actions {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  margin-top: var(--space-md);
+}
+</style>

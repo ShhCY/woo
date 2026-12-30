@@ -71,3 +71,31 @@ function setMain(element: unknown) {
     </div>
   </TooltipProvider>
 </template>
+
+<style>
+.app {
+  display: flex;
+  --bar-height: 56px;
+  height: calc(100dvh - var(--shell-inset, 0px));
+  background: var(--bg);
+}
+.main {
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 0 38px 60px;
+}
+@media (max-width: 1023px) {
+  .app {
+    --bar-height: 52px;
+  }
+  .main {
+    padding: 0 14px 40px;
+  }
+}
+.content {
+  max-width: 1440px;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+</style>

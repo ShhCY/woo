@@ -120,3 +120,9 @@ onChange(async (files) => {
     </div>
   </section>
 </template>
+
+<style>
+.detail-grid + .local-transfer {
+  padding-top: 0;
+}
+</style>

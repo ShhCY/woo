@@ -1,4 +1,12 @@
 :root {
+  --shadow-color: #0002;
+  --focus-line: #9aabf7;
+  --focus-halo: #4263eb20;
+  --danger-active: #a92929;
+  --batch-bg: #f1f5ff;
+  --subtle: #98a2b5;
+  --control-border: #aeb8cb;
+  --code-bg: #1f2937;
   --icon-size: 20px;
   --icon-small: 16px;
   --icon-stroke: 1.75px;
@@ -59,4 +67,16 @@
   --font-sm: 12px;
   --font-base: 14px;
   --font-md: 13px;
+  --target: 32px;
+  --control-height: 36px;
+  --icon-color: #525d6c;
+  --overlay: #0f172a59;
+  --floating-shadow: 0 8px 24px #15273518;
+}
+@media (pointer: coarse), (max-width: 767px) {
+  :root {
+    --menu-item-height: var(--touch-size);
+    --target: var(--touch-size);
+    --control-height: var(--touch-size);
+  }
 }

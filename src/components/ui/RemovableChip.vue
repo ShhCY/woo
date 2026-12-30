@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { X } from "@lucide/vue";
-import { Button } from "../ui/button";
+import { Button } from "./button";
 defineProps<{ label: string; removalLabel?: string }>();
 </script>
 <template>

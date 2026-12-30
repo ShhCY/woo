@@ -11,7 +11,7 @@ import { Button } from "../components/ui/button";
 import TagChoices from "../dialogs/TagChoices.vue";
 import { state } from "../app/state.ts";
 import { db } from "../app/core/database.ts";
-import StatusBadge from "../components/ui/StatusBadge.vue";
+import StatusBadge from "../components/shared/StatusBadge.vue";
 import { statusChoices } from "../app/components/menu.ts";
 const emit = defineEmits(["close", "reset"]);
 </script>
@@ -27,7 +27,7 @@ const emit = defineEmits(["close", "reset"]);
       <legend>物品状态</legend>
       <MatchMode label="状态匹配" v-model="state.excludeStatus" />
       <div class="filter-options">
-        <label class="tag-filter-option"
+        <label class="choice-chip"
           ><Checkbox
             name="filterStatus"
             value=""
@@ -36,7 +36,10 @@ const emit = defineEmits(["close", "reset"]);
             code="0"
             label="全部"
         /></label>
-        <label v-for="[id, label] in statusChoices" :key="id"
+        <label
+          class="choice-chip"
+          v-for="[id, label] in statusChoices"
+          :key="id"
           ><Checkbox
             name="filterStatus"
             :value="id"

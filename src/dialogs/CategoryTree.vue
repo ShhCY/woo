@@ -127,6 +127,14 @@ function update(ids: string[]) {
   </div>
 </template>
 <style>
+.category-tree-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+}
+
 .category-tree-list > [role="tree"] {
   padding: 0;
   margin: 0;

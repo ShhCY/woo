@@ -105,6 +105,7 @@ async function audit() {
     reportError(
       "请核对原始数据或选择有效备份：" +
         (err instanceof Error ? err.message : String(err)),
+      true,
     );
   }
 }

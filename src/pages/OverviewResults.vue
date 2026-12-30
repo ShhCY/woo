@@ -93,3 +93,49 @@ const rows = computed(() =>
     </div>
   </section>
 </template>
+
+<style>
+.recent-list {
+  --row-inset: 20px;
+  padding-inline: 0;
+  display: flex;
+  flex-direction: column;
+}
+.result-header {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.result-header .item-sort {
+  margin-left: auto;
+}
+@media (max-width: 767px) {
+  .recent-list {
+    --row-inset: 14px;
+    padding: 10px 0;
+  }
+  .result-header .item-sort {
+    order: 3;
+    width: 100%;
+  }
+}
+.results .result-header {
+  display: flex;
+  padding-inline: 0;
+  border: 0;
+  justify-content: space-between;
+}
+.results .item-sort {
+  width: auto;
+  margin-left: auto;
+}
+.panel .result-header {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 8px 12px;
+}
+.panel .result-header .panel-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+</style>

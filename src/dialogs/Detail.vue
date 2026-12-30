@@ -52,7 +52,7 @@ function edit(copy = false) {
 </script>
 <template>
   <Frame title="物品详情" wide>
-    <div id="itemDetailBody">
+    <div id="itemDetailBody" class="item-detail-body">
       <div class="detail-item-main">
         <div><ItemAvatar :item="item" detail /></div>
         <div class="detail-item-title">
@@ -136,6 +136,7 @@ function edit(copy = false) {
         variant="neutral"
         type="button"
         id="detailArchive"
+        class="detail-archive"
         @click="
           closeModal();
           archiveDialog([item]);
@@ -160,3 +161,161 @@ function edit(copy = false) {
     >
   </Frame>
 </template>
+
+<style>
+.detail-item-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: var(--space-xl);
+}
+.detail-item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  font-size: 30px;
+}
+.detail-item-title {
+  min-width: 0;
+  flex: 1;
+}
+.detail-item-name {
+  margin: 0 0 var(--space-xs);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.detail-item-id {
+  margin-top: 3px;
+  font-size: var(--font-sm);
+  color: var(--muted);
+}
+.detail-section {
+  margin-top: var(--space-xl);
+}
+.detail-section-title {
+  margin: 0 0 14px;
+  font-size: var(--font-base);
+  font-weight: 600;
+  color: var(--text);
+}
+.detail-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px var(--space-xl);
+}
+.detail-info-item {
+  min-width: 0;
+}
+.detail-info-label {
+  margin-bottom: 6px;
+  font-size: var(--font-sm);
+  color: var(--muted);
+}
+.detail-info-value {
+  font-size: var(--font-base);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.detail-attribute-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--surface-2);
+}
+.detail-attribute-row:last-child {
+  border-bottom: none;
+}
+.detail-attribute-name {
+  flex-shrink: 0;
+  font-size: var(--font-md);
+  color: var(--muted);
+}
+.detail-attribute-value {
+  font-size: var(--font-md);
+  color: var(--text);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .detail-info-grid {
+    gap: var(--space-lg);
+  }
+}
+@media (max-width: 1023px) {
+  .detail-item-main {
+    gap: var(--space-md);
+  }
+  .detail-item-icon {
+    width: 52px;
+    height: 52px;
+    font-size: 24px;
+  }
+  .detail-item-name {
+    font-size: 18px;
+  }
+  .detail-info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+.item-detail-body {
+  display: grid;
+  gap: 24px;
+  overflow-wrap: anywhere;
+}
+.item-detail-body :is(.detail-item-main, .detail-section) {
+  margin: 0;
+}
+.item-detail-body .detail-item-title {
+  min-width: 0;
+}
+.item-detail-body .muted {
+  line-height: 1.9;
+  font-size: 13px;
+}
+.detail-archive {
+  margin-right: auto;
+}
+.modal:has(.item-detail-body) .modal-body {
+  flex: 1;
+  min-height: 0;
+}
+@media (max-width: 767px) {
+  .modal-backdrop:has(.item-detail-body) {
+    padding: 0;
+  }
+  .modal:has(.item-detail-body) {
+    height: 100dvh;
+    max-height: 100dvh;
+    width: 100%;
+    border-radius: 0;
+    padding-top: env(safe-area-inset-top);
+  }
+  .modal:has(.item-detail-body) .modal-footer {
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  .modal:has(.item-detail-body) .modal-footer .btn {
+    padding: 8px 10px;
+    min-height: 44px;
+  }
+}
+.detail-text {
+  white-space: pre-wrap;
+}
+</style>

@@ -1,14 +1,15 @@
 {
   "name": "woo",
-  "version": "2.9.2",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "vite build",
     "test": "node --test tests/*.test.mts && vitest run tests/unit",
     "typecheck": "vue-tsc --noEmit",
-    "lint": "eslint --flag unstable_native_nodejs_ts_config src tests && prettier --check src tests",
-    "test:e2e": "playwright test"
+    "lint": "npm run check:ui && eslint --flag unstable_native_nodejs_ts_config src tests && prettier --check src tests scripts/check-ui.mts",
+    "test:e2e": "playwright test",
+    "check:ui": "node scripts/check-ui.mts"
   },
   "dependencies": {
     "@lucide/vue": "^1.96.0",
@@ -37,6 +38,7 @@
     "eslint": "^9.39.5",
     "eslint-plugin-vue": "^10.13.0",
     "fake-indexeddb": "^6.2.9",
+    "postcss": "^8.5.35",
     "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",

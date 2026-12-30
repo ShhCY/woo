@@ -8,7 +8,7 @@ import {
   VisuallyHidden,
 } from "reka-ui";
 import { ref, watch } from "vue";
-import { useBackDismiss } from "../../app/components/overlays";
+import { useBackDismiss } from "../../composables/useBackDismiss";
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{
   title: string;
@@ -46,3 +46,19 @@ function restoreFocus() {
         ><slot /></DialogContent></DialogPortal
   ></DialogRoot>
 </template>
+
+<style>
+.woo-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 4010;
+  background: var(--surface);
+  max-height: 90dvh;
+  overflow: auto;
+}
+.woo-sheet[data-side="right"] {
+  inset: 0 0 0 auto;
+  width: min(var(--sidebar-width), 90vw);
+  max-height: 100dvh;
+}
+</style>

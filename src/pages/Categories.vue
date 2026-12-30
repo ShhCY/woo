@@ -102,3 +102,22 @@ function toggleMode() {
     </div>
   </section>
 </template>
+
+<style>
+.category-divider {
+  border: 0;
+  width: 100%;
+  height: 1px;
+  flex: none;
+  background: var(--line);
+  margin: 3px 0;
+}
+.view-toggle.category-mode {
+  width: auto;
+  flex: none;
+}
+.category-mode button {
+  padding-inline: 8px;
+  min-width: 0;
+}
+</style>

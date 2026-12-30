@@ -1,7 +1,7 @@
 import { useDebounceFn } from "@vueuse/core";
 import { mainScroll, scrollMain } from "../composables/mainScroll";
 import { menu, dismissPopup } from "./components/menu.ts";
-import { dismissTopOverlay } from "./components/overlays";
+import { dismissTopOverlay } from "../composables/useBackDismiss";
 import { dismissQuestion } from "./components/feedback";
 import { nextTick } from "vue";
 import { routes } from "../routes.ts";

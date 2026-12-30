@@ -2,7 +2,7 @@
 import { withInventoryWrite, db } from "../app/core/database.ts";
 
 import QuantityField from "../components/ui/QuantityField.vue";
-import StatusBadge from "../components/ui/StatusBadge.vue";
+import StatusBadge from "../components/shared/StatusBadge.vue";
 
 import FormField from "../components/ui/FormField.vue";
 import CreateButton from "../pages/CreateButton.vue";
@@ -186,6 +186,7 @@ async function submit() {
   <Frame
     :title="title"
     :save-id="saveId"
+    :destructive="op === 'delete'"
     :dirty="initial !== JSON.stringify(f)"
     :submit="submit"
     :action="
@@ -263,7 +264,7 @@ async function submit() {
         aria-label="物品状态"
         class="filter-options"
         ><RadioGroupItem
-          class="tag-filter-option"
+          class="choice-chip"
           v-for="[id, name] in statusChoices"
           :key="id"
           :value="id"
@@ -292,3 +293,9 @@ async function submit() {
     </div>
   </Frame>
 </template>
+
+<style>
+.move-values {
+  margin-top: 16px;
+}
+</style>

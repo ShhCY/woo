@@ -1,6 +1,3 @@
-* {
-  box-sizing: border-box;
-}
 body {
   margin: 0;
   background: var(--bg);
@@ -16,9 +13,6 @@ textarea {
 button {
   cursor: pointer;
 }
-.hidden {
-  display: none !important;
-}
 .muted {
   color: var(--muted);
 }
@@ -27,18 +21,59 @@ button {
 .sync-sql {
   overscroll-behavior: contain;
 }
-
-/* 只隐藏滚动条，保留原生滚动能力。 */
 * {
+  box-sizing: border-box;
   scrollbar-width: none;
 }
 ::-webkit-scrollbar {
   display: none;
 }
-
 .full-width {
   grid-column: 1 / -1;
 }
 .text-small {
   font-size: var(--font-sm);
+}
+@media (display-mode: standalone), (max-width: 1023px) {
+  html {
+    background: var(--bg);
+  }
+  body {
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+      env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    background: var(--bg);
+    --shell-inset: calc(
+      env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px)
+    );
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: auto 0 0;
+    height: env(safe-area-inset-bottom, 0px);
+    background: var(--surface);
+    pointer-events: none;
+    z-index: 399;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:is(button, summary, input, select, textarea, a):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+:is(button, input, select, textarea):disabled,
+[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+svg.lucide > * {
+  vector-effect: non-scaling-stroke;
+  stroke-width: var(--icon-stroke);
 }

@@ -27,7 +27,7 @@ import { state } from "../app/state.ts";
 const searchInput = useTemplateRef<InstanceType<typeof Input>>("searchInput");
 searchFocus.on(() => searchInput.value?.focusAndSelect());
 import SortButton from "../components/shared/SortButton.vue";
-import FilterChip from "../components/shared/FilterChip.vue";
+import RemovableChip from "../components/ui/RemovableChip.vue";
 import {
   CollapsibleRoot,
   CollapsibleTrigger,
@@ -105,11 +105,11 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
           /> </CollapsibleContent
       ></CollapsibleRoot>
       <div class="record-chips" v-if="reason || system || keyword">
-        <FilterChip
+        <RemovableChip
           v-if="system"
           :label="db.systems.find((s) => s.id === system)?.name || '系统'"
           @click="system = ''"
-        /><FilterChip
+        /><RemovableChip
           v-if="reason"
           :label="reason"
           @click="reason = ''"
@@ -219,5 +219,41 @@ function apply(action: "restore" | "delete" | "purge", empty = false) {
 .record-chips,
 .record-filters {
   margin-top: 8px;
+}
+</style>
+
+<style>
+.records-section .management-row {
+  flex-wrap: wrap;
+}
+.records-section .actions {
+  align-items: center;
+}
+@media (max-width: 767px) {
+  .record-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .record-filters .field {
+    min-width: 0;
+    width: 100%;
+    height: var(--control-height);
+  }
+}
+.record-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  text-align: left;
+  min-width: 0;
+  color: var(--text);
+}
+.record-name > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

@@ -3,7 +3,7 @@ import { withInventoryWrite, db } from "../app/core/database.ts";
 
 import { scrollMain } from "../composables/mainScroll";
 import QuantityField from "../components/ui/QuantityField.vue";
-import StatusBadge from "../components/ui/StatusBadge.vue";
+import StatusBadge from "../components/shared/StatusBadge.vue";
 
 import FormField from "../components/ui/FormField.vue";
 
@@ -158,7 +158,7 @@ async function save() {
       <div
         id="duplicates"
         v-if="matches.length"
-        class="sync-note full-width"
+        class="sync-note full-width duplicate-notice"
         aria-live="polite"
       >
         本系统已有 {{ matches.length }} 条同名记录。可继续保存。
@@ -184,6 +184,7 @@ async function save() {
       <div class="form-group">
         状态<ChoiceField
           id="itemStatusButton"
+          class="status-picker"
           label="状态"
           :aria-label="'物品状态，当前' + STATUS[form.status].name"
           status
@@ -224,3 +225,18 @@ async function save() {
     </div>
   </Frame>
 </template>
+
+<style>
+.duplicate-notice:not(:empty) {
+  margin-top: var(--space-sm);
+  padding: 10px;
+  background: var(--yellow-bg);
+  color: var(--yellow);
+  font-size: var(--font-md);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+.duplicate-notice details {
+  margin-top: 6px;
+}
+</style>

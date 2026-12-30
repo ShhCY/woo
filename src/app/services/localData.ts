@@ -61,6 +61,7 @@ export async function importJSON(file: File) {
   } catch (error) {
     reportError(
       "导入失败：" + (error instanceof Error ? error.message : String(error)),
+      true,
     );
   }
 }

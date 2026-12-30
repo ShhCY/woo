@@ -11,7 +11,7 @@ import Input from "../components/ui/Input.vue";
 import CreateButton from "./CreateButton.vue";
 import { Switch } from "../components/ui/switch";
 import IconButton from "../components/ui/IconButton.vue";
-import { Settings, ChevronRight } from "@lucide/vue";
+import { Settings2, ChevronRight } from "@lucide/vue";
 import { computed, useTemplateRef } from "vue";
 import { searchFocus } from "../shell";
 const searchInput = useTemplateRef<InstanceType<typeof Input>>("searchInput");
@@ -80,7 +80,7 @@ function show(code: string) {
       />包含归档</label
     ><kbd>Ctrl / ⌘ + K</kbd>
   </div>
-  <div id="overviewBody">
+  <div id="overviewBody" class="overview-body">
     <Stats v-if="!search" @choose="show" />
     <template v-if="!key"
       ><section class="systems-section">
@@ -91,7 +91,7 @@ function show(code: string) {
             label="管理系统"
             aria-haspopup="dialog"
             @click="manageSystems"
-            ><Settings :size="20"
+            ><Settings2 :size="20"
           /></IconButton>
         </div>
         <div class="panel-body system-grid-wrap">
@@ -135,25 +135,118 @@ function show(code: string) {
   </div>
 </template>
 <style>
-#woo #overviewBody {
+.system-grid-wrap {
+  container: systems / inline-size;
+}
+.system-grid {
+  display: grid;
+  grid-auto-rows: 1fr;
+}
+.system-grid .empty {
+  grid-column: 1/-1;
+}
+.system-card {
+  min-width: 0;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.system-card-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.system-card-count {
+  color: var(--muted);
+  font-size: var(--font-sm);
+  overflow-wrap: anywhere;
+}
+.global-search input[type="search"] {
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 110px 0 14px;
+  border-radius: var(--radius-md);
+}
+@media (max-width: 1023px) {
+  .system-card {
+    min-width: 0;
+    padding: 13px;
+  }
+}
+@media (max-width: 767px) {
+  .global-search input[type="search"] {
+    padding-right: 10px;
+    font-size: var(--input-mobile);
+  }
+  .global-search kbd {
+    display: none;
+  }
+}
+.global-search {
+  position: relative;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.global-search input {
+  flex: 1;
+  min-width: 0;
+  padding-right: 12px;
+}
+.global-search label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.global-search kbd {
+  right: 12px;
+  top: 50%;
+  font-family: inherit;
+  font-size: var(--font-sm);
+  color: var(--muted);
+  pointer-events: none;
+  position: static;
+  transform: none;
+}
+.systems-section .panel-header {
+  margin: 22px 0 12px;
+}
+.todo-title {
+  margin: 24px 0 12px;
+}
+[data-slot="switch"] {
+  padding: 0;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+}
+
+.overview-body {
   container-type: inline-size;
 }
-#woo #overviewBody :is(.system-grid, .detail-grid, .stats) {
+.overview-body :is(.system-grid, .detail-grid, .stats) {
   display: grid;
   gap: 20px 16px;
 }
-#woo #overviewBody .panel-title:not(.result-header *) {
+.overview-body .panel-title:not(.result-header *) {
   font-size: 13px;
   color: var(--muted);
   font-weight: 500;
 }
-#woo #overviewBody :is(.systems-section .panel-header, .todo-title) {
+.overview-body :is(.systems-section .panel-header, .todo-title) {
   margin: 38px 0 14px;
 }
-#woo #overviewBody :is(.system-grid, .detail-grid) {
+.overview-body :is(.system-grid, .detail-grid) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-#woo #overviewBody .system-card {
+.overview-body .system-card {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -165,14 +258,14 @@ function show(code: string) {
   gap: 10px;
   text-align: left;
 }
-#woo #overviewBody .system-card-name {
+.overview-body .system-card-name {
   font-size: 15px;
   max-width: calc(100% - 22px);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-#woo #overviewBody .system-card-count {
+.overview-body .system-card-count {
   font-size: 12px;
   margin: 0;
 }
@@ -180,9 +273,9 @@ function show(code: string) {
   position: absolute;
   right: 10px;
   top: 13px;
-  color: #98a2b5;
+  color: var(--subtle);
 }
-#woo .stat-card .pending-label {
+.stat-card .pending-label {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -204,25 +297,25 @@ function show(code: string) {
   color: var(--cyan);
 }
 @container (max-width:680px) {
-  #woo #overviewBody :is(.stats, .system-grid) {
+  .overview-body :is(.stats, .system-grid) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  #woo #overviewBody :is(.stats, .system-grid, .detail-grid) {
+  .overview-body :is(.stats, .system-grid, .detail-grid) {
     gap: 10px;
   }
-  #woo #overviewBody :is(.systems-section .panel-header, .todo-title) {
+  .overview-body :is(.systems-section .panel-header, .todo-title) {
     margin: 24px 0 10px;
   }
-  #woo #overviewBody .system-card {
+  .overview-body .system-card {
     min-height: 78px;
     padding: 12px;
   }
-  #woo #overviewBody .detail-grid .overview-arrow {
+  .overview-body .detail-grid .overview-arrow {
     display: none;
   }
 }
 @container (max-width:360px) {
-  #woo #overviewBody .detail-grid .stat-card {
+  .overview-body .detail-grid .stat-card {
     padding: 10px 7px;
   }
   .pending-label {

@@ -421,3 +421,27 @@ test("归档与回收站共享工具栏布局基线", async ({ page, browserName
     }
   }
 });
+
+for (const [width, height] of [
+  [390, 44],
+  [1280, 36],
+]) {
+  test("状态和标签与同步控件使用统一尺寸 " + width, async ({ page }) => {
+    await seed(page);
+    await page.setViewportSize({ width, height: 840 });
+    await page.goto("./#/systems/sys-home");
+    await page.locator("#openFilters").click();
+    const chips = page.locator("#inventoryFilters label.choice-chip");
+    await expect(chips.first()).toBeVisible();
+    expect(await chips.count()).toBeGreaterThan(5);
+    for (const chip of await chips.all())
+      expect((await chip.boundingBox())!.height).toBeGreaterThanOrEqual(height);
+    await page.locator("#inventoryFilters button[type=submit]").click();
+    await expect(chips.first()).toBeHidden();
+    await page.goto("./#/sync");
+    const fields = page.locator(".sync-field input");
+    await expect(fields.first()).toBeVisible();
+    for (const field of await fields.all())
+      await expect(field).toHaveCSS("height", height + "px");
+  });
+}

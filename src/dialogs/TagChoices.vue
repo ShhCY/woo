@@ -7,7 +7,7 @@ defineProps<{ tags: TagDefinition[]; name: string }>();
 </script>
 <template>
   <div class="checkbox-list">
-    <label class="checkbox-chip" v-for="tag in tags" :key="tag.id"
+    <label class="choice-chip" v-for="tag in tags" :key="tag.id"
       ><Checkbox
         :name="name"
         :value="tag.id"

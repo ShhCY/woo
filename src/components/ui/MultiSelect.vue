@@ -10,7 +10,7 @@ import {
   ComboboxEmpty,
   ComboboxTrigger,
 } from "reka-ui";
-import FilterChip from "../shared/FilterChip.vue";
+import RemovableChip from "./RemovableChip.vue";
 import { ChevronDown } from "@lucide/vue";
 defineProps<{
   options: string[];
@@ -46,7 +46,7 @@ const model = defineModel<string[]>({ default: () => [] });
       ></ComboboxPortal
     >
     <div class="filter-options" v-if="model.length">
-      <FilterChip
+      <RemovableChip
         v-for="v in model"
         :key="v"
         :label="v"

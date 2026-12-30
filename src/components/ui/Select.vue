@@ -44,3 +44,33 @@ const props = defineProps<{
     ></SelectRoot
   >
 </template>
+
+<style>
+.woo-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  text-align: left;
+}
+.woo-select span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.woo-select svg {
+  flex: none;
+}
+.woo-options {
+  width: var(--reka-select-trigger-width);
+  max-height: min(340px, var(--reka-select-content-available-height));
+  max-width: calc(100vw - 16px);
+}
+.woo-options [role="option"] {
+  cursor: pointer;
+  outline: 0;
+  border-radius: var(--radius-sm);
+  padding: 9px;
+  overflow-wrap: anywhere;
+}
+</style>

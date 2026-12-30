@@ -8,7 +8,7 @@ import {
 } from "reka-ui";
 import { menu, dismissPopup } from "../app/components/menu.ts";
 
-import StatusBadge from "../components/ui/StatusBadge.vue";
+import StatusBadge from "../components/shared/StatusBadge.vue";
 const entry = menu.value!,
   { anchor, groups } = entry;
 const title = anchor.getAttribute("aria-label") || anchor.textContent || "操作";
