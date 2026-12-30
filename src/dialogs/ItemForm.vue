@@ -182,7 +182,7 @@ async function save() {
         状态<ChoiceField
           id="itemStatusButton"
           label="状态"
-          aria-label="物品状态"
+          :aria-label="'物品状态，当前' + STATUS[form.status].name"
           status
           :entries="statusChoices"
           :model-value="form.status"

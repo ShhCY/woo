@@ -22,6 +22,9 @@ test("手机编辑保留嵌套标签、动态属性和取消放弃后的草稿",
   await page.locator('[data-attr="attr-brand"]').fill("草稿品牌");
   await page.locator("#itemStatusButton").click();
   await page.locator('[data-choice="4"]').click();
+  await expect(page.locator("#itemStatusButton")).toHaveAccessibleName(
+    "物品状态，当前闲置",
+  );
   await page.locator("#createTagFromItem").click();
   await page.locator("#tagTitle").fill("草稿标签");
   await page.locator("#saveTagBtn").click();
