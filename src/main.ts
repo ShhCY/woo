@@ -8,6 +8,8 @@ import "./shell.css";
 
 async function boot() {
   const { default: App } = await import("./App.vue");
+  const { initializeInventory } = await import("./app/core/database");
+  await initializeInventory();
   const app = createApp(App).use(pinia).use(routes);
   await routes.isReady();
   const { initNavigation } = await import("./app/router");

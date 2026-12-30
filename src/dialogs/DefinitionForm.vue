@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { withInventoryWrite, db } from "../app/core/database.ts";
+
 import Checkbox from "../components/ui/Checkbox.vue";
 
 import Select from "../components/ui/Select.vue";
@@ -11,7 +13,6 @@ import CategoryField from "./CategoryField.vue";
 import Scope from "./Scope.vue";
 import { closeModal, type Panel } from "../app/components/modal.ts";
 import { ask, showToast } from "../app/components/feedback.ts";
-import { db } from "../app/core/database.ts";
 import {
   getCategory,
   getTag,
@@ -94,11 +95,13 @@ async function save() {
   if (type === "tag") {
     if (db.tagDefinitions.some((t) => t.name === name && t.id !== id))
       throw Error("标签名称不能重复");
-    created = saveTag(id, name, f.color);
+    created = await withInventoryWrite(() => saveTag(id, name, f.color));
   } else if (type === "system") {
     if (db.systems.some((s) => s.name === name && s.id !== id))
       throw Error("系统名称不能重复");
-    created = saveSystem(id, { name, description, order });
+    created = await withInventoryWrite(() =>
+      saveSystem(id, { name, description, order }),
+    );
   } else if (type === "category") {
     const parentId = f.parent || null;
     if (!p.systemId || (parentId && blocked.has(parentId)))
@@ -113,13 +116,15 @@ async function save() {
       )
     )
       throw Error("同一上级分类下不能存在同名分类");
-    created = saveCategory(id, {
-      name,
-      order,
-      description,
-      parentId,
-      systemId: p.systemId,
-    });
+    created = await withInventoryWrite(() =>
+      saveCategory(id, {
+        name,
+        order,
+        description,
+        parentId,
+        systemId: p.systemId!,
+      }),
+    );
   } else {
     const options = enumeration.value
       ? f.options
@@ -141,16 +146,18 @@ async function save() {
       ))
     )
       return;
-    saveAttribute(id, {
-      name,
-      order,
-      description,
-      options,
-      dataType: f.dataType,
-      required: f.required,
-      systemId: f.system || null,
-      categoryId: f.category || null,
-    });
+    await withInventoryWrite(() =>
+      saveAttribute(id, {
+        name,
+        order,
+        description,
+        options,
+        dataType: f.dataType,
+        required: f.required,
+        systemId: f.system || null,
+        categoryId: f.category || null,
+      }),
+    );
   }
   closeModal();
   if (!id && created) p.afterCreate?.(created);

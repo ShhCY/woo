@@ -1,3 +1,4 @@
+import { withInventoryWrite } from "../core/database.ts";
 import { openModal } from "../components/modal.ts";
 import { ask, showToast } from "../components/feedback.ts";
 import { getTag } from "../core/query.ts";
@@ -16,7 +17,7 @@ export async function deleteTag(tagId: string) {
     !(await ask(`删除标签「${tag.name}」？关联物品将保留。`, "删除", true))
   )
     return;
-  removeTag(tagId);
+  await withInventoryWrite(() => removeTag(tagId));
 
   showToast("标签已删除");
 }

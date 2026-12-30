@@ -1,8 +1,13 @@
+import {
+  withInventoryWrite,
+  db,
+  loadWarning,
+  replaceDB,
+} from "../core/database.ts";
 import { showToast, ask, reportError } from "../components/feedback.ts";
 
 import { difference } from "../core/lifecycle.ts";
 import { readRaw } from "../repositories/inventory.ts";
-import { db, loadWarning, replaceDB } from "../core/database.ts";
 import { DEFAULT_DB, deepClone } from "../core/model.ts";
 import { validateImportedDB } from "../core/validation.ts";
 import { resetNavigation } from "../router.ts";
@@ -49,7 +54,7 @@ export async function importJSON(file: File) {
       !(await ask("导入文件没有物品，将清空本机物品。", "仍然覆盖", true))
     )
       return;
-    replaceDB(imported, "导入覆盖前");
+    await withInventoryWrite(() => replaceDB(imported, "导入覆盖前"));
     resetNavigation();
 
     showToast("已导入");
@@ -70,7 +75,9 @@ export async function resetData() {
     ))
   )
     return;
-  replaceDB(deepClone(DEFAULT_DB), "重置库存前");
+  await withInventoryWrite(() =>
+    replaceDB(deepClone(DEFAULT_DB), "重置库存前"),
+  );
   resetNavigation();
 
   showToast("本机库存已清空");

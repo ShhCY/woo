@@ -1,9 +1,9 @@
+import { withInventoryWrite, db } from "../core/database.ts";
 import { openModal } from "../components/modal.ts";
 import { ask, explain, showToast } from "../components/feedback.ts";
 import { getCategory, getDescendantCategoryIds } from "../core/query.ts";
 import { removeCategories } from "../services/category.ts";
 import { state } from "../state.ts";
-import { db } from "../core/database.ts";
 
 export function openCategoryManager(systemId: string) {
   openModal({ kind: "manager", systemId });
@@ -34,7 +34,7 @@ export async function deleteCategory(categoryId: string) {
     !(await ask(`删除分类「${getCategory(categoryId)?.name}」？`, "删除", true))
   )
     return;
-  removeCategories(ids);
+  await withInventoryWrite(() => removeCategories(ids));
   if (state.categoryId === categoryId) state.categoryId = null;
 
   showToast("分类已删除");

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { withInventoryWrite, db } from "../app/core/database.ts";
+
 import { scrollMain } from "../composables/mainScroll";
 import QuantityField from "../components/ui/QuantityField.vue";
 import StatusBadge from "../components/ui/StatusBadge.vue";
@@ -19,7 +21,6 @@ import ChoiceField from "./ChoiceField.vue";
 import { statusChoices } from "../app/components/menu.ts";
 import { showToast } from "../app/components/feedback.ts";
 import { openTagModal } from "../app/forms/tagForm.ts";
-import { db } from "../app/core/database.ts";
 import {
   getItemAttributes,
   getItemTags,
@@ -95,19 +96,21 @@ async function save() {
     const error = validateAttributeValue(a, value);
     if (error) throw Error(a.name + "：" + error);
   }
-  const saved = saveItem(
-    id,
-    {
-      name: form.name.trim(),
-      avatar: normalizeAvatarCharacter(form.avatar),
-      quantity: form.quantity,
-      status: form.status,
-      description: form.description.trim(),
-      systemId: form.system,
-      categoryId: form.category || null,
-    },
-    form.tags,
-    values.value,
+  const saved = await withInventoryWrite(() =>
+    saveItem(
+      id,
+      {
+        name: form.name.trim(),
+        avatar: normalizeAvatarCharacter(form.avatar),
+        quantity: form.quantity,
+        status: form.status,
+        description: form.description.trim(),
+        systemId: form.system,
+        categoryId: form.category || null,
+      },
+      form.tags,
+      values.value,
+    ),
   );
   closeModal();
   if (state.page !== "system" || state.systemId !== saved.systemId) {

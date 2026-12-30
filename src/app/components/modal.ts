@@ -28,7 +28,7 @@ export type Panel =
       finish: (
         categories: Record<string, string>,
         values: Record<string, Record<string, Value>>,
-      ) => void;
+      ) => Promise<void>;
     }
   | { kind: "install"; instructions: string };
 let seq = 0;

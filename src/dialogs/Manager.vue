@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { withInventoryWrite, db, updateDB } from "../app/core/database.ts";
+
 import Empty from "../components/ui/Empty.vue";
 
 import CategoryTree from "./CategoryTree.vue";
@@ -12,7 +14,6 @@ import CreateButton from "../pages/CreateButton.vue";
 import { current } from "../app/core/lifecycle.ts";
 import { getDescendantCategoryIds } from "../app/core/query.ts";
 import { openModal } from "../app/components/modal.ts";
-import { db, updateDB } from "../app/core/database.ts";
 import { compareOrder, touch } from "../app/core/model.ts";
 import { deleteCategory } from "../app/forms/categoryForm.ts";
 import { deleteSystem } from "../app/forms/systemForm.ts";
@@ -76,20 +77,22 @@ function actions(id: string, i: number) {
   ];
 }
 
-function move(from: number, to: number) {
+async function move(from: number, to: number) {
   if (systemId || from < 0 || to < 0 || to >= rows.value.length || from === to)
     return;
   const ids = rows.value.map((s) => s.id);
   ids.splice(to, 0, ...ids.splice(from, 1));
-  updateDB((d) => {
-    for (const s of d.systems) {
-      const order = ids.indexOf(s.id) + 1;
-      if (s.order !== order) {
-        s.order = order;
-        touch(s);
+  await withInventoryWrite(() =>
+    updateDB((d) => {
+      for (const s of d.systems) {
+        const order = ids.indexOf(s.id) + 1;
+        if (s.order !== order) {
+          s.order = order;
+          touch(s);
+        }
       }
-    }
-  });
+    }),
+  );
 }
 </script>
 <template>

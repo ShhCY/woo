@@ -1,3 +1,4 @@
+import { withInventoryWrite } from "../core/database.ts";
 import { popup } from "./menu.ts";
 import { ask } from "./feedback.ts";
 import { openItemDetail } from "./modal.ts";
@@ -31,7 +32,7 @@ export function openMore(button: EventTarget | null, id: string) {
         action === "delete" &&
         (await ask("删除「" + item.name + "」？可从回收站恢复。", "删除", true))
       ) {
-        deleteItem(id);
+        await withInventoryWrite(() => deleteItem(id));
       }
     },
   );

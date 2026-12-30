@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { withInventoryWrite } from "../app/core/database.ts";
+
 import { commandKey } from "../composables/useShortcuts";
 import { Button } from "../components/ui/button";
 
@@ -36,7 +38,7 @@ const attributes = getItemAttributes(item.id)
   .sort((a, b) => a.def.order - b.def.order);
 async function remove() {
   if (await ask("删除「" + item.name + "」？可从回收站恢复。", "删除", true)) {
-    deleteItem(item.id);
+    await withInventoryWrite(() => deleteItem(item.id));
     closeModal();
   }
 }

@@ -1,5 +1,5 @@
+import { withInventoryWrite, db } from "../core/database.ts";
 import { missingFields, type Supplements } from "../services/move.ts";
-import { db } from "../core/database.ts";
 import { openModal } from "../components/modal.ts";
 import { ask, reportError, showToast } from "../components/feedback.ts";
 import { changeRecords, mergeTarget } from "../services/records.ts";
@@ -52,19 +52,21 @@ export async function applyRecords(
                   missingFields(i, i.categoryId).length > 0)),
           )
         : [];
-    const finish = (replacements = {}, values: Supplements = {}) => {
-      changeRecords(
-        ids,
-        trash ? "trash" : "archive",
-        action,
-        merge,
-        replacements,
-        values,
+    const finish = async (replacements = {}, values: Supplements = {}) => {
+      await withInventoryWrite(() =>
+        changeRecords(
+          ids,
+          trash ? "trash" : "archive",
+          action,
+          merge,
+          replacements,
+          values,
+        ),
       );
 
       showToast("记录已" + label);
     };
-    if (!missing.length) return finish();
+    if (!missing.length) return await finish();
     openModal({ kind: "restore", items: missing, finish });
   } catch (e) {
     reportError(e instanceof Error ? e.message : String(e));

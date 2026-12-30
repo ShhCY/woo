@@ -30,7 +30,11 @@ for (const count of [500, 2000, 10000]) {
       itemId: id,
       tagId: tag.id,
     }));
+    const writeStart = performance.now();
     replaceDB(fixture);
+    t.diagnostic(
+      "校验和写入 " + (performance.now() - writeStart).toFixed(1) + " ms",
+    );
     state.categoryId = first.categoryId;
     state.statuses = ["0"];
     state.keyword = "样本 " + tag.name;

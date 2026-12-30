@@ -1,9 +1,9 @@
+import { withInventoryWrite, db, replaceDB } from "../app/core/database.ts";
 import { formatDetailDate, now } from "../app/utils/date.ts";
 import { difference } from "../app/core/lifecycle.ts";
 import { snapshot } from "../app/repositories/backups.ts";
 import { ask } from "../app/components/feedback.ts";
 
-import { db, replaceDB } from "../app/core/database.ts";
 import { deepClone } from "../app/core/model.ts";
 import { resetNavigation } from "../app/router.ts";
 import {
@@ -176,7 +176,9 @@ export function useCloudSync() {
         throw Error("云端数据已变化，请重新确认");
       if (targetOf(config) !== targetOf(getSupabaseConfig()))
         throw Error("同步目标已变化");
-      replaceDB(deepClone(remote.data), "下载覆盖前");
+      await withInventoryWrite(() =>
+        replaceDB(deepClone(remote.data), "下载覆盖前"),
+      );
       try {
         saveSupabaseSyncMeta({
           updatedAt: remote.updatedAt,

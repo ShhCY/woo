@@ -1,3 +1,4 @@
+import { withInventoryWrite } from "../core/database.ts";
 import { openModal, closeModal } from "./modal.ts";
 import { reportError, showToast } from "./feedback.ts";
 import { popup } from "./menu.ts";
@@ -34,14 +35,14 @@ function batchDialog(items: Item[], op: string) {
 export function openQuantity(item: Item) {
   batchDialog([item], "quantity");
 }
-export function applyItems(
+export async function applyItems(
   items: Item[],
   op: string,
   value: string | number | string[],
 ) {
   let changed;
   try {
-    changed = applyBatch(items, op, value);
+    changed = await withInventoryWrite(() => applyBatch(items, op, value));
   } catch (error) {
     return reportError(error instanceof Error ? error.message : String(error));
   }

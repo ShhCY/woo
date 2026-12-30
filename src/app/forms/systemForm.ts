@@ -1,3 +1,4 @@
+import { withInventoryWrite } from "../core/database.ts";
 import { openModal } from "../components/modal.ts";
 import { ask, explain, showToast } from "../components/feedback.ts";
 import { getSystem } from "../core/query.ts";
@@ -35,7 +36,7 @@ export async function deleteSystem(systemId: string) {
   )
     return;
 
-  removeSystem(systemId);
+  await withInventoryWrite(() => removeSystem(systemId));
   if (state.systemId === systemId) {
     void navigate("home");
     state.selectedItemId = null;

@@ -1,3 +1,4 @@
+import { withInventoryWrite } from "../core/database.ts";
 import { openModal } from "../components/modal.ts";
 import { ask, showToast } from "../components/feedback.ts";
 import { getAttribute } from "../core/query.ts";
@@ -17,7 +18,7 @@ export async function deleteAttribute(attributeId: string) {
     ))
   )
     return;
-  removeAttribute(attributeId);
+  await withInventoryWrite(() => removeAttribute(attributeId));
 
   showToast("属性已删除");
 }

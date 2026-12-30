@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { withInventoryWrite, db } from "../app/core/database.ts";
+
 import QuantityField from "../components/ui/QuantityField.vue";
 import StatusBadge from "../components/ui/StatusBadge.vue";
 
@@ -26,7 +28,6 @@ import { openModal, closeModal, type Panel } from "../app/components/modal.ts";
 import { ask, showToast } from "../app/components/feedback.ts";
 import { batchActions, applyItems } from "../app/components/batch.ts";
 import { statusChoices } from "../app/components/menu.ts";
-import { db } from "../app/core/database.ts";
 import { reasons, reasonName } from "../app/core/lifecycle.ts";
 import { compareOrder } from "../app/core/model.ts";
 import { getSystem, getCategoryPath, getItemTags } from "../app/core/query.ts";
@@ -91,7 +92,7 @@ const categories = (id: string) =>
   db.categories.filter((c) => c.systemId === id).sort(compareOrder);
 async function submit() {
   if (p.kind === "restore") {
-    p.finish(f.replacements, f.values);
+    await p.finish(f.replacements, f.values);
     closeModal();
     return;
   }
@@ -112,11 +113,13 @@ async function submit() {
       ))
     )
       return;
-    archive(
-      items.map((i) => i.id),
-      { archiveReason, archiveNote, archivedAt },
-      !editing && items.length === 1 ? f.quantity : undefined,
-      editing,
+    await withInventoryWrite(() =>
+      archive(
+        items.map((i) => i.id),
+        { archiveReason, archiveNote, archivedAt },
+        !editing && items.length === 1 ? f.quantity : undefined,
+        editing,
+      ),
     );
     closeModal();
     state.selection = null;
@@ -147,7 +150,9 @@ async function submit() {
       ))
     )
       return;
-    moveItems(items, f.system, f.target || null, f.values);
+    await withInventoryWrite(() =>
+      moveItems(items, f.system, f.target || null, f.values),
+    );
     closeModal();
     state.selection = null;
     showToast("已移动 " + count + " 条记录");
@@ -166,7 +171,7 @@ async function submit() {
     if (!Number.isSafeInteger(f.quantity) || f.quantity < 1)
       throw Error("数量必须为正整数");
   } else if (!f.tags.length && !f.target) throw Error("请至少选择一项");
-  applyItems(
+  await applyItems(
     items,
     op,
     op === "quantity"

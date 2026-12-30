@@ -1,4 +1,12 @@
 <script setup lang="ts">
+import {
+  withInventoryWrite,
+  db,
+  replaceDB,
+  loadWarning,
+  inspectInventory,
+} from "../app/core/database.ts";
+
 import { downloadJSON } from "../app/services/localData";
 import { formatDetailDate } from "../app/utils/date";
 import { protectOperation } from "../app/pwa/guards";
@@ -6,7 +14,6 @@ import { protectOperation } from "../app/pwa/guards";
 import { Button } from "../components/ui/button";
 
 import { readRaw } from "../app/repositories/inventory";
-import { db, replaceDB, loadWarning } from "../app/core/database.ts";
 import {
   backupWarning,
   backups,
@@ -17,7 +24,7 @@ import { difference } from "../app/core/lifecycle.ts";
 import { validateImportedDB } from "../app/core/validation.ts";
 import { showToast, ask, reportError } from "../app/components/feedback.ts";
 
-import { toRaw, shallowRef, onMounted } from "vue";
+import { shallowRef, onMounted } from "vue";
 const entries = shallowRef<Backup[]>([]);
 const message = shallowRef("正在读取备份…");
 async function draw() {
@@ -76,7 +83,7 @@ async function perform(b: Backup, op: string) {
           !(await ask("备份中没有物品，将清空本机物品。", "仍然恢复", true))
         )
           return;
-        replaceDB(next, "恢复备份前");
+        await withInventoryWrite(() => replaceDB(next, "恢复备份前"));
         await draw();
         showToast("备份已恢复");
       }
@@ -87,22 +94,11 @@ async function perform(b: Backup, op: string) {
 }
 async function audit() {
   try {
-    const next: Inventory = loadWarning
-        ? JSON.parse(readRaw()!)
-        : structuredClone(toRaw(db)),
-      seen = new Set();
-    const before = next.itemTags.length;
-    next.itemTags = next.itemTags.filter((x) => {
-      const key = JSON.stringify([x.itemId, x.tagId]);
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-    validateImportedDB(next);
-    const count = before - next.itemTags.length;
+    const { count, repair } = inspectInventory();
     if (!count) return showToast("完整性检查通过");
     if (await ask("发现 " + count + " 个重复标签关联。备份后合并？", "修复")) {
-      replaceDB(next, "完整性修复前");
+      await repair();
+      showToast("已修复重复标签关联");
       await draw();
     }
   } catch (err) {
