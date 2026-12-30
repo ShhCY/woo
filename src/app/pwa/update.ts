@@ -1,23 +1,24 @@
+import { offlineStatus } from "./install";
 import { ref } from "vue";
 import { hasOverlay } from "../components/overlays";
 
 import { APP_VERSION } from "../config";
-import { question, showToast, type ToastKind } from "../components/feedback";
+import { question, showToast } from "../components/feedback";
 import { menu } from "../components/menu";
 import { panels } from "../components/modal";
 import { state } from "../state";
 import { rememberPage } from "../router";
-import { mainScroll } from "../../composables/mainScroll";
+import {
+  current,
+  feedback,
+  waitMessages,
+  saveUpdatePosition,
+} from "./updateFeedback";
 import { protectedReason } from "./guards";
-import { offlineStatus } from "./install";
 
-const current = document.querySelector<HTMLMetaElement>(
-  'meta[name="woo-build"]',
-)?.content;
-const interval = 30 * 60 * 1000;
 export const checking = ref(false);
 let registration: ServiceWorkerRegistration | undefined;
-let channel: BroadcastChannel | undefined;
+
 let target:
   | { build: string; version: string; manual: boolean; notified: boolean }
   | undefined;
@@ -29,13 +30,6 @@ let activating = false;
 let reloading = false;
 let interaction = 0;
 
-const waitMessages = {
-  draft: "保存或取消编辑后将自动更新",
-  selection: "结束批量选择后将自动更新",
-  operation: "数据操作完成后将自动更新",
-  busy: "等待其他窗口完成操作",
-  unresponsive: "其他窗口暂未响应，稍后自动重试",
-};
 function blocker() {
   const reason = protectedReason();
   if (reason) return reason;
@@ -48,10 +42,6 @@ function blocker() {
     Date.now() - interaction < 900
   )
     return "transient";
-}
-function feedback(message: string, manual: boolean, kind: ToastKind = "info") {
-  offlineStatus.value = message;
-  if (manual) showToast(message, kind, "woo-update");
 }
 function postpone(
   reason: keyof typeof waitMessages | "transient" = "transient",
@@ -80,20 +70,7 @@ function reload() {
   if (reason) return postpone(reason);
   reloading = true;
   rememberPage();
-  try {
-    sessionStorage.setItem(
-      "woo_update_scroll",
-      JSON.stringify({
-        url: location.href,
-        version: APP_VERSION,
-        build: current,
-        target: target?.build,
-        top: mainScroll.value?.scrollTop ?? 0,
-      }),
-    );
-  } catch {
-    /* saved preferences remain available */
-  }
+  saveUpdatePosition(target?.build);
   location.reload();
 }
 // The waiting worker counts every window in scope. BroadcastChannel only wakes peers.
@@ -213,83 +190,23 @@ export async function checkUpdate(manual = false) {
     checking.value = false;
   }
 }
-export function registerOffline() {
-  if (
-    !("serviceWorker" in navigator) ||
-    !isSecureContext ||
-    !import.meta.env.PROD
-  )
-    return;
-  offlineStatus.value = "正在准备离线资源…";
-  const sw = navigator.serviceWorker;
-  const previous = sw.controller;
-  const timeout = setTimeout(
-    () => feedback("离线资源尚未就绪，请检查网络。", false),
-    15000,
-  );
-  function changed() {
-    const active = sw.controller;
-    if (!active || active === previous) return;
-    const ready = () => {
-      if (active.state === "activated") {
-        deferred = true;
-        reload();
-      }
-    };
-    active.addEventListener("statechange", ready);
-    ready();
-  }
-  sw.addEventListener("controllerchange", changed);
-  sw.addEventListener("message", (e) => {
-    if (e.data?.type === "woo-idle") {
-      const reason = blocker();
-      e.ports[0]?.postMessage(reason === "transient" ? "transient" : !reason);
-    }
-  });
-  try {
-    channel = new BroadcastChannel("woo-updates:" + import.meta.env.BASE_URL);
-    channel.onmessage = () => attempt();
-  } catch {
-    /* Worker voting also works without BroadcastChannel. */
-  }
-  for (const event of ["input", "pointerdown", "keydown"])
-    document.addEventListener(
-      event,
-      () => {
-        interaction = Date.now();
-      },
-      { capture: true, passive: true },
-    );
-  sw.register("./sw.js", { scope: "./", updateViaCache: "none" })
-    .then(async (reg) => {
-      registration = reg;
-      reg.addEventListener("updatefound", () => observe(reg.installing));
-      observe(reg.installing);
-      await sw.ready;
-      clearTimeout(timeout);
-      offlineStatus.value = "";
-      void checkUpdate();
-      function foreground() {
-        if (document.hidden) return;
-        attempt();
-        if (Date.now() - lastCheck > 3000) void checkUpdate();
-      }
-      document.addEventListener("visibilitychange", foreground);
-      window.addEventListener("focus", foreground);
-      window.addEventListener("pageshow", foreground);
-      window.addEventListener("online", () => void checkUpdate());
-      window.addEventListener("pagehide", () =>
-        channel?.postMessage("closing"),
-      );
-      window.setInterval(() => {
-        if (!document.hidden) void checkUpdate();
-      }, interval);
-    })
-    .catch(() => {
-      clearTimeout(timeout);
-      feedback(
-        "离线服务注册失败，请检查 sw.js 的路径、JavaScript 类型及浏览器权限。",
-        false,
-      );
-    });
-}
+export const updateLifecycle = {
+  observe,
+  attempt,
+  blocker,
+  checkUpdate,
+  registered(reg: ServiceWorkerRegistration) {
+    registration = reg;
+  },
+  activated() {
+    deferred = true;
+    reload();
+  },
+  interact() {
+    interaction = Date.now();
+  },
+  foreground() {
+    attempt();
+    if (Date.now() - lastCheck > 3000) void checkUpdate();
+  },
+};

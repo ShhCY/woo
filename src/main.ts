@@ -1,5 +1,4 @@
-import { showToast } from "./app/components/feedback";
-import { APP_VERSION } from "./app/config";
+import { restoreUpdatePosition } from "./app/pwa/updateFeedback";
 import { routes } from "./routes";
 import { createApp } from "vue";
 import { pinia } from "./pinia";
@@ -15,35 +14,7 @@ async function boot() {
   const scroll = await initNavigation();
   app.mount("#woo");
   await import("./app/main.ts");
-  let top = scroll;
-  try {
-    const key = "woo_update_scroll";
-    const raw = sessionStorage.getItem(key);
-    sessionStorage.removeItem(key);
-    const saved = JSON.parse(raw || "null");
-    if (saved?.url === location.href && Number.isFinite(saved.top)) {
-      top = saved.top;
-      const build = document.querySelector<HTMLMetaElement>(
-        'meta[name="woo-build"]',
-      )?.content;
-      // Earlier controllers stored only the route and scroll position on activation.
-      const legacy =
-        saved.version === undefined &&
-        saved.build === undefined &&
-        !saved.target;
-      const switched =
-        saved.build &&
-        saved.build !== build &&
-        saved.version &&
-        saved.version !== APP_VERSION &&
-        (!saved.target || saved.target === build);
-      if (build && (legacy || switched))
-        showToast("已更新至 v" + APP_VERSION, "success", "woo-update");
-    }
-  } catch {
-    /* Storage may be disabled. */
-  }
-  scrollMain(top);
+  scrollMain(restoreUpdatePosition(scroll));
 }
 boot().catch((error) => {
   document.body.textContent = "启动失败，已保留原数据。" + error.message;

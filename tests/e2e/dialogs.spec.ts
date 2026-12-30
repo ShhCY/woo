@@ -192,3 +192,24 @@ for (const width of [375, 1440])
       5,
     );
   });
+
+test("表单选择使用键盘关闭后恢复焦点并保留草稿", async ({ page }) => {
+  await page.goto("./#/systems/sys-home");
+  await page.locator("#addItemBtn").click();
+  await page.locator("#itemName").fill("保留草稿");
+  for (const id of [
+    "itemSystemButton",
+    "itemCategoryButton",
+    "itemStatusButton",
+  ]) {
+    const trigger = page.locator("#" + id);
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator(".choice-popup")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger).toBeFocused();
+    await expect(page.locator("#itemName")).toHaveValue("保留草稿");
+  }
+});

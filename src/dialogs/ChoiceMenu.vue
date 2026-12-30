@@ -5,14 +5,12 @@ import {
   DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  PopoverRoot,
-  PopoverContent,
 } from "reka-ui";
 import { menu, dismissPopup } from "../app/components/menu.ts";
-import CategoryTree from "./CategoryTree.vue";
+
 import StatusBadge from "../components/ui/StatusBadge.vue";
 const entry = menu.value!,
-  { anchor, groups, tree } = entry;
+  { anchor, groups } = entry;
 const title = anchor.getAttribute("aria-label") || anchor.textContent || "操作";
 function change(open: boolean) {
   if (!open && menu.value === entry) dismissPopup();
@@ -23,19 +21,7 @@ function pick(value: string) {
 }
 </script>
 <template>
-  <PopoverRoot v-if="tree" :open="true" @update:open="change"
-    ><PopoverContent
-      :reference="anchor"
-      :aria-label="title"
-      align="start"
-      :side-offset="6"
-      :collision-padding="8"
-      class="woo-more choice-popup tree-popup"
-      @escape-key-down.stop="dismissPopup(true)"
-      @close-auto-focus.prevent
-      ><CategoryTree v-bind="tree" @choose="pick" /></PopoverContent
-  ></PopoverRoot>
-  <DropdownMenuRoot v-else :open="true" :modal="false" @update:open="change"
+  <DropdownMenuRoot :open="true" :modal="false" @update:open="change"
     ><DropdownMenuContent
       :reference="anchor"
       :aria-label="title"

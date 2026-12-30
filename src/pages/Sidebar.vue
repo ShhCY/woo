@@ -31,7 +31,7 @@ import { useLayout } from "../breakpoints";
 const { desktop } = useLayout();
 
 import NavigationButton from "./NavigationButton.vue";
-import { computed, ref, nextTick, watch } from "vue";
+import { computed, ref, nextTick, watch, useTemplateRef } from "vue";
 import Sheet from "../components/ui/Sheet.vue";
 import { useBackDismiss } from "../app/components/overlays";
 
@@ -119,9 +119,11 @@ function go(page: string, id: string | null = null) {
   shell.close();
   navigate(page, id);
 }
+const settingsButton =
+  useTemplateRef<InstanceType<typeof IconButton>>("settingsButton");
 function focusTrigger() {
-  const id = !desktop.value ? "mobileMenuBtn" : "appSettings";
-  document.getElementById(id)?.focus({ preventScroll: true });
+  if (desktop.value) settingsButton.value?.focus();
+  else void navigationFocus.trigger(false);
 }
 </script>
 <template>
@@ -152,7 +154,11 @@ function focusTrigger() {
       <div class="sidebar-tools">
         <DropdownMenuRoot v-if="desktop" v-model:open="dropdown" :modal="false">
           <DropdownMenuTrigger as-child
-            ><IconButton id="appSettings" label="设置" :hide-tooltip="dropdown"
+            ><IconButton
+              ref="settingsButton"
+              id="appSettings"
+              label="设置"
+              :hide-tooltip="dropdown"
               ><Settings :size="20" /></IconButton></DropdownMenuTrigger
           ><DropdownMenuPortal
             ><DropdownMenuContent

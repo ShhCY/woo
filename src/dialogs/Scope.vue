@@ -7,7 +7,8 @@ import { openModal } from "../app/components/modal.ts";
 import { db } from "../app/core/database.ts";
 import { compareOrder } from "../app/core/model.ts";
 import { getSystem } from "../app/core/query.ts";
-import { popup } from "../app/components/menu.ts";
+import { computed } from "vue";
+import ChoiceField from "./ChoiceField.vue";
 import CategoryField from "./CategoryField.vue";
 const { prefix, optional } = defineProps<{
   prefix: string;
@@ -16,18 +17,19 @@ const { prefix, optional } = defineProps<{
 const system = defineModel<string>("system", { required: true }),
   category = defineModel<string>("category", { required: true });
 const placeholder = optional ? "全部系统" : "请选择系统";
-function choose(e: MouseEvent) {
+const systems = computed(() => {
   const entries: [string, string][] = db.systems
     .slice()
     .sort(compareOrder)
     .map((s) => [s.id, s.name]);
   entries.unshift(["", placeholder]);
-  popup(e.currentTarget, [{ entries, current: system.value }], (v) => {
-    if (v !== system.value) {
-      system.value = v;
-      category.value = "";
-    }
-  });
+  return entries;
+});
+function choose(v: string) {
+  if (v !== system.value) {
+    system.value = v;
+    category.value = "";
+  }
 }
 function addCategory() {
   if (!system.value) return;
@@ -45,15 +47,15 @@ function addCategory() {
   <FormField
     :target="prefix + 'SystemButton'"
     :label="prefix === 'move' ? '目标系统' : '所属系统'"
-    ><button
-      type="button"
-      class="form-control scope-picker"
+    ><ChoiceField
       :id="prefix + 'SystemButton'"
-      aria-haspopup="menu"
-      @click="choose"
-    >
-      {{ getSystem(system)?.name || placeholder }}
-    </button></FormField
+      class="scope-picker"
+      :label="prefix === 'move' ? '目标系统' : '所属系统'"
+      :entries="systems"
+      :model-value="system"
+      @choose="choose"
+      >{{ getSystem(system)?.name || placeholder }}</ChoiceField
+    ></FormField
   ><FormField
     :target="prefix + 'CategoryButton'"
     :label="prefix === 'move' ? '目标分类' : '所属分类'"

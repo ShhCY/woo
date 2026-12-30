@@ -15,7 +15,8 @@ import Frame from "./Frame.vue";
 import TagChoices from "./TagChoices.vue";
 import Scope from "./Scope.vue";
 import { panels, closeModal, type Panel } from "../app/components/modal.ts";
-import { statusPopup } from "../app/components/menu.ts";
+import ChoiceField from "./ChoiceField.vue";
+import { statusChoices } from "../app/components/menu.ts";
 import { showToast } from "../app/components/feedback.ts";
 import { openTagModal } from "../app/forms/tagForm.ts";
 import { db } from "../app/core/database.ts";
@@ -178,21 +179,16 @@ async function save() {
         数量<QuantityField v-model="form.quantity" id="itemQuantity" />
       </div>
       <div class="form-group">
-        状态<button
-          type="button"
-          class="form-control"
+        状态<ChoiceField
           id="itemStatusButton"
-          aria-haspopup="menu"
-          @click="
-            statusPopup(
-              $event.currentTarget,
-              form.status,
-              (v) => (form.status = v),
-            )
-          "
-        >
-          <StatusBadge :code="form.status" />
-        </button>
+          label="状态"
+          aria-label="物品状态"
+          status
+          :entries="statusChoices"
+          :model-value="form.status"
+          @choose="form.status = Number($event)"
+          ><StatusBadge :code="form.status"
+        /></ChoiceField>
       </div>
       <FormField label="标签" class="full-width"
         ><template #action

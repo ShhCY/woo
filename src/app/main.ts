@@ -4,7 +4,7 @@ import { mainScroll } from "../composables/mainScroll";
 import { useShell } from "../shell";
 import { useEventListener } from "@vueuse/core";
 import { watch } from "vue";
-import { registerOffline } from "./pwa/update.ts";
+import { registerOffline } from "./pwa/registration";
 import { queueViewSave } from "./router.ts";
 useEventListener(mainScroll, "scroll", queueViewSave, { passive: true });
 const shell = useShell();
